@@ -50,4 +50,4 @@ Follow the <<collector-import-lifecycle,required collector import lifecycle>> fo
 |Alpha compatibility |All three projects are in alpha. Compatibility with earlier project versions and upgrade paths between project versions are outside the alpha commitment.
 |===
 
-https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/efceb36d92a8e75393a02dff41758c5e2f9701df/README.md#installation[Model installation] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/README.md#configuration[Collector configuration] · https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/efceb36d92a8e75393a02dff41758c5e2f9701df/AGENTS.md#alpha-development[Alpha policy]
+link:{cloud-model-src}/README.md#installation[Model installation] · link:{collector-src}/README.md#configuration[Collector configuration] · link:{cloud-model-src}/AGENTS.md#alpha-development[Alpha policy]
