@@ -3,6 +3,8 @@
 
 Dict::Add('FR FR', 'French', 'Français', [
     'Cloud:Provider' => 'Fournisseur du nuage',
+    'Class:VirtualMachine/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
+    'Class:VirtualMachine/Attribute:provider_resource_id+' => 'Identifiant attribué à cette machine virtuelle par son fournisseur.',
     'Class:Cloud/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
     'Class:Cloud/Attribute:provider_resource_id+' => 'Identifiant attribué à ce nuage par son fournisseur.',
 
@@ -52,4 +54,21 @@ Dict::Add('FR FR', 'French', 'Français', [
     'Class:CloudNatGatewayPublicAddress/Attribute:org_id' => 'Organisation',
     'Class:CloudNatGatewayPublicAddress/Attribute:address' => 'Adresse de l’hôte',
     'Class:CloudNatGatewayPublicAddress/UniquenessRule:host_on_gateway' => 'Cette adresse publique est déjà attribuée à cette passerelle.',
+    'Class:Cloud/Attribute:cloud_vpn_gateways_list' => 'Passerelles VPN',
+    'Class:CloudVpnGateway' => 'Passerelle VPN cloud',
+    'Class:CloudVpnGateway/Attribute:cloud_id' => 'Centre de données virtuel',
+    'Class:CloudVpnGateway/Attribute:cloud_name' => 'Nom du centre de données virtuel',
+    'Class:CloudVpnGateway/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
+    'Class:CloudVpnGateway/Attribute:public_endpoint' => 'Point de terminaison public',
+    'Class:CloudVpnGateway/Attribute:lan_attachments_list' => 'Connexions LAN',
+    'Class:CloudVpnGatewayInterfaceAddress' => 'Adresse d’interface WireGuard',
+    'Class:CloudVpnGatewayInterfaceAddress/Attribute:vpn_gateway_id' => 'Passerelle WireGuard',
+    'Class:CloudVpnGateway/UniquenessRule:gateway_id_in_cloud' => 'Ce cloud contient déjà une passerelle VPN avec cet identifiant de ressource du fournisseur.',
+    'Class:CloudIpsecGateway' => 'Passerelle IPsec cloud',
+    'Class:CloudIpsecGateway+' => 'Passerelle VPN IPsec dans un centre de données virtuel.',
+    'Class:CloudIpsecGateway/Attribute:ike_version' => 'Version IKE',
+    'Class:CloudWireGuardGateway' => 'Passerelle WireGuard cloud',
+    'Class:CloudWireGuardGateway+' => 'Passerelle VPN WireGuard dans un centre de données virtuel.',
+    'Class:CloudWireGuardGateway/Attribute:listen_port' => 'Port d’écoute',
+    'Class:CloudWireGuardGateway/Attribute:interface_addresses_list' => 'Adresses des interfaces WireGuard',
 ]);

@@ -39,43 +39,60 @@ See https://docs.arc42.org/section-6/[Runtime View] in the arc42 documentation.
 ****
 endif::arc42help[]
 
+[[collector-import-lifecycle]]
+=== Required collector import lifecycle
+
+Every inventory collector follows this sequence for CIs, IP addresses and relationship records. The <<collector-sync-interface,synchronization constraint>> applies to each phase.
+
+. *Define the synchronization source.* Declare its target class, reconciliation attributes, field update policies and policy for missing records. The Base initializes or updates the source definition. Order dependent sources in `collectors_launch_sequence` so parents and addresses are available before children and link rows. The vSphere sequence includes separate collectors for IP addresses, interfaces and the links between them.
+. *Collect and prepare rows.* Read the provider inventory and emit one row per source record. Its `primary_key` must be stable and unique within that synchronization source. For a provider ID that is unique only within a parent, include the parent's stable identity in the key. Use Base module checks to select the installed model variant and read-only lookups to resolve references required by a row.
+. *Stage the data.* The Base collects CSV files and posts them to `synchro_import.php` with the synchronization source ID and `synchronize=0`. iTop matches incoming rows to the source's staging rows by `primary_key`. The Base checks the import result before calling `synchro_exec.php` for that source. An import error stops that synchronization call; report it and retry with the same stable keys after correction.
+. *Reconcile a new replica.* The iTop synchronization engine applies the source's matching policy to find a destination CI. In the vSphere VM definition, `use_attributes` matches the VM name and organization. Zero matches create a VM, one match updates the existing VM, and multiple matches produce an error. iTop records the destination on the replica. The collector must leave these decisions to the engine.
+. *Apply later observations.* A repeat import with the same source and key addresses the same replica. For a modified replica, iTop updates its recorded destination according to the configured attribute policies. Fields outside the import remain under their existing authority. An unchanged external key allows a rename to update the same CI and preserve its relationships.
+. *Handle absence according to source policy.* For authoritative full loads, verify that the source's scope is complete before running a synchronization that can retire missing records. A failed provider page gives no evidence of removal. iTop evaluates the configured full-load interval and missing-record policy. The vSphere VM definition sets a qualifying missing VM's status to `obsolete`. Each Cloud inventory source must declare its own policy.
+
+*Example.* Suppose vSphere reports VM reference `vm-42` as `app-01`. The VM collector emits `vm-42` as the row's `primary_key`. If exactly one existing VM matches the configured name and organization, iTop binds the replica to that CI. When vSphere later reports `app-02` under `vm-42`, iTop applies the new name to the same CI. The external key identifies the observation within its source; the replica holds the destination's iTop ID. This workflow requires no additional import-source field on the VM.
+
+https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/params.distrib.xml[vSphere launch order] · https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereVirtualMachineCollector.class.inc.php[vSphere VM row] · https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/json/vSphereVirtualMachineCollector.json[VM source policies] · https://github.com/Combodo/itop-data-collector-base/blob/8a79f3bd30d37d376c768516fda741be334ed432/core/collector.class.inc.php#L683-L760[Base staging and execution] · https://github.com/Combodo/iTop/blob/3.3.0/synchro/synchrodatasource.class.inc.php[iTop 3.3 reconciliation and replica lifecycle]
+
 [[vpn-runtime]]
 === From the first observation to the Cloud tab
 
 . To inspect the source before synchronization, run either <<collector-modes,inventory command>> and read the coverage of the Compute and VPN lists.
-. For synchronization, run Base `php exec.php` with Compute and VPN selected. It locks its staging directory and reads fresh Compute and regional VPN lists. Before the Base writers start, the collector checks coverage of the required Compute lists and maps the VDCs, LANs, NAT gateways and load balancers. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/collectors/main.php#L91-L148[Synchronization entry point]
-. The VDC source writes the parent Cloud. The LAN source resolves its iTop key and writes LANs 2 and 3 inside that Cloud. In the default sequence optional IPAM phases prepare NAT hosts, then NAT, load balancer and VPN REST phases run. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/collectors/src/IonosCollectionPlan.php[Phase dependencies]
-. For <<vpn-context,Fixture IPsec>> (`6b3f6803-be6e-4247-8431-1031ff09f688`), `VpnInventory` validates both connections against that VDC. `VpnSync` resolves the parent and its LANs, validates IPAM placement when enabled, and applies the <<vpn-blocks,endpoint mapping>> for `203.0.113.10`. The fixture finds the IPsec and WireGuard gateways under the first Cloud and zero under the second. See <<vpn-deployment,the endpoint in each installation>>. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/tests/vpn-import.php#L99-L116[Installed-target placement and endpoint assertions]
+. For synchronization, run Base `php exec.php` with Compute and VPN selected. It locks its staging directory, reads fresh Compute and regional VPN lists and validates their coverage.
+. iTop synchronizes Clouds and LANs, then the optional IPv4 and IPv6 host sources. The IPsec and WireGuard gateway sources follow the load balancer sources. LAN and interface address sources resolve their parents through Base lookups. See <<sync-phases,the configured order>>.
+. For <<vpn-context,Fixture IPsec>> (`6b3f6803-be6e-4247-8431-1031ff09f688`), both connections point to LANs in the same VDC. The gateway source supplies the <<vpn-blocks,public endpoint>> `203.0.113.10`. Open that Cloud's VPN tab to view the gateway, its LAN attachments and addresses. See <<vpn-deployment,the installed forms>>.
 
 [[vm-reservation-flow]]
 === From a reservation to a running server
 
-. An administrator reserves a native `VirtualMachine` in the customer's Cloud. A logical interface already references that CI. A second Cloud can have the same display name and a VM of the same name.
-. The collector reads every page of each VDC's server list. After Cloud synchronization, it resolves the provider's VDC ID to an iTop Cloud and verifies its customer. That Cloud supplies both the VM's host and its organization.
-. On the first observation the server has no matching provider identity. The collector checks the reservations and all incoming claims for that Cloud. A single eligible reservation gives the VM synchronization source an existing iTop ID. The source records the provider identity and updates the same CI. With no eligible reservation, the collector creates an identified VM and passes its ID to the same source.
-. Open the Cloud's *Virtual machines* list. The VM shows its IONOS server type and, for a server reporting four cores and 2048 MB, native CPU `4` and RAM `2048 MB`. After a source rename, the list shows the new name on the original CI. Its logical interface still points to that ID. A later observation that omits either metric preserves its stored value.
+The <<vm-reservation-adoption,VM reservation decision in chapter 9>> explains the initial matching attributes and the stable key used on repeat imports.
 
-If page two fails, page one cannot authorize an adoption or an update in that VDC. Other complete VDC lists can still be processed. The run reports the failed scope. A complete empty list leaves both reservations and previously imported VMs in place. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/a20bf4e361aaa1519e8c63db88b80e329e923cbf/tests/vm-import.php[Installed-target VM scenarios]
+. An administrator reserves a native `VirtualMachine` in the customer's Cloud. A logical interface already references that CI. A second Cloud can have the same display name and a VM of the same name.
+. For each complete VDC server list, the collector emits a row with the stable VDC UUID/server UUID key. After Cloud synchronization it supplies the customer's organization and the hosting Cloud's iTop key.
+. For a new replica iTop reconciles on `name`, `org_id` and `virtualhost_id`. One matching reservation receives the provider inventory. Zero matches create a native VM. Multiple target matches are reported as a reconciliation error.
+. Open the Cloud's *Virtual machines* list. The VM's Cloud provider section shows the server UUID in `provider_resource_id`. Its IONOS section shows the server type. Its linked Cloud shows the VDC UUID. The native fields show the reported CPU and RAM. For an omitted metric, the Base sends its null marker. iTop preserves the current value on an existing VM and leaves the field empty on a new VM. A provider rename addresses the same replica, updates the original CI and preserves its logical interface.
+
+A failed page or two observed server names that collide within the same VDC prevent the entire VM source from running. This keeps incomplete input away from iTop's source-wide synchronization step. Multiple matching CIs on the target are a row-level reconciliation error. Each reported VM receives `status=production`. The native source locks this field. On a complete synchronization, iTop keeps VMs missing past the configured full load interval (seven days by default) and sets their status to `obsolete`. When a server reappears under the same external key, the same CI returns to `production` with its existing relationships.
 
 [[vpn-repeat]]
 === Reorder connections, then replace one host
 
 The fixture reverses the two IPsec connections and imports again. Both gateway IDs, all three LAN attachment IDs, the LAN and WireGuard interface assignment IDs, and the existing TeemIP host ID for `10.20.0.7` stay the same.
-The writer matches each row by its <<inventory-keys,scoped identity>>. List position and display name play no part. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/collectors/src/InventoryReconciler.php[Lookup and update] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/tests/vpn-import.php#L125-L139[Repeat assertions]
+iTop binds each <<inventory-keys,scoped identity>> to its destination through a synchronization replica. Reordering a list preserves those bindings.
 
 An operator then adds `10.20.0.8/25` on IPsec LAN 2. The next observation renames the gateway and replaces its imported `10.20.0.7/24` with `10.20.0.17/24`.
-The gateway keeps its ID, LAN 3 keeps its assignment ID, and the old imported assignment disappears. The manual row keeps its ID, prefix 25 and empty `ionos_source_key`.
-With the bridge, the shared old host and the manually redirected WireGuard public endpoint also survive. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/tests/vpn-import.php#L141-L162[Manual and imported row assertions]
+The gateway keeps its ID. iTop adds the new host assignment and retains the earlier assignment under its `ignore` deletion policy. The adjacent manual row keeps its ID and prefix.
+With the bridge, the shared old host also remains in IPAM. When IONOS changes the public endpoint, the gateway source applies the new address at the next synchronization.
 
 [[vpn-partial]]
 === IPsec page two fails while WireGuard completes
 
-With page size one, page one contains a proposed IPsec rename. Page two returns HTTP 403. The reader retains partial evidence, and `VpnSync::apply` checks completeness *before* calling the writer for <<inventory-coverage,that region and protocol>>.
-The log contains `de-txl/ipsec` and the literal text `1 pages read`. IPsec keeps the name set by the preceding successful import, `Fixture IPsec renamed`. The incomplete list authorizes no withdrawal.
-The complete WireGuard list updates its gateway to `WireGuard after page failure`. After processing the independent lists, the collector raises an error and Base exits unsuccessfully.
-The VPN fixture calls `runCollector($dir, false)` for this 403 response. The shared fixture helper checks that the Base process returned a nonzero status. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/tests/vpn-import.php#L164-L177[VPN fixture call and record assertions] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/tests/vdc-sync.php#L77-L86[Shared exit-status assertion]
+With page size one, page one contains a proposed IPsec rename. Page two returns HTTP 403. The collector rejects the entire regional IPsec listing and submits no new rows from it.
+The error identifies the regional protocol list and its page coverage. The fresh partial observation cannot rename that IPsec gateway.
+The complete WireGuard list can still refresh its gateway. The run reports the rejected scope as an error.
 
-The old IPsec state survives because the collector skips that list before writing it. A failure during REST writes has different consequences (<<section-technical-risks,risks>>). https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/collectors/src/VpnSync.php#L33-L50[Per-list failure handling]
+iTop executes each shared synchronization source as a unit. Its native retry rules can process pending replicas staged during an earlier run, including replicas from the region and protocol rejected in the current run.
 
 [[_repeated_lan_import]]
 [[cloud-lan-flow]]
@@ -83,15 +100,36 @@ The old IPsec state survives because the collector skips that list before writin
 
 A synthetic VDC reports LAN 17 without a name. The <<sync-phases,VDC phase>> finds the customer, provider and provider-owned location before the Cloud source writes the parent. The LAN phase resolves that Cloud, displays `LAN 17` and matches the parent plus local ID. A later observation named `Application network` updates the same LAN. LAN 17 in a second VDC has a different parent and its own identity. Multiple target matches stop reconciliation. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/collectors/LanCollector.json[LAN source] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/tests/vdc-sync.php[Installed Cloud and LAN cases]
 
-=== NAT gateway and address withdrawal
+[[nat-import]]
+=== NAT gateway, LAN attachment and addresses
 
-A gateway reports public host `203.0.113.48` and `192.0.2.49/27` on LAN 17. NatInventory separates the private host and prefix. NatSync resolves LAN 17 in the parent Cloud and writes one gateway, one public assignment, one attachment and one LAN-side assignment. A change to /28 updates the assignment's prefix. When the next complete list withdraws the gateway, a manual assignment keeps its parent; an incomplete NAT list stops the Compute import before writing. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/collectors/src/NatSync.php[NAT writer] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/tests/nat-import.php[Repeat, denied list and withdrawal cases]
+A gateway reports public host `203.0.113.48` and `192.0.2.49/27` on LAN 17. The Base resolves parent references between sources. On Bare the assignment carries a canonical address. With the bridge, IPv4 and IPv6 sources provide the TeemIP hosts that each assignment references.
 
+[source,text]
+----
+Cloud ──► NAT gateway ──► public address
+             │
+Cloud LAN ───┴──► LAN attachment ──► LAN address and prefix
+----
+
+The native engine matches the gateway by Cloud and gateway UUID. It relates each child to the corresponding gateway or attachment. A prefix change to /28 updates the same LAN address assignment. If a later complete list omits the gateway or one of its addresses, the source's `ignore` policy retains the existing records. A failed NAT list stops the Compute import before synchronization.
+
+[[nlb-import]]
 === Load balancer with two LAN roles
 
-A synthetic NLB reports listener LAN 18 with `198.51.100.46` and target LAN 17 with `192.0.2.50/27`. NlbInventory maps `listenerLan`, `targetLan`, `ips` and `lbPrivateIps`. NlbSync resolves both LANs inside one Cloud and writes the two roles on the balancer. The backend assignment retains /27. On Bridge, a public listener resolves in the customer's IP space and the backend resolves in a Cloud-linked network. Replacing one imported host leaves the balancer, manual assignments and shared IPAM hosts in place. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/collectors/src/NlbSync.php[Listener and backend writer] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/tests/nlb-import.php[Repeat and withdrawal cases]
+A synthetic load balancer reports listener LAN 18 with `198.51.100.46` and backend LAN 17 with `192.0.2.50/27`. The balancer source resolves both LANs in its VDC. iTop creates a missing balancer or updates a unique match on Cloud, customer and balancer UUID.
+
+The backend replica key consists of the VDC UUID, balancer UUID and canonical host address. The standalone model uses the same three components for the listener replica. With the TeemIP bridge, the listener replica key also includes the listener LAN's visibility (`public` or `private`). A public listener resolves in the customer's IP space. A private listener resolves in the Cloud's linked networks. If the listener moves between those address spaces, the same IP literal can identify a different TeemIP host. The visibility change gives that observation its own replica.
+
+Each address source resolves the balancer before importing its assignments. If IONOS changes `192.0.2.50/27` to `192.0.2.50/26`, the backend replica updates the prefix on the same assignment. A complete empty list retains the balancer, both assignments and their TeemIP hosts.
 
 [[allocation-flow]]
 === VDC IPv6 allocation and manual IPAM links
 
-With the bridge and IPv6 Management installed, a VDC reports `2001:db8:4200:100::/56`. Before staging Clouds, VdcSync resolves both boundaries to one existing customer IPv6Block. An omitted allocation, invalid prefix or unresolved block stops the run here. After the Cloud exists, CloudIpLinkSync reads its individual links. A manual link to that exact block satisfies the observation and stays manual on repeat import. For a replacement allocation the writer establishes and confirms the new pair before deleting an old link owned by this source. An explicit null releases only that source's previous link on the observed Cloud. An unconfirmed creation retains the old link; a failed deletion can leave both until retry. The block and unrelated subnet links survive. On Bare the allocation can still appear in the local report. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/collectors/src/CloudIpLinkSync.php[Association writer] · https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/34b9dc6ff8906b6e14bc38fef1ae363cb86f4e4e/tests/Unit/CloudIpLinkSyncTest.php[Manual match and failed writes]
+With the bridge and IPv6 Management installed, a VDC reports `2001:db8:4200:100::/56`. The collector resolves the two address boundaries to one existing IPv6 block in the customer's IP space. After Cloud synchronization, it stages the Cloud and block IDs for native reconciliation on `lnkCloudToIPObject`. Each observed VDC has its own synchronization source, scoped by customer, provider, optional contract and VDC UUID.
+
+* A new pair creates a link. An existing pair binds to the same link on repeat imports. If an operator created the pair, iTop records the matched destination with `status_dest_creator=false` on the replica.
+* When IONOS reports a replacement block, the collector checks that iTop can synchronize the new pair before applying the change. With a positive full load interval, both links may coexist until the previous link ages out. iTop can delete links created by that source. A manual link survives withdrawal.
+* An explicit null stops refreshing the allocation for that VDC. A subsequent successful synchronization removes an expired source-created link according to the shared full load interval. An absent VDC receives no synchronization. A missing allocation field, invalid prefix, unresolved block or incomplete VDC listing provides no authority to withdraw the link.
+
+The source manages the association. The TeemIP block and other entries in the Cloud's IP object list remain available. Without the bridge or IPv6 Management, allocation data is available through the local inventory report.

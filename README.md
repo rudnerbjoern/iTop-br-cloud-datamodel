@@ -1,7 +1,7 @@
 # Cloud data model for iTop
 
 This extension adds provider-neutral cloud inventory to iTop 3.3. It extends the
-native `Cloud` and defines `CloudLan`, `CloudNatGateway`, `CloudVpnGateway` and `CloudNetworkLoadBalancer`.
+native `Cloud` with LANs, NAT gateways, IPsec and WireGuard VPN gateways, and network load balancers.
 Provider extensions can depend on `br-cloud-datamodel/0.3.0` and add fields, sample data or collectors independently.
 
 See the [arc42 architecture documentation](docs/architecture/README.md) for repository responsibilities and the identity of a LAN across imports.
@@ -21,9 +21,8 @@ types when IPv6 Management is installed. Removing an entry unlinks it from the
 Cloud and keeps the IP object in TeemIP.
 
 The link class `lnkCloudToIPObject` identifies each assignment by `cloud_id`
-and `ipobject_id`. Each pair can occur once. Manual links have an empty
-`source_key`. An importer can set this field when creating a link to
-distinguish its own assignments from those maintained by other users or sources.
+and `ipobject_id`. Each pair can occur once. iTop records the association
+between a synchronization source and its imported links in native replicas.
 
 ## Clouds and their LANs
 
@@ -34,6 +33,10 @@ all Cloud LANs, Cloud NAT and VPN gateways, and Cloud network load balancers.
 The field is optional for manually maintained Clouds. Collectors must resolve
 clouds within the provider's identifier scope. Providers that reuse identifiers
 between accounts need to include their account context during reconciliation.
+
+The native `VirtualMachine` also has an optional `provider_resource_id`. Its
+**Cloud provider** section holds the VM's own ID. A manually reserved VM can
+leave this field empty until the provider assigns an ID.
 
 Each Cloud has a **LANs** tab listing its `CloudLan` objects. A LAN inherits
 `name` and `org_id` from `FunctionalCI`. Its `cloud_id` references the
@@ -64,36 +67,25 @@ provide the link to the TeemIP record when the bridge is installed.
 
 ## VPN gateways
 
-Open a Cloud's **VPN gateways** tab to find its IPsec and WireGuard gateways.
-Each detail page shows its protocol and public endpoint, plus the IKE version
-or listen port when reported. **LAN attachments** opens the connected LANs
-and their LAN-side host assignments. **WireGuard interface addresses** opens
-the virtual interface assignments. Both host lists retain the reported IPv4
-or IPv6 prefix separately. With TeemIP, the endpoint and host assignments
-link to the customer's IP objects. Removing an assignment keeps its IP object.
+Open a Cloud's **VPN gateways** tab to see both types. To create a gateway,
+select **Cloud IPsec gateway** or **Cloud WireGuard gateway** in the
+Virtualization overview. Each gateway has a public endpoint and LAN attachments
+with their host addresses and prefixes. An IPsec gateway records the IKE version.
+A WireGuard gateway records the listen port and has a **WireGuard interface addresses**
+list. With TeemIP, the public endpoint and the host assignments link to IP objects.
 
 ### Gateway class decision
 
-Both gateway classes inherit `name`, `org_id`, `description` and the iTop CI
-lifecycle from `FunctionalCI`. Both use a required `cloud_id` and expose the
-Cloud's name through `cloud_name`. Their provider IDs are stable across renames,
-but their supported identity scopes differ.
+The abstract `CloudVpnGateway` inherits from `FunctionalCI` and holds the Cloud
+reference, provider resource ID, public endpoint and LAN attachments. Its
+concrete classes are `CloudIpsecGateway` and `CloudWireGuardGateway`.
+The Cloud and provider resource ID identify a VPN gateway. A Cloud can contain
+only one VPN gateway with a given provider ID across both classes.
+The linked Cloud supplies the location. Native synchronization replicas
+associate imported gateways with their synchronization sources.
 
-- NAT reconciles by `cloud_id` and `provider_resource_id`. VPN reconciles
-  by `org_id`, the provider-defined `source_namespace` and `provider_resource_id`.
-- NAT links multiple public hosts. VPN has one public endpoint.
-- Each class has explicit LAN attachments, unique per gateway and LAN,
-  and stores host addresses and prefixes on those attachments. VPN also
-  records protocol, IKE version, listen port and WireGuard interface hosts.
-- Source attribution for each class and VPN provider metadata belong in
-  the provider extension.
-
-Only the Cloud reference, display name of the Cloud and the provider ID
-have closely matching field definitions. The concrete classes keep their
-own reconciliation, attachment and address rules. A shared parent would
-move fields of existing NAT objects during Setup for limited reuse. This
-additive model leaves the existing NAT class, tables, fields and relationships
-in place as Setup installs the VPN classes.
+A NAT gateway also belongs to a Cloud. Its public addresses and its LAN
+attachments describe NAT inventory separately from the VPN hierarchy.
 
 ## Network load balancers
 

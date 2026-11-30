@@ -28,6 +28,18 @@ See https://docs.arc42.org/section-2/[Architecture Constraints] in the arc42 doc
 ****
 endif::arc42help[]
 
+[[collector-sync-interface]]
+=== Mandatory iTop synchronization interface
+
+Every collector MUST submit inventory objects and relationships through native iTop synchronization sources. The synchronization engine owns matching, creation, updates and removal. Direct inventory writes through REST, SQL or a custom endpoint are prohibited.
+During row preparation, use the Base's read-only facilities as demonstrated by vSphere: `Utils::CheckModuleInstallation()` for module checks and `LookupTable` for resolving referenced objects to iTop keys. These helpers use REST internally. The Base also manages the synchronization source definitions.
+Collector code MUST NOT implement a parallel REST or database workflow for reconciliation or use a callback to bypass synchronization. Reading the provider API supplies the source inventory.
+https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereCollectionPlan.class.inc.php#L26-L54[vSphere module checks] · https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereLogicalInterfaceCollector.class.inc.php#L103-L109[Lookup of a parent VM] · https://github.com/Combodo/itop-data-collector-base/blob/8a79f3bd30d37d376c768516fda741be334ed432/core/lookuptable.class.inc.php#L49-L71[Base lookup implementation]
+
+Follow the <<collector-import-lifecycle,required collector import lifecycle>> for staging, initial matching, repeat imports and missing records.
+
+=== Platform and deployment constraints
+
 [cols="1,3",options="header"]
 |===
 |Constraint |Consequence

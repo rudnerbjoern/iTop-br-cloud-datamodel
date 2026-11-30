@@ -68,10 +68,6 @@
           <is_null_allowed>false</is_null_allowed>
           <on_target_delete>DEL_AUTO</on_target_delete>
         </field>
-        <field id="source_key" xsi:type="AttributeString">
-          <sql>source_key</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
       </fields>
       <methods/>
       <presentation>
@@ -212,6 +208,26 @@
             <item id="public_endpoint_id" _delta="define"><rank>50</rank></item>
           </items>
         </list>
+      </presentation>
+    </class>
+    <class id="CloudIpsecGateway" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="public_endpoint" _delta="delete"/>
+            <item id="public_endpoint_id" _delta="define"><rank>43</rank></item>
+          </items>
+        </details>
+      </presentation>
+    </class>
+    <class id="CloudWireGuardGateway" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="public_endpoint" _delta="delete"/>
+            <item id="public_endpoint_id" _delta="define"><rank>43</rank></item>
+          </items>
+        </details>
       </presentation>
     </class>
     <class id="CloudVpnGatewayLanAddress" _delta="must_exist">

@@ -57,6 +57,30 @@
         </details>
       </presentation>
     </class>
+    <class id="VirtualMachine" _delta="must_exist">
+      <fields>
+        <field id="provider_resource_id" xsi:type="AttributeString" _delta="define">
+          <sql>provider_resource_id</sql>
+          <is_null_allowed>true</is_null_allowed>
+        </field>
+      </fields>
+      <presentation>
+        <details>
+          <items>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Cloud:Provider" _delta="define">
+                  <rank>30</rank>
+                  <items>
+                    <item id="provider_resource_id"><rank>10</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
+          </items>
+        </details>
+      </presentation>
+    </class>
     <class id="CloudLan" _delta="define">
       <parent>FunctionalCI</parent>
       <properties>
@@ -484,7 +508,7 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
       <parent>FunctionalCI</parent>
       <properties>
         <category>bizmodel,searchable,configmgmt</category>
-        <abstract>false</abstract>
+        <abstract>true</abstract>
         <key_type>autoincrement</key_type>
         <db_table>br_cloud_vpn_gateway</db_table>
         <db_key_field>id</db_key_field>
@@ -496,16 +520,14 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
         <style><icon>../../images/icons/icons8-network.svg</icon></style>
         <reconciliation>
           <attributes>
-            <attribute id="org_id"/>
-            <attribute id="source_namespace"/>
+            <attribute id="cloud_id"/>
             <attribute id="provider_resource_id"/>
           </attributes>
         </reconciliation>
         <uniqueness_rules>
-          <rule id="gateway_id_in_namespace">
+          <rule id="gateway_id_in_cloud">
             <attributes>
-              <attribute id="org_id"/>
-              <attribute id="source_namespace"/>
+              <attribute id="cloud_id"/>
               <attribute id="provider_resource_id"/>
             </attributes>
             <is_blocking>true</is_blocking>
@@ -527,28 +549,8 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
           <sql>provider_resource_id</sql>
           <is_null_allowed>false</is_null_allowed>
         </field>
-        <field id="source_namespace" xsi:type="AttributeString">
-          <sql>source_namespace</sql>
-          <is_null_allowed>false</is_null_allowed>
-        </field>
-        <field id="protocol" xsi:type="AttributeEnum">
-          <values>
-            <value id="ipsec"><code>ipsec</code></value>
-            <value id="wireguard"><code>wireguard</code></value>
-          </values>
-          <sql>protocol</sql>
-          <is_null_allowed>false</is_null_allowed>
-        </field>
         <field id="public_endpoint" xsi:type="AttributeString">
           <sql>public_endpoint</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="ike_version" xsi:type="AttributeString">
-          <sql>ike_version</sql>
-          <is_null_allowed>true</is_null_allowed>
-        </field>
-        <field id="listen_port" xsi:type="AttributeInteger">
-          <sql>listen_port</sql>
           <is_null_allowed>true</is_null_allowed>
         </field>
         <field id="lan_attachments_list" xsi:type="AttributeLinkedSet">
@@ -557,6 +559,102 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
           <edit_mode>actions</edit_mode>
           <count_min>0</count_min>
           <count_max>0</count_max>
+        </field>
+      </fields>
+      <methods/>
+      <presentation>
+        <details>
+          <items>
+            <item id="name"><rank>10</rank></item>
+            <item id="org_id"><rank>20</rank></item>
+            <item id="cloud_id"><rank>30</rank></item>
+            <item id="provider_resource_id"><rank>40</rank></item>
+            <item id="public_endpoint"><rank>43</rank></item>
+            <item id="description"><rank>50</rank></item>
+            <item id="lan_attachments_list"><rank>60</rank></item>
+          </items>
+        </details>
+        <search>
+          <items>
+            <item id="name"><rank>10</rank></item>
+            <item id="org_id"><rank>20</rank></item>
+            <item id="cloud_id"><rank>30</rank></item>
+            <item id="provider_resource_id"><rank>40</rank></item>
+          </items>
+        </search>
+        <list>
+          <items>
+            <item id="cloud_id"><rank>10</rank></item>
+            <item id="provider_resource_id"><rank>20</rank></item>
+            <item id="org_id"><rank>30</rank></item>
+            <item id="finalclass"><rank>40</rank></item>
+            <item id="public_endpoint"><rank>50</rank></item>
+          </items>
+        </list>
+      </presentation>
+    </class>
+    <class id="CloudIpsecGateway" _delta="define">
+      <parent>CloudVpnGateway</parent>
+      <properties>
+        <category>bizmodel,searchable,configmgmt</category>
+        <abstract>false</abstract>
+        <key_type>autoincrement</key_type>
+        <db_table>br_cloud_ipsec_gateway</db_table>
+        <db_key_field>id</db_key_field>
+        <db_final_class_field/>
+        <naming>
+          <attributes><attribute id="name"/></attributes>
+          <complementary_attributes><attribute id="cloud_name"/></complementary_attributes>
+        </naming>
+        <style><icon>../../images/icons/icons8-network.svg</icon></style>
+        <reconciliation>
+          <attributes><attribute id="cloud_id"/><attribute id="provider_resource_id"/></attributes>
+        </reconciliation>
+      </properties>
+      <fields>
+        <field id="ike_version" xsi:type="AttributeString">
+          <sql>ike_version</sql>
+          <is_null_allowed>true</is_null_allowed>
+        </field>
+      </fields>
+      <methods/>
+      <presentation>
+        <details>
+          <items>
+            <item id="name"><rank>10</rank></item>
+            <item id="org_id"><rank>20</rank></item>
+            <item id="cloud_id"><rank>30</rank></item>
+            <item id="provider_resource_id"><rank>40</rank></item>
+            <item id="public_endpoint"><rank>43</rank></item>
+            <item id="ike_version"><rank>44</rank></item>
+            <item id="description"><rank>50</rank></item>
+            <item id="lan_attachments_list"><rank>60</rank></item>
+          </items>
+        </details>
+      </presentation>
+    </class>
+    <class id="CloudWireGuardGateway" _delta="define">
+      <parent>CloudVpnGateway</parent>
+      <properties>
+        <category>bizmodel,searchable,configmgmt</category>
+        <abstract>false</abstract>
+        <key_type>autoincrement</key_type>
+        <db_table>br_cloud_wireguard_gateway</db_table>
+        <db_key_field>id</db_key_field>
+        <db_final_class_field/>
+        <naming>
+          <attributes><attribute id="name"/></attributes>
+          <complementary_attributes><attribute id="cloud_name"/></complementary_attributes>
+        </naming>
+        <style><icon>../../images/icons/icons8-network.svg</icon></style>
+        <reconciliation>
+          <attributes><attribute id="cloud_id"/><attribute id="provider_resource_id"/></attributes>
+        </reconciliation>
+      </properties>
+      <fields>
+        <field id="listen_port" xsi:type="AttributeInteger">
+          <sql>listen_port</sql>
+          <is_null_allowed>true</is_null_allowed>
         </field>
         <field id="interface_addresses_list" xsi:type="AttributeLinkedSet">
           <linked_class>CloudVpnGatewayInterfaceAddress</linked_class>
@@ -574,33 +672,13 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
             <item id="org_id"><rank>20</rank></item>
             <item id="cloud_id"><rank>30</rank></item>
             <item id="provider_resource_id"><rank>40</rank></item>
-            <item id="source_namespace"><rank>41</rank></item>
-            <item id="protocol"><rank>42</rank></item>
             <item id="public_endpoint"><rank>43</rank></item>
-            <item id="ike_version"><rank>44</rank></item>
             <item id="listen_port"><rank>45</rank></item>
+            <item id="interface_addresses_list"><rank>70</rank></item>
             <item id="description"><rank>50</rank></item>
             <item id="lan_attachments_list"><rank>60</rank></item>
-            <item id="interface_addresses_list"><rank>70</rank></item>
           </items>
         </details>
-        <search>
-          <items>
-            <item id="name"><rank>10</rank></item>
-            <item id="org_id"><rank>20</rank></item>
-            <item id="cloud_id"><rank>30</rank></item>
-            <item id="provider_resource_id"><rank>40</rank></item>
-          </items>
-        </search>
-        <list>
-          <items>
-            <item id="cloud_id"><rank>10</rank></item>
-            <item id="provider_resource_id"><rank>20</rank></item>
-            <item id="org_id"><rank>30</rank></item>
-            <item id="protocol"><rank>40</rank></item>
-            <item id="public_endpoint"><rank>50</rank></item>
-          </items>
-        </list>
       </presentation>
     </class>
     <class id="CloudVpnGatewayLan" _delta="define">
@@ -793,7 +871,7 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
       <fields>
         <field id="vpn_gateway_id" xsi:type="AttributeExternalKey">
           <sql>vpn_gateway_id</sql>
-          <target_class>CloudVpnGateway</target_class>
+          <target_class>CloudWireGuardGateway</target_class>
           <is_null_allowed>false</is_null_allowed>
           <on_target_delete>DEL_MANUAL</on_target_delete>
         </field>
@@ -1127,9 +1205,13 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                 <rank>10</rank>
                 <class>CloudNatGateway</class>
               </dashlet>
-              <dashlet id="CloudVpnGateway" xsi:type="DashletBadge" _delta="define">
+              <dashlet id="CloudIpsecGateway" xsi:type="DashletBadge" _delta="define">
                 <rank>12</rank>
-                <class>CloudVpnGateway</class>
+                <class>CloudIpsecGateway</class>
+              </dashlet>
+              <dashlet id="CloudWireGuardGateway" xsi:type="DashletBadge" _delta="define">
+                <rank>13</rank>
+                <class>CloudWireGuardGateway</class>
               </dashlet>
               <dashlet id="CloudNetworkLoadBalancer" xsi:type="DashletBadge" _delta="define">
                 <rank>11</rank>

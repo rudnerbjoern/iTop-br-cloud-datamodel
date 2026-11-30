@@ -19,4 +19,4 @@ and then the installation with TeemIP:
 
 This uses the reserved `itop33-tests` Docker project with a disposable database.
 It checks the installed module set, class inheritance, external keys and
-mandatory image fields against the compiled iTop and TeemIP models. It checks provider identifiers, LAN and NAT gateway identity within each Cloud and the Cloud list of TeemIP blocks and subnets.
+mandatory image fields against the compiled iTop and TeemIP models. It checks provider identifiers, LAN and NAT gateway identity within each Cloud, VPN gateway ID uniqueness across the IPsec and WireGuard classes, and the Cloud list of TeemIP blocks and subnets.

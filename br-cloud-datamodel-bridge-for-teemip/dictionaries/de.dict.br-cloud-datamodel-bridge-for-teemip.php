@@ -8,8 +8,6 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:lnkCloudToIPObject+' => 'Zuordnung einer Cloud zu einem TeemIP-Block oder -Subnetz.',
     'Class:lnkCloudToIPObject/Attribute:cloud_id' => 'Cloud',
     'Class:lnkCloudToIPObject/Attribute:ipobject_id' => 'IP-Block oder Subnetz',
-    'Class:lnkCloudToIPObject/Attribute:source_key' => 'Quellkennung',
-    'Class:lnkCloudToIPObject/Attribute:source_key+' => 'Kennung der Quelle, die diese Zuordnung verwaltet. Bei manuellen Zuordnungen bleibt sie leer.',
     'Class:lnkCloudToIPObject/UniquenessRule:no_duplicate' => 'Dieses IP-Objekt ist der Cloud bereits zugeordnet.',
     'Class:lnkCloudToIPObject/UniquenessRule:no_duplicate+' => 'Jeder Block und jedes Subnetz kann einer Cloud nur einmal zugeordnet werden.',
     'Class:CloudNatGatewayLanAddress/Attribute:ipaddress_id' => 'Hostadresse',

@@ -55,12 +55,18 @@ if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1
     throw new RuntimeException('Unexpected optional bridge registration.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
-foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer'] as $class) {
+foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
     $badges = $base->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']"
         . "/dashlets/dashlet[class='$class']");
     if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
         throw new RuntimeException("Missing or duplicate virtualization badge for $class.");
     }
+}
+$vm = $base->xpath("classes/class[@id='VirtualMachine']")[0];
+$resourceId = $vm->xpath("fields/field[@id='provider_resource_id' and sql='provider_resource_id' and is_null_allowed='true']")[0] ?? null;
+if ($resourceId === null || (string) $resourceId->attributes('xsi', true)->type !== 'AttributeString'
+    || !$vm->xpath("presentation/details//item[@id='fieldset:Cloud:Provider']//item[@id='provider_resource_id']")) {
+    throw new RuntimeException('VMs must expose an optional provider resource ID in the neutral provider section.');
 }
 $gateway = $base->xpath("classes/class[@id='CloudNatGateway' and parent='FunctionalCI']")[0] ?? null;
 $cloud = $base->xpath("classes/class[@id='Cloud']")[0];
@@ -84,6 +90,28 @@ foreach (['reconciliation', "uniqueness_rules/rule[@id='gateway_id_in_cloud' and
     }
 }
 
+$vpn = $base->xpath("classes/class[@id='CloudVpnGateway' and properties/abstract='true']")[0];
+$rule = $vpn->xpath("properties/uniqueness_rules/rule[@id='gateway_id_in_cloud' and is_blocking='true']/attributes/attribute/@id");
+if (array_map('strval', $rule) !== ['cloud_id', 'provider_resource_id'] || $vpn->xpath("fields/field[@id='protocol' or @id='source_namespace']")) {
+    throw new RuntimeException('The two VPN types must share one Cloud-local provider ID rule.');
+}
+foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $vpnClass) {
+    $class = $base->xpath("classes/class[@id='$vpnClass']")[0];
+    if (array_map('strval', $class->xpath('properties/reconciliation/attributes/attribute/@id')) !== ['cloud_id', 'provider_resource_id']) {
+        throw new RuntimeException("Unexpected reconciliation key for $vpnClass.");
+    }
+}
+foreach (['CloudIpsecGateway' => ['ike_version'], 'CloudWireGuardGateway' => ['listen_port', 'interface_addresses_list']] as $vpnClass => $fields) {
+    $class = $base->xpath("classes/class[@id='$vpnClass' and parent='CloudVpnGateway' and properties/abstract='false']")[0];
+    if (array_map('strval', $class->xpath('fields/field/@id')) !== $fields) {
+        throw new RuntimeException("Unexpected protocol-specific fields on $vpnClass.");
+    }
+}
+$interfaceParent = $base->xpath("classes/class[@id='CloudVpnGatewayInterfaceAddress']/fields/field[@id='vpn_gateway_id']/target_class")[0];
+if ((string) $interfaceParent !== 'CloudWireGuardGateway') {
+    throw new RuntimeException('Only WireGuard gateways can have interface addresses.');
+}
+
 $model = simplexml_load_file("$root/$bridge/datamodel.$bridge.xml", SimpleXMLElement::class, LIBXML_NONET);
 $list = $model->xpath("classes/class[@id='Cloud']/fields/field[@id='ip_objects_list']")[0] ?? null;
 $link = $model->xpath("classes/class[@id='lnkCloudToIPObject']")[0] ?? null;
@@ -99,10 +127,8 @@ foreach (['cloud_id' => 'Cloud', 'ipobject_id' => 'IPObject'] as $code => $targe
         throw new RuntimeException("Unexpected Cloud IP object link endpoint: $code");
     }
 }
-$sourceKey = $link->xpath("fields/field[@id='source_key']")[0] ?? null;
-if ($sourceKey === null || (string) $sourceKey->attributes('xsi', true)->type !== 'AttributeString'
-    || (string) $sourceKey->is_null_allowed !== 'true' || (string) $sourceKey->default_value !== '') {
-    throw new RuntimeException('Manual IP object links must allow an empty source key.');
+if ($link->xpath("fields/field[@id='source_key']")) {
+    throw new RuntimeException('Cloud IP object links must leave import ownership to synchronization replicas.');
 }
 $filter = 'SELECT IPObject WHERE id IN (SELECT IPBlock) OR id IN (SELECT IPSubnet)';
 $remote = $link->xpath("fields/field[@id='ipobject_id']")[0];
