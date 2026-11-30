@@ -299,6 +299,7 @@ $secondCloud->Set('name', 'Second VDC for LAN inventory');
 $secondCloud->Set('org_id', $providerId);
 $secondCloud->DBInsert();
 $sharedNetworkId = '1';
+$sameNumberLanIds = [];
 foreach ([$cloud, $secondCloud] as $parent) {
     $lan = MetaModel::NewObject('CloudLan');
     $lan->Set('cloud_id', $parent->GetKey());
@@ -307,6 +308,7 @@ foreach ([$cloud, $secondCloud] as $parent) {
     $lan->Set('name', 'Shared LAN name');
     $lan->Set('public', $parent === $secondCloud);
     $lan->DBInsert();
+    $sameNumberLanIds[] = (int) $lan->GetKey();
     $parent->Reload();
     $children = $parent->Get('cloud_lans_list');
     if ($children->Count() !== 1 || (int) $children->Fetch()->GetKey() !== (int) $lan->GetKey()) {
@@ -319,6 +321,29 @@ foreach ([$cloud, $secondCloud] as $parent) {
     if ($lan->Get('status') !== 'implementation' || $lan->IsObsolete()) {
         throw new RuntimeException('A manually created LAN must start in implementation.');
     }
+}
+$farm = MetaModel::NewObject('Farm');
+$farm->Set('name', 'Non-cloud fixture host');
+$farm->Set('org_id', $providerId);
+$farm->DBInsert();
+$nic = MetaModel::NewObject('LogicalInterface');
+$nic->Set('name', 'Cloud interface selector fixture');
+$selector = MetaModel::GetAttributeDef('LogicalInterface', 'cloud_lan_id');
+foreach ([[$cloud, [$sameNumberLanIds[0]]], [$secondCloud, [$sameNumberLanIds[1]]], [$farm, []]] as [$host, $expected]) {
+    $vm = MetaModel::NewObject('VirtualMachine');
+    $vm->Set('name', 'Interface VM on '.$host->Get('name'));
+    $vm->Set('org_id', $providerId);
+    $vm->Set('virtualhost_id', $host->GetKey());
+    $vm->DBInsert();
+    $nic->Set('virtualmachine_id', $vm->GetKey());
+    $choices = $selector->GetAllowedValuesAsObjectSet(['this' => $nic])->GetColumnAsArray('id');
+    if (array_map('intval', array_values($choices)) !== $expected) {
+        throw new RuntimeException('An interface LAN selector must follow its VM to exactly its owning Cloud.');
+    }
+}
+$nic->Set('cloud_lan_id', 0);
+if ($nic->Get('cloud_lan_id') != 0 || (string) $nic->Get('provider_resource_id') !== '') {
+    throw new RuntimeException('A manual interface on a non-Cloud host must be able to leave Cloud fields empty.');
 }
 foreach (['production', 'obsolete', 'production'] as $status) {
     $lan->Set('status', $status);
