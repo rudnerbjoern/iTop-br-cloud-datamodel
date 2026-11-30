@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace BR\Cloud\Datamodel\Tests;
 
 use AttributeExternalKey;
+use AttributeString;
 use Config;
 use MetaModel;
 use RuntimeException;
@@ -99,6 +100,12 @@ foreach (['name', 'publisher', 'version', 'image'] as $field) {
         throw new RuntimeException("Expected mandatory ContainerImage field: $field");
     }
 }
+$vmId = MetaModel::GetAttributeDef('VirtualMachine', 'provider_resource_id');
+$vmFields = MetaModel::FlattenZList(MetaModel::GetZListItems('VirtualMachine', 'details'));
+if (!($vmId instanceof AttributeString) || !$vmId->IsNullAllowed() || !in_array('provider_resource_id', $vmFields, true)
+    || (string) MetaModel::NewObject('VirtualMachine')->Get('provider_resource_id') !== '') {
+    throw new RuntimeException('A reserved VM must expose an empty, optional provider resource ID.');
+}
 echo "Compiled core and installed extension contracts passed.\n";
 
 $provider = MetaModel::NewObject('Organization');
@@ -186,13 +193,12 @@ if ($hasBridge) {
         throw new RuntimeException('The Cloud list must retain every linked block and subnet.');
     }
     $first = reset($links);
-    if ((string) $first->Get('source_key') !== '') {
-        throw new RuntimeException('A manually created link must have an empty source key.');
+    if (MetaModel::IsValidAttCode('lnkCloudToIPObject', 'source_key')) {
+        throw new RuntimeException('The compiled Cloud IP object link still exposes an import marker.');
     }
     $duplicate = MetaModel::NewObject('lnkCloudToIPObject');
     $duplicate->Set('cloud_id', $cloud->GetKey());
     $duplicate->Set('ipobject_id', $first->Get('ipobject_id'));
-    $duplicate->Set('source_key', 'test-source');
     if ($duplicate->CheckToWrite()[0]) {
         throw new RuntimeException('A Cloud cannot have the same IP object twice.');
     }
@@ -244,6 +250,31 @@ foreach ([$cloud, $secondCloud] as $parent) {
         throw new RuntimeException('A renamed NAT gateway must retain its identity and remain listed on its own Cloud.');
     }
 }
+foreach ([[$cloud, 'CloudIpsecGateway'], [$secondCloud, 'CloudWireGuardGateway']] as [$parent, $vpnClass]) {
+    $vpn = MetaModel::NewObject($vpnClass);
+    $vpn->Set('cloud_id', $parent->GetKey());
+    $vpn->Set('org_id', $providerId);
+    $vpn->Set('name', 'VPN identity fixture');
+    $vpn->Set('provider_resource_id', 'vpn-1');
+    $vpn->DBInsert();
+}
+foreach (['CloudIpsecGateway', 'CloudWireGuardGateway'] as $vpnClass) {
+    $duplicateVpn = MetaModel::NewObject($vpnClass);
+    $duplicateVpn->Set('cloud_id', $cloud->GetKey());
+    $duplicateVpn->Set('org_id', $providerId);
+    $duplicateVpn->Set('name', 'Different gateway name');
+    $duplicateVpn->Set('provider_resource_id', 'vpn-1');
+    if ($duplicateVpn->CheckToWrite()[0] || MetaModel::GetReconcKeys($vpnClass) !== ['cloud_id', 'provider_resource_id']
+        || MetaModel::IsValidAttCode($vpnClass, 'protocol')) {
+        throw new RuntimeException("Expected a unique Cloud and provider resource ID across VPN classes for $vpnClass.");
+    }
+}
+if (!MetaModel::IsAbstract('CloudVpnGateway') || MetaModel::IsValidAttCode('CloudIpsecGateway', 'interface_addresses_list')
+    || MetaModel::IsValidAttCode('CloudIpsecGateway', 'listen_port') || MetaModel::IsValidAttCode('CloudWireGuardGateway', 'ike_version')
+    || MetaModel::GetAttributeDef('CloudVpnGatewayInterfaceAddress', 'vpn_gateway_id')->GetTargetClass() !== 'CloudWireGuardGateway') {
+    throw new RuntimeException('Unexpected VPN subtype fields or WireGuard interface target.');
+}
+
 $duplicateGateway = MetaModel::NewObject('CloudNatGateway');
 $duplicateGateway->Set('name', 'Different gateway name');
 $duplicateGateway->Set('org_id', $providerId);

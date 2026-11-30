@@ -45,7 +45,7 @@ See https://docs.arc42.org/section-1/[Introduction and Goals] in the arc42 docum
 ****
 endif::arc42help[]
 
-A CMDB operator opens a Cloud to see which LANs, gateways and load balancers belong to a customer's virtual datacenter.
+A CMDB operator opens a Cloud to see the virtual machines, LANs, gateways and load balancers in a customer's virtual datacenter.
 The collector can first report the resources its IONOS credential can see at the selected endpoints. Only resource families with an implemented mapping become iTop records.
 Use the <<cloud-class-index,class index>> for a destination or the <<collector-capabilities,capability index>> for an API collection. https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/fc97fb65ad334e506c1121193965fb27e16c4a60/docs/resource-catalog.md[Resource catalog]
 
@@ -79,8 +79,8 @@ endif::arc42help[]
 |===
 |Priority |Quality goal |Observable scenario
 |1 |Protect existing records |When IPsec page two fails, the previous IPsec gateway remains under its Cloud. <<vpn-partial,Partial import>>
-|2 |Preserve manual work |When an imported LAN host changes, the adjacent manual assignment keeps its iTop key, prefix and empty owner. <<vpn-repeat,Manual assignment>>
-|3 |Keep identity stable |IPsec and WireGuard report the same gateway UUID. Each keeps its own iTop key when connections change order. <<vpn-repeat,Repeat import>>
+|2 |Preserve manual work |When an imported LAN host changes, the adjacent manual assignment keeps its iTop key and prefix. <<vpn-repeat,Manual assignment>>
+|3 |Keep identity stable |A gateway keeps its iTop key when connections change order. A second Cloud can use the same provider gateway ID. <<vpn-repeat,Repeat import>>
 |===
 
 <<section-quality-scenarios,Quality scenarios>> gives the CMDB observations and run results for each goal.

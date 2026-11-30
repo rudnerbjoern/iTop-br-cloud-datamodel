@@ -14,9 +14,9 @@
   <g fill="#172b3a" font-family="sans-serif" font-size="15" text-anchor="middle">
     <text x="86" y="108">IONOS Cloud API</text><text x="336" y="108">IONOS collector</text>
     <text x="680" y="108">iTop CMDB</text><text x="680" y="28">CMDB operator</text>
-    <g font-size="13"><text x="210" y="92">Inventory</text><text x="504" y="72">Cloud and LAN sources</text><text x="504" y="144">Network inventory via REST</text><text x="602" y="59">Edits records</text></g>
+    <g font-size="13"><text x="210" y="92">Inventory</text><text x="504" y="72">iTop synchronization</text><text x="602" y="59">Edits records</text></g>
   </g>
   <g fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)">
-    <path d="M160 102H261"/><path d="M409 90H597"/><path d="M409 115H597"/><path d="M680 39V75"/>
+    <path d="M160 102H261"/><path d="M409 102H597"/><path d="M680 39V75"/>
   </g>
 </svg>
