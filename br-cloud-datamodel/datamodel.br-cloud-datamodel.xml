@@ -105,6 +105,136 @@
                 </details>
             </presentation>
         </class>
+        <class id="LogicalInterface" _delta="must_exist">
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString" _delta="define">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="cloud_lan_id" xsi:type="AttributeExternalKey" _delta="define">
+                    <sql>cloud_lan_id</sql>
+                    <target_class>CloudLan</target_class>
+                    <is_null_allowed>true</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                    <filter>SELECT CloudLan AS lan JOIN Cloud AS c ON lan.cloud_id = c.id JOIN VirtualMachine AS vm ON vm.virtualhost_id = c.id WHERE vm.id = :this-&gt;virtualmachine_id</filter>
+                    <dependencies>
+                        <attribute id="virtualmachine_id"/>
+                    </dependencies>
+                </field>
+                <field id="cloud_lan_name" xsi:type="AttributeExternalField" _delta="define">
+                    <extkey_attcode>cloud_lan_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="cloud_addresses_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudInterfaceAddress</linked_class>
+                    <ext_key_to_me>interface_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Cloud:Provider" _delta="define">
+                                    <rank>30</rank>
+                                    <items>
+                                        <item id="provider_resource_id"><rank>10</rank></item>
+                                        <item id="cloud_lan_id"><rank>20</rank></item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="cloud_addresses_list" _delta="define"><rank>50</rank></item>
+                    </items>
+                </details>
+            </presentation>
+        </class>
+        <class id="CloudInterfaceAddress" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_interface_address</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming><attributes><attribute id="address"/></attributes></naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="interface_id"/>
+                        <attribute id="family"/>
+                        <attribute id="address"/>
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="host_on_interface">
+                        <attributes>
+                            <attribute id="interface_id"/>
+                            <attribute id="family"/>
+                            <attribute id="address"/>
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="interface_id" xsi:type="AttributeExternalKey">
+                    <sql>interface_id</sql>
+                    <target_class>LogicalInterface</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>interface_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="family" xsi:type="AttributeEnum">
+                    <sql>family</sql>
+                    <values>
+                        <value id="ipv4"><code>ipv4</code><rank>10</rank></value>
+                        <value id="ipv6"><code>ipv6</code><rank>20</rank></value>
+                    </values>
+                    <default_value>ipv4</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                </field>
+                <field id="address" xsi:type="AttributeString">
+                    <sql>address</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="prefix_length" xsi:type="AttributeInteger">
+                    <sql>prefix_length</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="interface_id"><rank>10</rank></item>
+                        <item id="family"><rank>20</rank></item>
+                        <item id="address"><rank>30</rank></item>
+                        <item id="prefix_length"><rank>40</rank></item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="interface_id"><rank>10</rank></item>
+                        <item id="family"><rank>20</rank></item>
+                        <item id="address"><rank>30</rank></item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="family"><rank>10</rank></item>
+                        <item id="prefix_length"><rank>20</rank></item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
         <class id="CloudNetworkResource" _delta="define">
             <parent>FunctionalCI</parent>
             <properties>
@@ -350,6 +480,13 @@
                     <default_value>false</default_value>
                     <is_null_allowed>false</is_null_allowed>
                 </field>
+                <field id="logical_interfaces_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>LogicalInterface</linked_class>
+                    <ext_key_to_me>cloud_lan_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
             </fields>
             <event_listeners>
                 <event_listener id="CheckLoadBalancerCloud">
@@ -451,6 +588,7 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                         <item id="applicationsolution_list">
                             <rank>50</rank>
                         </item>
+                        <item id="logical_interfaces_list"><rank>60</rank></item>
                     </items>
                 </details>
                 <search>

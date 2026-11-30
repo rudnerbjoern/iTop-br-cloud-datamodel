@@ -1,17 +1,19 @@
 [[cloud-class-index]]
 ==== Cloud class index
 
-A declaration count includes each module's changes to an existing class. The neutral module defines or extends 17 class IDs, including native `Cloud` and `VirtualMachine` and the abstract `CloudNetworkResource`. The IONOS add-on extends five of these. The bridge extends ten and adds `lnkCloudToIPObject`, giving 18 distinct class IDs on Bridge. VM placement uses the same native relationship on both installations.
+The neutral module extends the native Cloud, VM and logical interface classes. The IONOS add-on supplies provider-specific fields and samples. Installing the bridge also exposes TeemIP blocks, subnets and hosts in the relationships below.
 
 Sources: link:{cloud-model-src}/br-cloud-datamodel/datamodel.br-cloud-datamodel.xml[neutral model], link:{cloud-model-src}/br-cloud-datamodel-bridge-for-teemip/datamodel.br-cloud-datamodel-bridge-for-teemip.xml[optional bridge], link:{ionos-model-src}/br-ionos-cloud-datamodel/datamodel.br-ionos-cloud-datamodel.xml[IONOS extension] and link:{collector-src}/collectors/params.distrib.xml[collector launch sequence].
 
-Read `/itop_design/classes/class/@id` in the checked-out modules for the current counts. In this table, *host* is the `address` literal on Bare or the `ipaddress_id` reference to a TeemIP address on Bridge. The prefix, where present, is mutable. See <<inventory-ownership,native source ownership>>.
+A gateway or load balancer assignment carries an address literal on Bare and a reference to a TeemIP address on Bridge. The prefix, where present, is mutable. See <<inventory-ownership,native source ownership>>.
 
 [cols="2,1,4",options="header"]
 |===
 |Class ID |Parent |Purpose, identity and collector use
 |Cloud |VirtualHost |Native virtual host extended with an optional provider resource ID and lists of LANs, NAT gateways, VPN gateways and load balancers. The VDC source matches provider organization + VDC UUID and writes name, customer, provider, location and IONOS access protection. Bridge adds `ip_objects_list`.
 |VirtualMachine |VirtualDevice |The Cloud's inherited `virtualmachine_list` shows VMs through `virtualhost_id`. The neutral extension adds the optional `provider_resource_id` for the VM. The IONOS extension supplies `ionos_server_type`. The linked Cloud holds the VDC UUID in `provider_resource_id`. See <<vm-reservation-flow,the VM import>>.
+|LogicalInterface |IPInterface |The VM lists its interfaces through `virtualmachine_id`. The optional Cloud LAN reference lets operators follow the NIC to the LAN and browse its interfaces in reverse. The <<vm-interface-identity,interface identity decision>> describes how a provider NIC claims an existing interface.
+|CloudInterfaceAddress |cmdbAbstractObject |A host observed on one logical interface, identified by interface, address family and canonical address. Bare shows every assigned host here. Bridge uses the list for unresolved observations and TeemIP's native interface links for resolved hosts.
 |CloudNetworkResource |FunctionalCI |Abstract parent for Cloud network CIs. It defines the required `cloud_id`, the related `cloud_name` and the required `provider_resource_id`, plus common details, search and list views. Resource types define their own identity rules. The native impact graph links a Cloud to its network resources and a LAN to its attached NAT and VPN gateways and to load balancers using it as listener or backend.
 |CloudLan |CloudNetworkResource |A public or private network in one Cloud. Manual creation defaults to `implementation`. The LAN source matches `cloud_id` + local `provider_resource_id`, sets the name, customer organization, public flag and production status. An obsolete LAN retains its identity and relationships. The same LAN number can occur in another VDC.
 |CloudNatGateway |CloudNetworkResource |The gateway source matches Cloud + provider resource ID and updates name and organization.

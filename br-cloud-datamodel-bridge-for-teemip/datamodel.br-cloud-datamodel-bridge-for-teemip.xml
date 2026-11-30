@@ -1,6 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <itop_design version="3.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd">
   <classes>
+    <class id="LogicalInterface" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Cloud:Provider" _delta="define_if_not_exists">
+                  <rank>30</rank>
+                  <items>
+                    <item id="provider_resource_id"><rank>10</rank></item>
+                    <item id="cloud_lan_id"><rank>20</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
+            <item id="cloud_addresses_list" _delta="define_if_not_exists"><rank>50</rank></item>
+          </items>
+        </details>
+      </presentation>
+    </class>
+    <class id="lnkIPInterfaceToIPAddress" _delta="must_exist">
+      <fields>
+        <field id="cloud_prefix_length" xsi:type="AttributeInteger" _delta="define">
+          <sql>cloud_prefix_length</sql>
+          <is_null_allowed>true</is_null_allowed>
+        </field>
+      </fields>
+      <presentation>
+        <details>
+          <items>
+            <item id="cloud_prefix_length" _delta="define"><rank>50</rank></item>
+          </items>
+        </details>
+        <list>
+          <items>
+            <item id="cloud_prefix_length" _delta="define"><rank>50</rank></item>
+          </items>
+        </list>
+      </presentation>
+    </class>
     <class id="Cloud" _delta="must_exist">
       <fields>
         <field id="ip_objects_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">

@@ -76,3 +76,8 @@ An operator can reserve a VM before its IONOS IDs are known and already link con
 Use one native iTop synchronization source for `VirtualMachine`. On first import iTop matches `name`, `org_id` and `virtualhost_id`: the same name can occur in different Clouds or customer organizations. An existing VM managed by another source is also a candidate if all three values match. Within the source, the VDC UUID and server UUID form the stable external row key. iTop's replica binds that key to the destination CI. Subsequent observations update that CI across renames and preserve its relationships. The VM's neutral `provider_resource_id` holds the server UUID and the IONOS add-on supplies its type. The linked Cloud holds the VDC UUID. The replica tracks synchronization ownership.
 
 The <<vm-reservation-flow,VM import scenario in chapter 6>> specifies creation, adoption, ambiguous matches and incomplete or missing inventory. The <<collector-sync-interface,mandatory collector interface>> applies throughout. link:{collector-src}/collectors/VmCollector.json[VM source definition] · https://github.com/Combodo/iTop/blob/3.3.0/synchro/synchrodatasource.class.inc.php[iTop replica lifecycle]
+
+[[vm-interface-identity]]
+=== VM interface identity and withdrawal
+
+The NIC UUID identifies the provider observation across a rename or LAN move. The VM and provider NIC ID identify an existing interface that iTop can adopt. The collector-owned link:{collector-src}/docs/architecture/decisions/vm-interface-identity-and-withdrawal.md[decision on interface identity and withdrawal] explains which observations give a native source authority to retire an interface or address assignment.

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace BR\Cloud\Datamodel\Tests;
 
 use AttributeExternalKey;
+use AttributeInteger;
 use AttributeString;
 use Config;
 use MetaModel;
@@ -51,6 +52,7 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 $classes = [
     'CloudNetworkResource' => 'FunctionalCI',
     'Cloud' => 'VirtualHost', 'VirtualMachine' => 'VirtualDevice', 'LogicalInterface' => 'IPInterface',
+    'CloudInterfaceAddress' => 'cmdbAbstractObject',
     'ContainerCluster' => 'ContainerVirtualHost', 'ContainerHost' => 'ContainerVirtualHost',
     'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
 ];
@@ -59,6 +61,8 @@ $references = [
     ['CloudNatGateway', 'cloud_id', 'Cloud', false],
     ['VirtualMachine', 'virtualhost_id', 'VirtualHost', false],
     ['LogicalInterface', 'virtualmachine_id', 'VirtualMachine', false],
+    ['LogicalInterface', 'cloud_lan_id', 'CloudLan', true],
+    ['CloudInterfaceAddress', 'interface_id', 'LogicalInterface', false],
     ['ContainerHost', 'system_id', 'FunctionalCI', false],
     ['ContainerHost', 'containercluster_id', 'ContainerCluster', true],
     ['ContainerApplication', 'containervirtualhost_id', 'ContainerVirtualHost', false],
@@ -93,6 +97,31 @@ foreach ($references as [$class, $field, $target, $nullable]) {
         || $attribute->GetTargetClass() !== $target || $attribute->IsNullAllowed() !== $nullable) {
         throw new RuntimeException("Unexpected compiled relation: $class.$field");
     }
+}
+foreach ([
+    'VirtualMachine' => ['logicalinterface_list'],
+    'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id', 'cloud_addresses_list'],
+    'CloudLan' => ['logical_interfaces_list'],
+] as $class => $fields) {
+    $form = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
+    if (array_diff($fields, $form)) {
+        throw new RuntimeException("The $class details must support native Cloud interface navigation.");
+    }
+}
+$providerNicId = MetaModel::GetAttributeDef('LogicalInterface', 'provider_resource_id');
+$literalPrefix = MetaModel::GetAttributeDef('CloudInterfaceAddress', 'prefix_length');
+if (!$providerNicId instanceof AttributeString || !$providerNicId->IsNullAllowed()
+    || !$literalPrefix instanceof AttributeInteger || !$literalPrefix->IsNullAllowed()) {
+    throw new RuntimeException('Unexpected optional interface provider ID or literal prefix.');
+}
+if ($hasBridge) {
+    $bridgePrefix = MetaModel::GetAttributeDef('lnkIPInterfaceToIPAddress', 'cloud_prefix_length');
+    if (!MetaModel::IsValidAttCode('LogicalInterface', 'ip_list') && isset($installed['teemip-config-mgmt-adaptor'])
+        || !$bridgePrefix instanceof AttributeInteger || !$bridgePrefix->IsNullAllowed()) {
+        throw new RuntimeException('Unexpected native TeemIP interface address representation.');
+    }
+} elseif (!MetaModel::IsValidAttCode('LogicalInterface', 'ipaddress')) {
+    throw new RuntimeException('Bare logical interfaces require the native manual IP address field.');
 }
 
 foreach (['name', 'publisher', 'version', 'image'] as $field) {

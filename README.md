@@ -2,7 +2,7 @@
 
 This extension adds provider-neutral cloud inventory to iTop 3.3. It extends the
 native `Cloud` with LANs, NAT gateways, IPsec and WireGuard VPN gateways, and network load balancers.
-Provider extensions can depend on `br-cloud-datamodel/0.3.0` and add fields, sample data or collectors independently.
+Provider extensions can depend on `br-cloud-datamodel/0.4.0` and add fields, sample data or collectors independently.
 
 See the [arc42 architecture documentation](docs/architecture/README.md) for repository responsibilities and the identity of a LAN across imports.
 
@@ -50,6 +50,17 @@ of the LAN as public or private. A manually created LAN starts in
 **Implementation**. Set it to **Production** when the LAN enters service.
 Setting it to **Obsolete** makes it subject to iTop's standard filtering of
 obsolete objects. Returning it to **Production** keeps its ID and links.
+
+Open the native VM's **Network Interfaces** tab to see its interfaces.
+An interface can show its provider resource ID and link to a **Cloud LAN**.
+The LAN's **Logical interfaces** tab lists the interfaces attached to it.
+Manual interfaces may leave both Cloud provider fields empty.
+
+The **Cloud addresses** tab on a logical interface shows reported IPv4 and
+IPv6 host literals, with a prefix length when the provider supplied one.
+With the bridge installed, resolved hosts appear in TeemIP's native IP list.
+The native assignment can carry a provider prefix length, and unresolved
+observations remain visible in **Cloud addresses**.
 
 ## NAT gateways
 

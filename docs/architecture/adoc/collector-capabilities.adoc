@@ -32,7 +32,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/k8s/{k8sClusterId}/nodepools/{nodepoolId}/nodes` |Nodes in one node pool |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/volumes` |Server-to-volume attachments |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/cdroms` |Server-to-image attachments |Report only
-|`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Report only
+|`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Native interface, Cloud LAN membership and assigned hosts. The reported IPv6 allocation stays in the inventory report. See <<vm-interface-import,the interface import>>.
 |`/datacenters/{datacenterId}/servers/{serverId}/gpus` |GPUs associated with the server |Report only
 |`/datacenters/{datacenterId}/loadbalancers/{loadbalancerId}/balancednics` |Classic balancer NIC memberships |Report only
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/rules` |NAT rules |Report only

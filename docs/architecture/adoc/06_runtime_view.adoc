@@ -100,6 +100,13 @@ iTop executes each shared synchronization source as a unit. Its native retry rul
 
 A synthetic VDC reports LAN 17 without a name. The <<sync-phases,VDC phase>> finds the customer, provider and provider-owned location before the Cloud source writes the parent. The LAN phase resolves that Cloud, displays `LAN 17` and matches the parent plus local ID. A later observation named `Application network` updates the same LAN. If LAN 17 disappears long enough for its replica to expire, the next successful full synchronization marks it obsolete. When the provider reports LAN 17 again in that VDC, its status returns to production and its CI keeps its ID. LAN 17 in a second VDC has a different parent and its own identity. Multiple target matches stop reconciliation. link:{collector-src}/collectors/LanCollector.json[LAN source] · link:{collector-src}/tests/vdc-sync.php[Installed Cloud and LAN cases]
 
+[[vm-interface-import]]
+=== From a VM to its LAN and assigned hosts
+
+. The collector reads every NIC page for each server in the selected VDCs. After the Cloud, LAN and VM phases, it resolves the VM and LAN in the same Cloud. iTop can then place the interface in the VM's native interface list and show it on the LAN.
+. On Bare, each reported host appears in the interface's address list. On Bridge, the shared host sources can supply a missing host in a uniquely eligible subnet. The assignment sources run after interfaces and hosts. A unique match appears in TeemIP's native address list. An unresolved address remains visible as a literal, including IPv6 on an installation without IPv6 Management.
+. Suppose two eligible hosts now match one private address. After a successful lookup the NIC shows the unresolved literal. Its former source-created link can remain until a complete synchronization after the full-load interval. A failed lookup defers that source and preserves the previous assignment. See <<vm-interface-identity,the ownership decision>>.
+
 [[nat-import]]
 === NAT gateway, LAN attachment and addresses
 

@@ -50,7 +50,8 @@ if ($metadata['dependencies'] !== $required || $metadata['data.struct'] !== []
 }
 require "$root/$bridge/module.$bridge.php";
 $bridgeMetadata = RegistrationCapture::$metadata;
-if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1 || !(teemip-ip-mgmt/0.0.0)']
+if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1 || !(teemip-ip-mgmt/0.0.0)',
+        'teemip-virtualization-mgmt-adaptor/3.2.3 || !(teemip-virtualization-mgmt-adaptor/0.0.0)']
     || $bridgeMetadata['mandatory'] !== false || empty($bridgeMetadata['auto_select'])) {
     throw new RuntimeException('Unexpected optional bridge registration.');
 }
@@ -150,6 +151,32 @@ if ((string) $interfaceParent !== 'CloudWireGuardGateway') {
 }
 
 $model = simplexml_load_file("$root/$bridge/datamodel.$bridge.xml", SimpleXMLElement::class, LIBXML_NONET);
+$nic = $base->xpath("classes/class[@id='LogicalInterface']")[0];
+$literal = $base->xpath("classes/class[@id='CloudInterfaceAddress']")[0];
+if (!$nic->xpath("fields/field[@id='provider_resource_id' and is_null_allowed='true']")
+    || !$nic->xpath("fields/field[@id='cloud_lan_id' and target_class='CloudLan' and is_null_allowed='true']")
+    || !$nic->xpath("fields/field[@id='cloud_addresses_list' and linked_class='CloudInterfaceAddress' and ext_key_to_me='interface_id']")
+    || !$cloudLan->xpath("fields/field[@id='logical_interfaces_list' and linked_class='LogicalInterface' and ext_key_to_me='cloud_lan_id']")
+    || !$cloudLan->xpath("presentation/details/items/item[@id='logical_interfaces_list']")
+    || !$literal->xpath("fields/field[@id='interface_id' and target_class='LogicalInterface' and on_target_delete='DEL_AUTO']")
+    || !$literal->xpath("fields/field[@id='prefix_length' and is_null_allowed='true']")
+    || array_map('strval', $literal->xpath('properties/reconciliation/attributes/attribute/@id')) !== ['interface_id', 'family', 'address']
+    || array_map('strval', $literal->xpath("properties/uniqueness_rules/rule[is_blocking='true']/attributes/attribute/@id"))
+        !== ['interface_id', 'family', 'address']) {
+    throw new RuntimeException('Unexpected Cloud NIC placement or literal address contract.');
+}
+foreach ([$base, $model] as $variant) {
+    $form = $variant->xpath("classes/class[@id='LogicalInterface']/presentation/details")[0];
+    foreach (['cloud_lan_id', 'provider_resource_id', 'cloud_addresses_list'] as $field) {
+        if (!$form->xpath(".//item[@id='$field']")) {
+            throw new RuntimeException("Missing LogicalInterface details field: $field");
+        }
+    }
+}
+if (!$model->xpath("classes/class[@id='lnkIPInterfaceToIPAddress']/fields/field[@id='cloud_prefix_length' and is_null_allowed='true']")
+    || !$model->xpath("classes/class[@id='lnkIPInterfaceToIPAddress']/presentation/list/items/item[@id='cloud_prefix_length']")) {
+    throw new RuntimeException('The native TeemIP assignment must expose an optional provider prefix.');
+}
 foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
     $group = $model->xpath("classes/class[@id='$class']/presentation/details/items/item[@id='col:col1']"
         . "/items/item[@id='fieldset:Virtualization:moreinfo']/items")[0] ?? null;

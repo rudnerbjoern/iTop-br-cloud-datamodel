@@ -29,8 +29,14 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |1 · BRIonosVdcCollector |First |VdcSync maps the VDC UUID, name, exact provider location and configured organizations for the native Cloud source. Maps `secAuthProtection` true/false to `ionos_sec_auth_protection` yes/no, omitted or null to unknown.
 |2 · BRIonosLanCollector |VDC |LanSync maps each VDC-local LAN ID, name and public flag and supplies a production status for every observed LAN. LanCollector resolves the parent Cloud key for the native CloudLan source; a blank name becomes `LAN <ID>`.
 |3 · BRIonosVdcIpv6AllocationCollector |VDC, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
-|7 · BRIonosNatIpv4Collector |VDC and bridge |Stages shared TeemIP IPv4 hosts for NAT gateways, load balancers and VPN gateways.
+|4 · BRIonosVmCollector |VDC |Stages VDC UUID/server UUID rows under their resolved Cloud. New replicas match on name, customer and host. See <<vm-reservation-flow,the adoption sequence>>.
+|5 · BRIonosNicCollector |VM and LAN |Resolves both parents in the same Cloud and submits the provider NIC UUID to the native interface source.
+|7 · BRIonosNatIpv4Collector |VDC and bridge |Stages shared TeemIP IPv4 hosts from NICs, NAT gateways, load balancers and VPN gateways.
 |8 · BRIonosNatIpv6Collector |VDC, bridge and IPv6 Management |Stages TeemIP IPv6 hosts from the same observations.
+|9 · BRIonosNicIpv4LinkCollector |NIC and IPv4 hosts |Submits verified interface and address pairs to TeemIP's native link source.
+|10 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits IPv6 pairs when IPv6 Management is available.
+|11 · BRIonosNicIpv4LiteralCollector |NIC and applicable IPv4 link phase |Shows IPv4 observations on Bare and unresolved addresses on Bridge.
+|12 · BRIonosNicIpv6LiteralCollector |NIC and applicable IPv6 link phase |Shows IPv6 observations on Bare and unresolved addresses on Bridge, including installations without IPv6 Management.
 |19 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.
 |20 · BRIonosNatGatewayLanCollector |Gateway and LAN |Matches `CloudNatGatewayLan` on the gateway and a LAN in the same Cloud.
 |21 · BRIonosNatGatewayPublicAddressCollector |Gateway and applicable IP sources |Matches a public address on the gateway and host.
@@ -43,9 +49,8 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |28 · BRIonosVpnLanCollector |VPN gateway and LAN |Matches a LAN attachment within the VPN gateway.
 |29 · BRIonosVpnLanAddressCollector |VPN LAN attachment and applicable IP sources |Matches each host within its attachment and updates its reported prefix.
 |30 · BRIonosVpnInterfaceAddressCollector |VPN gateway and applicable IP sources |Matches each WireGuard interface host within the gateway and updates its reported prefix.
-|31 · BRIonosVmCollector |VDC |Stages VDC UUID/server UUID rows under their resolved Cloud. New replicas match on name, customer and host. See <<vm-reservation-flow,the adoption sequence>>.
 |===
 
 Private NAT hosts resolve within subnets linked to the Cloud directly or through a parent block. A denied NAT list stops the Compute import before the IP sources run. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
 
-The two host sources combine NAT, load balancer and VPN observations. Each TeemIP host has one replica in its address-family source. The IPv6 allocation source precedes host resolution so private addresses can use the linked block. See the <<collector-capabilities,full inventory plan>>.
+Each TeemIP host has one replica in its address-family source. The IPv6 allocation source precedes host resolution so private addresses can use the linked block. See the <<collector-capabilities,full inventory plan>>.
