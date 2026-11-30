@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace BR\Cloud\Datamodel\Tests;
 
 use AttributeExternalKey;
-use AttributeInteger;
 use AttributeString;
 use Config;
 use MetaModel;
@@ -111,13 +110,17 @@ foreach ([
 $providerNicId = MetaModel::GetAttributeDef('LogicalInterface', 'provider_resource_id');
 $literalPrefix = MetaModel::GetAttributeDef('CloudInterfaceAddress', 'prefix_length');
 if (!$providerNicId instanceof AttributeString || !$providerNicId->IsNullAllowed()
-    || !$literalPrefix instanceof AttributeInteger || !$literalPrefix->IsNullAllowed()) {
+    || !$literalPrefix instanceof AttributeString || !$literalPrefix->IsNullAllowed()
+    || !$literalPrefix->CheckFormat('') || !$literalPrefix->CheckFormat('0') || !$literalPrefix->CheckFormat('128')
+    || $literalPrefix->CheckFormat('129')) {
     throw new RuntimeException('Unexpected optional interface provider ID or literal prefix.');
 }
 if ($hasBridge) {
     $bridgePrefix = MetaModel::GetAttributeDef('lnkIPInterfaceToIPAddress', 'cloud_prefix_length');
     if (!MetaModel::IsValidAttCode('LogicalInterface', 'ip_list') && isset($installed['teemip-config-mgmt-adaptor'])
-        || !$bridgePrefix instanceof AttributeInteger || !$bridgePrefix->IsNullAllowed()) {
+        || !$bridgePrefix instanceof AttributeString || !$bridgePrefix->IsNullAllowed()
+        || !$bridgePrefix->CheckFormat('') || !$bridgePrefix->CheckFormat('0') || !$bridgePrefix->CheckFormat('128')
+        || $bridgePrefix->CheckFormat('129')) {
         throw new RuntimeException('Unexpected native TeemIP interface address representation.');
     }
 } elseif (!MetaModel::IsValidAttCode('LogicalInterface', 'ipaddress')) {

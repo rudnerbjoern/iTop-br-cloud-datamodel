@@ -205,9 +205,11 @@
                     <sql>address</sql>
                     <is_null_allowed>false</is_null_allowed>
                 </field>
-                <field id="prefix_length" xsi:type="AttributeInteger">
+                <!-- A native full load must be able to clear a previously reported prefix with an empty value. -->
+                <field id="prefix_length" xsi:type="AttributeString">
                     <sql>prefix_length</sql>
                     <is_null_allowed>true</is_null_allowed>
+                    <validation_pattern>^(?:0|[1-9][0-9]?|1[01][0-9]|12[0-8])?$</validation_pattern>
                 </field>
             </fields>
             <methods/>
