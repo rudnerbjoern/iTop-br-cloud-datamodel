@@ -198,8 +198,16 @@
       <presentation>
         <details>
           <items>
-            <item id="public_endpoint" _delta="delete"/>
-            <item id="public_endpoint_id" _delta="define"><rank>43</rank></item>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                  <items>
+                    <item id="public_endpoint" _delta="delete"/>
+                    <item id="public_endpoint_id" _delta="define"><rank>30</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
           </items>
         </details>
         <list>
@@ -214,8 +222,16 @@
       <presentation>
         <details>
           <items>
-            <item id="public_endpoint" _delta="delete"/>
-            <item id="public_endpoint_id" _delta="define"><rank>43</rank></item>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                  <items>
+                    <item id="public_endpoint" _delta="delete"/>
+                    <item id="public_endpoint_id" _delta="define"><rank>30</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
           </items>
         </details>
       </presentation>
@@ -224,8 +240,16 @@
       <presentation>
         <details>
           <items>
-            <item id="public_endpoint" _delta="delete"/>
-            <item id="public_endpoint_id" _delta="define"><rank>43</rank></item>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Virtualization:moreinfo" _delta="must_exist">
+                  <items>
+                    <item id="public_endpoint" _delta="delete"/>
+                    <item id="public_endpoint_id" _delta="define"><rank>30</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
           </items>
         </details>
       </presentation>

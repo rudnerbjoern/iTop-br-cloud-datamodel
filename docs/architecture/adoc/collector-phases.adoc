@@ -27,7 +27,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |===
 |Rank and configured name |Prerequisites |Input, mapper and destination
 |1 · BRIonosVdcCollector |First |VdcSync maps the VDC UUID, name, exact provider location and configured organizations for the native Cloud source. Maps `secAuthProtection` true/false to `ionos_sec_auth_protection` yes/no, omitted or null to unknown.
-|2 · BRIonosLanCollector |VDC |LanSync maps each VDC-local LAN ID, name and public flag. LanCollector resolves the parent Cloud key for the native CloudLan source; a blank name becomes `LAN <ID>`.
+|2 · BRIonosLanCollector |VDC |LanSync maps each VDC-local LAN ID, name and public flag and supplies a production status for every observed LAN. LanCollector resolves the parent Cloud key for the native CloudLan source; a blank name becomes `LAN <ID>`.
 |3 · BRIonosVdcIpv6AllocationCollector |VDC, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
 |7 · BRIonosNatIpv4Collector |VDC and bridge |Stages shared TeemIP IPv4 hosts for NAT gateways, load balancers and VPN gateways.
 |8 · BRIonosNatIpv6Collector |VDC, bridge and IPv6 Management |Stages TeemIP IPv6 hosts from the same observations.

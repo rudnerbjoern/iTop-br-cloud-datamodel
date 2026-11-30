@@ -116,6 +116,8 @@ endif::arc42help[]
 [cols="2,3",options="header"]
 |===
 |Stimulus |What the operator can verify
+|A Cloud CI class is introduced or its presentation changes. |Check the four compiled views against the <<cloud-ci-presentation,Cloud CI presentation decision>>, including views inherited by concrete subclasses. In the signed-in UI, open and edit a sample CI, inspect the standard relationships with linked examples, then check the initial search filters and result columns.
+|A provider module or TeemIP changes a displayed field. |Check the affected views on Bare and Bridge. A VPN gateway shows one public endpoint in the same fieldset in both profiles, and the list uses the installed representation. The IONOS tier remains visible alongside its VPN settings.
 |A server appears beside a manual reservation, repeats and is renamed. |The original iTop key, logical interface link and Cloud remain. One native synchronization source owns the VM. Its scoped provider identity stays the same throughout the repeat and rename. <<vm-reservation-flow,Reservation adoption>>
 |Page two of a VDC's server list fails before or after adoption. |The run reports the failed VDC and skips the entire VM source. Reservations, existing VM identities and stored fields in all VDCs survive until the next complete run.
 |A later page fails in one VPN list. |The log names the region, protocol and pages read. The process signals failure. Compare the retained IPsec name and updated WireGuard name in <<vpn-partial,the failed run>>.
