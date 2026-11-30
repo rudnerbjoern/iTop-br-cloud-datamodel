@@ -1,8 +1,10 @@
 # iTop cloud inventory architecture (arc42)
 
-The [main AsciiDoc document](arc42-template.adoc) assembles the complete architecture. Open a chapter below to read it directly on GitHub.
+The [main AsciiDoc document](arc42-template.adoc) assembles the complete architecture. The chapter links below open the individual sources on GitHub. Open a rendered HTML edition to follow source links defined by the main document.
 
 The chapters use the [English arc42 source](https://github.com/arc42/arc42-template/tree/88cc1d6c867980a45facc959f428cdb2dfccb6d7/EN/adoc). Keep the upstream `arc42help` blocks when editing. Add system-specific text and table rows outside those blocks so that both editions contain the project documentation.
+
+For links into the three cloud projects, use the repository attributes in the main document and a path on `main`. Prefer named Markdown headings or whole files to line numbers. Record the three reviewed commits once in the collector backlog under ARC-1.
 
 ## HTML editions
 

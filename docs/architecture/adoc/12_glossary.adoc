@@ -41,8 +41,8 @@ endif::arc42help[]
 |Coverage / scope |Coverage records what was read for one selected collection, including page count, status and completeness. A VPN scope is one regional protocol list for the configured source.
 |IPAM / TeemIP |IP address management. TeemIP models addresses, blocks and subnets in iTop.
 |Public endpoint |The IPv4 host exposed by an IPsec or WireGuard VPN gateway. LAN-side and WireGuard interface hosts have separate roles.
-|Reconciliation |Matching an observation to a CMDB record by its identity and applying permitted changes.
+|Reconciliation |For a new synchronization replica, iTop uses the source's matching attributes to identify a destination. Subsequent imports use the replica's binding and apply the configured update policies.
 |VPN gateway identity |The Cloud and provider resource ID identify a VPN gateway across both concrete classes. iTop records the source-to-CI binding in a synchronization replica.
 |VDC / Cloud |An IONOS virtual datacenter and its representation as an iTop `Cloud`.
-|Withdrawal |Removal of previously imported, source-owned records after a complete observation establishes their absence in the applicable scope.
+|Withdrawal |A complete observation establishes that a previously reported item is absent from the source scope. The native source policy determines the outcome after the applicable interval. For example, an absent LAN can become obsolete, an absent VPN gateway is retained, and a source-created IPv6 allocation link can be removed.
 |===
