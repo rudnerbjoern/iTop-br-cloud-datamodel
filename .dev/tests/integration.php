@@ -49,7 +49,7 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 }
 
 $classes = [
-    'CloudLan' => 'FunctionalCI', 'CloudNatGateway' => 'FunctionalCI',
+    'CloudNetworkResource' => 'FunctionalCI',
     'Cloud' => 'VirtualHost', 'VirtualMachine' => 'VirtualDevice', 'LogicalInterface' => 'IPInterface',
     'ContainerCluster' => 'ContainerVirtualHost', 'ContainerHost' => 'ContainerVirtualHost',
     'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
@@ -98,6 +98,60 @@ foreach ($references as [$class, $field, $target, $nullable]) {
 foreach (['name', 'publisher', 'version', 'image'] as $field) {
     if (MetaModel::GetAttributeDef('ContainerImage', $field)->IsNullAllowed()) {
         throw new RuntimeException("Expected mandatory ContainerImage field: $field");
+    }
+}
+if (!MetaModel::IsAbstract('CloudNetworkResource') || get_parent_class('CloudNetworkResource') !== 'FunctionalCI') {
+    throw new RuntimeException('CloudNetworkResource must be an abstract FunctionalCI.');
+}
+$endpoint = $hasBridge ? 'public_endpoint_id' : 'public_endpoint';
+$cloudCis = [
+    'CloudLan' => ['public'],
+    'CloudNatGateway' => [],
+    'CloudNetworkLoadBalancer' => ['listener_lan_id', 'backend_lan_id'],
+    'CloudVpnGateway' => [$endpoint],
+    'CloudIpsecGateway' => [$endpoint, 'ike_version'],
+    'CloudWireGuardGateway' => [$endpoint, 'listen_port'],
+];
+foreach ($cloudCis as $class => $specifics) {
+    $expectedParent = in_array($class, ['CloudIpsecGateway', 'CloudWireGuardGateway'], true)
+        ? 'CloudVpnGateway' : 'CloudNetworkResource';
+    if (get_parent_class($class) !== $expectedParent || MetaModel::IsValidAttCode($class, 'status') !== ($class === 'CloudLan')) {
+        throw new RuntimeException("Unexpected network resource parent or lifecycle on $class.");
+    }
+    foreach (['cloud_id', 'cloud_name', 'provider_resource_id'] as $field) {
+        if (MetaModel::GetAttributeOrigin($class, $field) !== 'CloudNetworkResource') {
+            throw new RuntimeException("$class must inherit $field from CloudNetworkResource.");
+        }
+    }
+    $form = MetaModel::GetZListItems($class, 'details');
+    $baseInfo = $form['col:col1']['fieldset:ConfigMgmt:baseinfo'] ?? [];
+    $moreInfo = $form['col:col1']['fieldset:Virtualization:moreinfo'] ?? [];
+    $dates = $form['col:col2']['fieldset:ConfigMgmt:dates'] ?? [];
+    $otherInfo = $form['col:col2']['fieldset:ConfigMgmt:otherinfo'] ?? [];
+    if (array_diff(['name', 'org_id', 'business_criticity'], $baseInfo)
+        || array_diff(['cloud_id', 'provider_resource_id', ...$specifics], $moreInfo)
+        || !in_array('move2production', $dates, true) || array_diff(['description', 'groups_list'], $otherInfo)
+        || array_diff(['contacts_list', 'documents_list', 'applicationsolution_list'], array_filter($form, 'is_string'))) {
+        throw new RuntimeException("Unexpected compiled details layout for $class.");
+    }
+    $search = MetaModel::GetZListItems($class, 'standard_search');
+    $defaultSearch = MetaModel::GetZListItems($class, 'default_search');
+    $list = MetaModel::GetZListItems($class, 'list');
+    $common = ['org_id', 'business_criticity', 'move2production', 'cloud_id', 'provider_resource_id'];
+    if (array_diff(['name', ...$common], $search) || array_diff(['friendlyname', 'org_id', 'cloud_id'], $defaultSearch)
+        || array_diff($common, $list)) {
+        throw new RuntimeException("Incomplete compiled search or list layout for $class.");
+    }
+    if (in_array($endpoint, $specifics, true)) {
+        $otherEndpoint = $hasBridge ? 'public_endpoint' : 'public_endpoint_id';
+        if (!in_array($endpoint, $list, true) || in_array($endpoint, $search, true)
+            || in_array($otherEndpoint, $list, true) || in_array($otherEndpoint, MetaModel::FlattenZList($form), true)) {
+            throw new RuntimeException("The $class views must use the endpoint for the installed modules.");
+        }
+    }
+    if (array_diff($specifics, [$endpoint], $search)
+        || array_diff($specifics, ['ike_version', 'listen_port'], $list)) {
+        throw new RuntimeException("Missing class-specific search criteria or columns for $class.");
     }
 }
 $vmId = MetaModel::GetAttributeDef('VirtualMachine', 'provider_resource_id');
@@ -215,11 +269,12 @@ $secondCloud = MetaModel::NewObject('Cloud');
 $secondCloud->Set('name', 'Second VDC for LAN inventory');
 $secondCloud->Set('org_id', $providerId);
 $secondCloud->DBInsert();
+$sharedNetworkId = '1';
 foreach ([$cloud, $secondCloud] as $parent) {
     $lan = MetaModel::NewObject('CloudLan');
     $lan->Set('cloud_id', $parent->GetKey());
     $lan->Set('org_id', $parent->Get('org_id'));
-    $lan->Set('provider_resource_id', '1');
+    $lan->Set('provider_resource_id', $sharedNetworkId);
     $lan->Set('name', 'Shared LAN name');
     $lan->Set('public', $parent === $secondCloud);
     $lan->DBInsert();
@@ -232,13 +287,27 @@ foreach ([$cloud, $secondCloud] as $parent) {
     if ((bool) $lan->Get('public') !== ($parent === $secondCloud)) {
         throw new RuntimeException('The LAN public flag did not survive the database round trip.');
     }
+    if ($lan->Get('status') !== 'implementation' || $lan->IsObsolete()) {
+        throw new RuntimeException('A manually created LAN must start in implementation.');
+    }
+}
+foreach (['production', 'obsolete', 'production'] as $status) {
+    $lan->Set('status', $status);
+    $lan->DBUpdate();
+    $lan->Reload();
+    if ($lan->Get('status') !== $status || $lan->IsObsolete() !== ($status === 'obsolete')) {
+        throw new RuntimeException("The native obsolescence flag must follow LAN status $status.");
+    }
 }
 foreach ([$cloud, $secondCloud] as $parent) {
     $gateway = MetaModel::NewObject('CloudNatGateway');
     $gateway->Set('cloud_id', $parent->GetKey());
     $gateway->Set('org_id', $parent->Get('org_id'));
-    $gateway->Set('provider_resource_id', 'gateway-1');
+    $gateway->Set('provider_resource_id', $sharedNetworkId);
     $gateway->Set('name', 'Egress');
+    if (!$gateway->CheckToWrite()[0]) {
+        throw new RuntimeException('A NAT gateway can use the same provider resource ID as a LAN in its Cloud.');
+    }
     $gateway->DBInsert();
     $gateway->Set('name', 'Renamed gateway');
     $gateway->DBUpdate();
@@ -246,7 +315,7 @@ foreach ([$cloud, $secondCloud] as $parent) {
     $children = $parent->Get('cloud_nat_gateways_list');
     $child = $children->Fetch();
     if ($children->Count() !== 1 || !$child || (int) $child->GetKey() !== (int) $gateway->GetKey()
-        || $child->Get('provider_resource_id') !== 'gateway-1' || $child->Get('name') !== 'Renamed gateway') {
+        || $child->Get('provider_resource_id') !== $sharedNetworkId || $child->Get('name') !== 'Renamed gateway') {
         throw new RuntimeException('A renamed NAT gateway must retain its identity and remain listed on its own Cloud.');
     }
 }
@@ -278,7 +347,7 @@ if (!MetaModel::IsAbstract('CloudVpnGateway') || MetaModel::IsValidAttCode('Clou
 $duplicateGateway = MetaModel::NewObject('CloudNatGateway');
 $duplicateGateway->Set('name', 'Different gateway name');
 $duplicateGateway->Set('org_id', $providerId);
-$duplicateGateway->Set('provider_resource_id', 'gateway-1');
+$duplicateGateway->Set('provider_resource_id', $sharedNetworkId);
 $duplicateGateway->Set('cloud_id', $cloud->GetKey());
 if ($duplicateGateway->CheckToWrite()[0]) {
     throw new RuntimeException('Two NAT gateways in the same Cloud cannot share a provider resource ID.');
@@ -287,7 +356,7 @@ if ($duplicateGateway->CheckToWrite()[0]) {
 $duplicate = MetaModel::NewObject('CloudLan');
 $duplicate->Set('name', 'Different display name');
 $duplicate->Set('org_id', $providerId);
-$duplicate->Set('provider_resource_id', '1');
+$duplicate->Set('provider_resource_id', $sharedNetworkId);
 $duplicate->Set('cloud_id', $cloud->GetKey());
 if ($duplicate->CheckToWrite()[0]) {
     throw new RuntimeException('The same LAN ID cannot be reused in the same Cloud.');
@@ -349,3 +418,57 @@ if ($duplicate->CheckToWrite()[0]) {
     throw new RuntimeException('Two public address assignments on a gateway cannot share a host address.');
 }
 echo "Public NAT gateway address identity and ownership passed.\n";
+
+// Exercise the native one-hop impact graph with two VDCs that reuse a LAN ID.
+require_once $root . 'core/simplegraph.class.inc.php';
+require_once $root . 'core/relationgraph.class.inc.php';
+
+/** Compare the direct Cloud and network CI neighbours returned by the iTop graph. */
+function assertNetworkNeighbours(\DBObject $source, bool $down, array $expected): void
+{
+    $graph = $down ? MetaModel::GetRelatedObjectsDown('impacts', [$source], 1)
+        : MetaModel::GetRelatedObjectsUp('impacts', [$source], 1);
+    $actual = [];
+    foreach ($graph->GetObjectsByClass() as $objects) {
+        foreach ($objects as $object) {
+            if (($object instanceof \CloudNetworkResource || $object instanceof \Cloud)
+                && $object->GetKey() !== $source->GetKey()) {
+                $actual[] = (int) $object->GetKey();
+            }
+        }
+    }
+    $ids = array_map(static fn ($object): int => (int) $object->GetKey(), $expected);
+    sort($actual);
+    sort($ids);
+    if ($ids !== $actual) {
+        throw new RuntimeException('Unexpected network neighbours for ' . $source->GetName() . ' (' . ($down ? 'down' : 'up') . ').');
+    }
+}
+
+$backend = MetaModel::NewObject('CloudLan');
+$backend->Set('name', 'Private backend');
+$backend->Set('cloud_id', $secondCloud->GetKey());
+$backend->Set('org_id', $providerId);
+$backend->Set('provider_resource_id', '2');
+$backend->Set('public', false);
+$backend->DBInsert();
+$balancer = MetaModel::NewObject('CloudNetworkLoadBalancer');
+$balancer->Set('name', 'Test ingress');
+$balancer->Set('org_id', $providerId);
+$balancer->Set('cloud_id', $secondCloud->GetKey());
+$balancer->Set('provider_resource_id', '390b2184-40ed-46ae-a984-09251ec97a63');
+$balancer->Set('listener_lan_id', $lan->GetKey());
+$balancer->Set('backend_lan_id', $backend->GetKey());
+$balancer->DBInsert();
+assertNetworkNeighbours($vpn, false, [$secondCloud]);
+$vpnAttachment = MetaModel::NewObject('CloudVpnGatewayLan');
+$vpnAttachment->Set('vpn_gateway_id', $vpn->GetKey());
+$vpnAttachment->Set('cloud_lan_id', $backend->GetKey());
+$vpnAttachment->DBInsert();
+assertNetworkNeighbours($secondCloud, true, [$lan, $backend, $gateway, $balancer, $vpn]);
+assertNetworkNeighbours($lan, true, [$gateway, $balancer]);
+assertNetworkNeighbours($backend, true, [$balancer, $vpn]);
+assertNetworkNeighbours($gateway, false, [$secondCloud, $lan]);
+assertNetworkNeighbours($balancer, false, [$secondCloud, $lan, $backend]);
+assertNetworkNeighbours($vpn, false, [$secondCloud, $backend]);
+echo "Cloud and LAN impact graph passed in both directions.\n";

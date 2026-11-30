@@ -38,11 +38,18 @@ The native `VirtualMachine` also has an optional `provider_resource_id`. Its
 **Cloud provider** section holds the VM's own ID. A manually reserved VM can
 leave this field empty until the provider assigns an ID.
 
-Each Cloud has a **LANs** tab listing its `CloudLan` objects. A LAN inherits
-`name` and `org_id` from `FunctionalCI`. Its `cloud_id` references the
-parent Cloud. The combination of parent and `provider_resource_id` uniquely
+LANs, NAT gateways, network load balancers and VPN gateways share the abstract
+`CloudNetworkResource` class. It inherits name and organization from
+`FunctionalCI` and defines the required owning Cloud (`cloud_id`), its display
+name (`cloud_name`) and the required `provider_resource_id`.
+
+Each Cloud has a **LANs** tab listing its `CloudLan` objects.
+The combination of parent and `provider_resource_id` uniquely
 identifies the LAN. The `public` flag describes the provider's classification
-of the LAN as public or private.
+of the LAN as public or private. A manually created LAN starts in
+**Implementation**. Set it to **Production** when the LAN enters service.
+Setting it to **Obsolete** makes it subject to iTop's standard filtering of
+obsolete objects. Returning it to **Production** keeps its ID and links.
 
 ## NAT gateways
 
@@ -76,8 +83,8 @@ list. With TeemIP, the public endpoint and the host assignments link to IP objec
 
 ### Gateway class decision
 
-The abstract `CloudVpnGateway` inherits from `FunctionalCI` and holds the Cloud
-reference, provider resource ID, public endpoint and LAN attachments. Its
+The abstract `CloudVpnGateway` inherits from `CloudNetworkResource` and adds
+its public endpoint and LAN attachments. Its
 concrete classes are `CloudIpsecGateway` and `CloudWireGuardGateway`.
 The Cloud and provider resource ID identify a VPN gateway. A Cloud can contain
 only one VPN gateway with a given provider ID across both classes.

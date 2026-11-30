@@ -43,6 +43,31 @@ endif::arc42help[]
 
 Record shared architecture decisions, their rationale and their consequences in this chapter. Link to the relevant decision from each project's operational documentation.
 
+[[cloud-ci-presentation]]
+=== Native presentation of Cloud configuration items
+
+Operators must be able to find a Cloud CI's business context in the same place as on a native iTop CI.
+Every class defined by the neutral model that derives directly or indirectly from `FunctionalCI` must use the native iTop 3.3 presentation conventions.
+`CloudNetworkResource` supplies the common details, search, default search and list views for LANs, NAT gateways, network load balancers and VPN gateways. Each class adds its own fields and relationships where needed. The Cloud reference and provider resource ID belong to the shared parent. Reconciliation and uniqueness apply within each resource family, so a LAN and a NAT gateway in the same Cloud can use the same provider ID. Only `CloudLan` adds a lifecycle status.
+Use the native `Cloud` form as the layout reference and reuse the attributes and link classes inherited from `FunctionalCI`. Association and address records derived from `cmdbAbstractObject` keep their relationship-specific forms.
+
+[cols="1,3",options="header"]
+|===
+|Position in `presentation/details` |Fields and relationships
+|Left column (`col:col1`) |Place name, organization, status where defined, and business criticality (`business_criticity`) in `fieldset:ConfigMgmt:baseinfo`. Use `fieldset:Virtualization:moreinfo` for Cloud and provider identifiers and class-specific fields such as LAN roles or VPN configuration.
+|Right column (`col:col2`) |Place the move to production date (`move2production`) in `fieldset:ConfigMgmt:dates`. Place `description` and the native group relationship (`groups_list`) in `fieldset:ConfigMgmt:otherinfo`, as on the native Cloud form.
+|Relationship tabs |Expose `contacts_list`, `documents_list` and `applicationsolution_list` as top-level detail items. Keep the class's own tabs, such as gateway LAN attachments, alongside them.
+|===
+
+Define or inherit all four views (`details`, `search`, `default_search` and `list`).
+Use `search` for business and technical criteria, including organization, business criticality, move to production date and applicable resource identifiers.
+Keep `default_search` focused on the friendly name, organization, owning Cloud where applicable, and status where defined.
+The `list` view shows ownership, resource identity, business criticality and move to production date alongside the columns that distinguish the class.
+A subclass may inherit a complete view. For example, the two VPN subclasses inherit the gateway list and default search and expose their protocol fields in details and search.
+
+Provider extensions and optional bridges must extend the same fieldsets. When a bridge replaces an attribute, update every view that displays it.
+For example, Bare shows a VPN's `public_endpoint` and Bridge shows `public_endpoint_id` in the same place. The IONOS tier belongs with the VPN configuration in either installation.
+
 [[vm-reservation-adoption]]
 === VM reservation adoption
 

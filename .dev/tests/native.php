@@ -62,13 +62,49 @@ foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsec
         throw new RuntimeException("Missing or duplicate virtualization badge for $class.");
     }
 }
+$network = $base->xpath("classes/class[@id='CloudNetworkResource' and parent='FunctionalCI' and properties/abstract='true']")[0] ?? null;
+if ($network === null || $network->xpath("fields/field[@id='status'] | properties/uniqueness_rules/rule")) {
+    throw new RuntimeException('The abstract network resource must leave lifecycle and identity rules to its subclasses.');
+}
+$form = $network->presentation;
+foreach (['details', 'search', 'default_search', 'list'] as $view) {
+    if (!$form->xpath("$view/items/item")) {
+        throw new RuntimeException("Missing shared Cloud network resource view: $view.");
+    }
+}
+foreach (['col:col1' => ['ConfigMgmt:baseinfo', 'Virtualization:moreinfo'],
+    'col:col2' => ['ConfigMgmt:dates', 'ConfigMgmt:otherinfo']] as $column => $groups) {
+    foreach ($groups as $group) {
+        if (!$form->xpath("details/items/item[@id='$column']/items/item[@id='fieldset:$group']/items/item")) {
+            throw new RuntimeException("Missing or empty $group fieldset on CloudNetworkResource.");
+        }
+    }
+}
+foreach (['contacts_list', 'documents_list', 'applicationsolution_list'] as $tab) {
+    if (!$form->xpath("details/items/item[@id='$tab']")) {
+        throw new RuntimeException("Missing CloudNetworkResource relationship tab: $tab.");
+    }
+}
+$cloudLan = $base->xpath("classes/class[@id='CloudLan']")[0];
+$status = $cloudLan->xpath("fields/field[@id='status']")[0] ?? null;
+if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
+    || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
+    || array_map('strval', $status->xpath('values/value/code')) !== ['implementation', 'production', 'obsolete']
+    || (string) $cloudLan->properties->obsolescence->condition !== "status = 'obsolete'") {
+    throw new RuntimeException('Cloud LANs must default to implementation and support native obsolescence.');
+}
+foreach (['details', 'search', 'default_search', 'list'] as $view) {
+    if (!$cloudLan->xpath("presentation/$view//item[@id='status']")) {
+        throw new RuntimeException("Missing Cloud LAN status in $view.");
+    }
+}
 $vm = $base->xpath("classes/class[@id='VirtualMachine']")[0];
 $resourceId = $vm->xpath("fields/field[@id='provider_resource_id' and sql='provider_resource_id' and is_null_allowed='true']")[0] ?? null;
 if ($resourceId === null || (string) $resourceId->attributes('xsi', true)->type !== 'AttributeString'
     || !$vm->xpath("presentation/details//item[@id='fieldset:Cloud:Provider']//item[@id='provider_resource_id']")) {
     throw new RuntimeException('VMs must expose an optional provider resource ID in the neutral provider section.');
 }
-$gateway = $base->xpath("classes/class[@id='CloudNatGateway' and parent='FunctionalCI']")[0] ?? null;
+$gateway = $base->xpath("classes/class[@id='CloudNatGateway' and parent='CloudNetworkResource']")[0] ?? null;
 $cloud = $base->xpath("classes/class[@id='Cloud']")[0];
 $gateways = $cloud->xpath("fields/field[@id='cloud_nat_gateways_list']")[0] ?? null;
 if ($gateway === null || $gateways === null
@@ -77,11 +113,12 @@ if ($gateway === null || $gateways === null
     || !$cloud->xpath("presentation/details/items/item[@id='cloud_nat_gateways_list']")) {
     throw new RuntimeException('The Cloud details must list its NAT gateways through their Cloud reference.');
 }
-$parent = $gateway->xpath("fields/field[@id='cloud_id' and target_class='Cloud' and is_null_allowed='false']")[0] ?? null;
-$id = $gateway->xpath("fields/field[@id='provider_resource_id' and is_null_allowed='false']")[0] ?? null;
+$parent = $network->xpath("fields/field[@id='cloud_id' and target_class='Cloud' and is_null_allowed='false']")[0] ?? null;
+$id = $network->xpath("fields/field[@id='provider_resource_id' and is_null_allowed='false']")[0] ?? null;
 if ($parent === null || (string) $parent->attributes('xsi', true)->type !== 'AttributeExternalKey'
-    || $id === null || (string) $id->attributes('xsi', true)->type !== 'AttributeString') {
-    throw new RuntimeException('A NAT gateway requires a Cloud reference and a provider resource ID.');
+    || $id === null || (string) $id->attributes('xsi', true)->type !== 'AttributeString'
+    || !$network->xpath("fields/field[@id='cloud_name' and extkey_attcode='cloud_id' and target_attcode='name']")) {
+    throw new RuntimeException('Network resources require a Cloud reference, its displayed name and a provider resource ID.');
 }
 foreach (['reconciliation', "uniqueness_rules/rule[@id='gateway_id_in_cloud' and is_blocking='true']"] as $path) {
     $codes = array_map('strval', $gateway->xpath("properties/$path/attributes/attribute/@id"));
@@ -113,6 +150,14 @@ if ((string) $interfaceParent !== 'CloudWireGuardGateway') {
 }
 
 $model = simplexml_load_file("$root/$bridge/datamodel.$bridge.xml", SimpleXMLElement::class, LIBXML_NONET);
+foreach (['CloudVpnGateway', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
+    $group = $model->xpath("classes/class[@id='$class']/presentation/details/items/item[@id='col:col1']"
+        . "/items/item[@id='fieldset:Virtualization:moreinfo']/items")[0] ?? null;
+    if ($group === null || !$group->xpath("item[@id='public_endpoint' and @_delta='delete']")
+        || !$group->xpath("item[@id='public_endpoint_id' and @_delta='define']")) {
+        throw new RuntimeException("The bridge must replace the endpoint in the $class details fieldset.");
+    }
+}
 $list = $model->xpath("classes/class[@id='Cloud']/fields/field[@id='ip_objects_list']")[0] ?? null;
 $link = $model->xpath("classes/class[@id='lnkCloudToIPObject']")[0] ?? null;
 if ($list === null || $link === null || (string) $list->attributes('xsi', true)->type !== 'AttributeLinkedSetIndirect'
@@ -209,7 +254,7 @@ foreach ([$assignment, $publicAddress] as $class) {
     }
 }
 $nlbClass = 'CloudNetworkLoadBalancer';
-$nlb = $base->xpath("classes/class[@id='$nlbClass' and parent='FunctionalCI']")[0] ?? null;
+$nlb = $base->xpath("classes/class[@id='$nlbClass' and parent='CloudNetworkResource']")[0] ?? null;
 $nlbList = $cloud->xpath("fields/field[@id='cloud_network_load_balancers_list']")[0] ?? null;
 if ($nlb === null || (string) $nlbList?->linked_class !== $nlbClass || (string) $nlbList?->ext_key_to_me !== 'cloud_id'
     || !$cloud->xpath("presentation/details/items/item[@id='cloud_network_load_balancers_list']")) {
