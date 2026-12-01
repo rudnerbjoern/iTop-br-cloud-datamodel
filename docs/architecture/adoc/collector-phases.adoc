@@ -26,9 +26,10 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 [cols="2,2,4",options="header"]
 |===
 |Rank and configured name |Prerequisites |Input, mapper and destination
-|1 · BRIonosVdcCollector |First |VdcSync maps the VDC UUID, name, exact provider location and configured organizations for the native Cloud source. Maps `secAuthProtection` true/false to `ionos_sec_auth_protection` yes/no, omitted or null to unknown.
+|0 · BRIonosVdcIpv6BlockCollector |Bridge and IPv6 Management |Creates or reuses each reported VDC /56 as a native `IPv6Block` by customer organization and both address boundaries. The block survives withdrawal.
+|1 · BRIonosVdcCollector |Configured customer and provider |VdcSync maps the VDC UUID, name, exact provider location and configured organizations for the native Cloud source. Maps `secAuthProtection` true/false to `ionos_sec_auth_protection` yes/no, omitted or null to unknown.
 |2 · BRIonosLanCollector |VDC |LanSync maps each VDC-local LAN ID, name and public flag and supplies a production status for every observed LAN. LanCollector resolves the parent Cloud key for the native CloudLan source; a blank name becomes `LAN <ID>`.
-|3 · BRIonosVdcIpv6AllocationCollector |VDC, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
+|3 · BRIonosVdcIpv6AllocationCollector |VDC and IPv6 block sources, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
 |4 · BRIonosOSFamilyCollector |Mapped VM image evidence |Synchronizes distinct native OS families by name.
 |5 · BRIonosOSVersionCollector |OS family |Synchronizes native versions by family and version name. See <<vm-boot-image-os,OS ownership and reconciliation>>.
 |6 · BRIonosVmCollector |VDC and enabled OS catalogs |Stages VDC UUID/server UUID rows under their resolved Cloud. New replicas match on name, customer and host. See <<vm-reservation-flow,the adoption sequence>>.
@@ -52,6 +53,6 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |32 · BRIonosReservedIpv4StatusCollector |Bridge and shared IPv4 hosts, after enabled link sources |Reconciles occupancy of the reserved public IPv4 members using the same address objects.
 |===
 
-Private NAT hosts resolve within subnets linked to the Cloud directly or through a parent block. A denied NAT list stops the Compute import before the IP sources run. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
+Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list stops the Compute import before the IP sources run. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
 
 Each TeemIP host has one replica in its address-family source. The occupancy source maintains a separate replica for reservation members with confirmed usage or confirmed absence of usage. The IPv6 allocation source precedes host resolution so private addresses can use the linked block. See the <<collector-capabilities,full inventory plan>>.

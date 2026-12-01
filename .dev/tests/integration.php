@@ -324,8 +324,7 @@ $farm = MetaModel::NewObject('Farm');
 $farm->Set('name', 'Non-cloud fixture host');
 $farm->Set('org_id', $providerId);
 $farm->DBInsert();
-$nic = MetaModel::NewObject('LogicalInterface');
-$nic->Set('name', 'Cloud interface selector fixture');
+$lanInterfaces = [];
 $selector = MetaModel::GetAttributeDef('LogicalInterface', 'cloud_lan_id');
 foreach ([[$cloud, [$sameNumberLanIds[0]]], [$secondCloud, [$sameNumberLanIds[1]]], [$farm, []]] as [$host, $expected]) {
     $vm = MetaModel::NewObject('VirtualMachine');
@@ -333,13 +332,19 @@ foreach ([[$cloud, [$sameNumberLanIds[0]]], [$secondCloud, [$sameNumberLanIds[1]
     $vm->Set('org_id', $providerId);
     $vm->Set('virtualhost_id', $host->GetKey());
     $vm->DBInsert();
+    $nic = MetaModel::NewObject('LogicalInterface');
+    $nic->Set('name', 'Interface on '.$vm->GetName());
     $nic->Set('virtualmachine_id', $vm->GetKey());
     $choices = $selector->GetAllowedValuesAsObjectSet(['this' => $nic])->GetColumnAsArray('id');
     if (array_map('intval', array_values($choices)) !== $expected) {
         throw new RuntimeException('An interface LAN selector must follow its VM to exactly its owning Cloud.');
     }
+    if ($expected !== []) {
+        $nic->Set('cloud_lan_id', $expected[0]);
+        $lanInterfaces[$expected[0]] = $nic;
+    }
+    $nic->DBInsert();
 }
-$nic->Set('cloud_lan_id', 0);
 if ($nic->Get('cloud_lan_id') != 0 || (string) $nic->Get('provider_resource_id') !== '') {
     throw new RuntimeException('A manual interface on a non-Cloud host must be able to leave Cloud fields empty.');
 }
@@ -494,6 +499,27 @@ function assertNetworkNeighbours(\DBObject $source, bool $down, array $expected)
     sort($ids);
     if ($ids !== $actual) {
         throw new RuntimeException('Unexpected network neighbours for ' . $source->GetName() . ' (' . ($down ? 'down' : 'up') . ').');
+    }
+}
+
+// A VM impacts each of its own interfaces. The reverse graph resolves the same parent.
+$downstream = MetaModel::GetRelatedObjectsDown('impacts', [$vm], 1)->GetObjectsByClass();
+$upstream = MetaModel::GetRelatedObjectsUp('impacts', [$nic], 1)->GetObjectsByClass();
+if (count($downstream['LogicalInterface'] ?? []) !== 1 || $downstream['LogicalInterface'][0]->GetKey() != $nic->GetKey()
+    || count($upstream['VirtualMachine'] ?? []) !== 1 || $upstream['VirtualMachine'][0]->GetKey() != $vm->GetKey()) {
+    throw new RuntimeException('The VM and its logical interface must be direct impact neighbours in both directions.');
+}
+
+if (!empty($upstream['CloudLan'])) {
+    throw new RuntimeException('An interface without a LAN must have no upstream Cloud LAN.');
+}
+foreach ($lanInterfaces as $lanId => $interface) {
+    $network = MetaModel::GetObject('CloudLan', $lanId);
+    $down = MetaModel::GetRelatedObjectsDown('impacts', [$network], 1)->GetObjectsByClass()['LogicalInterface'] ?? [];
+    $up = MetaModel::GetRelatedObjectsUp('impacts', [$interface], 1)->GetObjectsByClass()['CloudLan'] ?? [];
+    if (count($down) !== 1 || $down[0]->GetKey() != $interface->GetKey()
+        || count($up) !== 1 || $up[0]->GetKey() != $lanId) {
+        throw new RuntimeException('LAN impact neighbours must follow the interface assignment within its Cloud.');
     }
 }
 

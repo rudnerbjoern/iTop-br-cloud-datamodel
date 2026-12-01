@@ -127,5 +127,6 @@ endif::arc42help[]
 |An imported LAN address is replaced beside a manual assignment. |The manual row keeps its original ID and prefix. The old imported row and shared TeemIP host remain available; the new host receives an assignment. <<vpn-repeat,Replacement and manual ownership>>
 |Two connections change order, then the gateway is renamed. |Compare the before/after iTop keys in <<vpn-repeat,the repeat import>>. The gateway key survives the rename and the untouched LAN assignment keeps its key.
 |Two VDCs have the same LAN ID. |Each Cloud shows its own LAN. The VPN gateways appear only under their connections' VDC. link:{collector-src}/tests/vpn-import.php[Parent and endpoint assertions]
+|A customer with no IPv6 blocks receives its first VDC /56. |The first synchronization creates one `IPv6Block` and one Cloud-to-block link. A repeat import retains both object IDs.
 |A manually linked IPv6 block is reported and then explicitly cleared. |The same manual Cloud-to-block link remains through both runs. See <<allocation-flow,VDC IPv6 allocation and manual IPAM links>>.
 |===
