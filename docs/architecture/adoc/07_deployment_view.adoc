@@ -76,7 +76,7 @@ The <<vpn-blocks,model mapping>> determines what the <<vpn-runtime,initial impor
 |Bridge |Same modules plus TeemIP IP Management and the auto-selected neutral bridge |`public_endpoint_id` links to the customer's `IPv4Address` for `203.0.113.10`. Opening the reference shows the shared address object.
 |===
 
-The integration fixture exercises these placements against disposable iTop targets. Private LAN and interface hosts need customer subnets linked to the Cloud directly or through their parent block. IPv6 hosts also require IPv6 Management. link:{collector-src}/tests/vpn-import.php[Fixture network preparation] · link:{collector-src}/tests/README.md#collector-checks[Installed-target checks]
+The integration fixture exercises these placements against disposable iTop targets. For private LAN and interface hosts, an eligible subnet is linked to the Cloud directly or through its parent block. IPv4 hosts can also be imported into an empty address space. IPv6 hosts also require IPv6 Management. link:{collector-src}/tests/vpn-import.php[Fixture network preparation] · link:{collector-src}/tests/README.md#collector-checks[Installed-target checks]
 
 === Infrastructure Level 2
 

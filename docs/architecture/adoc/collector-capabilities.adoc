@@ -11,7 +11,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |===
 |GET path |Local observation |iTop destination
 |`/locations` |Provider locations (reference) |Report only
-|`/datacenters` |Customer virtual data centers |Cloud and optional IPv6 block link
+|`/datacenters` |Customer virtual data centers |Cloud and, with the bridge and IPv6 Management, native /56 block and Cloud-to-block link
 |`/ipblocks` |Reservation UUID, location, members and consumer evidence |TeemIP IPv4 addresses and <<reserved-public-ipv4,reservation occupancy>>
 |`/snapshots` |Volume snapshots |Report only
 |`/backupunits` |Backup units |Report only

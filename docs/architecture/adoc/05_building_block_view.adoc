@@ -177,4 +177,4 @@ Specifies the internal structure of _building block x.1_.
 ****
 endif::arc42help[]
 
-The optional VDC IPv6 allocation source stages individual Cloud-to-block links. The NAT, load balancer and VPN sources share TeemIP hosts and use linked subnets and blocks to locate private addresses. Follow <<allocation-flow,the allocation flow>> and <<cloud-class-index,the link identity>>.
+With IPv6 Management and the bridge installed, the collector submits each VDC /56 to the native TeemIP block source. The VDC allocation source then stages the individual Cloud-to-block links. The NAT, load balancer and VPN sources share TeemIP hosts and use linked subnets and blocks to locate private addresses. Follow <<allocation-flow,the allocation flow>> and <<cloud-class-index,the link identity>>.

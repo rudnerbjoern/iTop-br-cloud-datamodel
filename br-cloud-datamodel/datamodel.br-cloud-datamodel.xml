@@ -104,6 +104,15 @@
                     </items>
                 </details>
             </presentation>
+            <relations>
+                <relation id="impacts" _delta="merge">
+                    <neighbours>
+                        <neighbour id="logicalinterface" _delta="define">
+                            <attribute>logicalinterface_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
         </class>
         <class id="LogicalInterface" _delta="must_exist">
             <fields>
@@ -581,6 +590,9 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
             <relations>
                 <relation id="impacts">
                     <neighbours>
+                        <neighbour id="logicalinterface">
+                            <attribute>logical_interfaces_list</attribute>
+                        </neighbour>
                         <neighbour id="cloud_nat_gateway">
                             <query_down>SELECT CloudNatGateway AS g JOIN CloudNatGatewayLan AS a ON a.nat_gateway_id = g.id WHERE a.cloud_lan_id = :this->id</query_down>
                             <query_up>SELECT CloudLan AS l JOIN CloudNatGatewayLan AS a ON a.cloud_lan_id = l.id WHERE a.nat_gateway_id = :this->id</query_up>
