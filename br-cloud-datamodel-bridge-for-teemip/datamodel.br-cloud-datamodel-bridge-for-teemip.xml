@@ -1,6 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <itop_design version="3.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd">
   <classes>
+    <class id="LogicalInterface" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="col:col1" _delta="must_exist">
+              <items>
+                <item id="fieldset:Cloud:Provider" _delta="define_if_not_exists">
+                  <rank>30</rank>
+                  <items>
+                    <item id="provider_resource_id"><rank>10</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
+            <item id="col:col2" _delta="must_exist">
+              <items>
+                <item id="fieldset:Class:IPInterface:l2info" _delta="if_exists">
+                  <items>
+                    <item id="cloud_lan_id" _delta="define"><rank>15</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
+          </items>
+        </details>
+      </presentation>
+    </class>
     <class id="Cloud" _delta="must_exist">
       <fields>
         <field id="ip_objects_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">

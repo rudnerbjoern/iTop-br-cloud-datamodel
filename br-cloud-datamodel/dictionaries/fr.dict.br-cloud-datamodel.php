@@ -72,4 +72,9 @@ Dict::Add('FR FR', 'French', 'Français', [
     'Class:CloudWireGuardGateway+' => 'Passerelle VPN WireGuard dans un centre de données virtuel.',
     'Class:CloudWireGuardGateway/Attribute:listen_port' => 'Port d’écoute',
     'Class:CloudWireGuardGateway/Attribute:interface_addresses_list' => 'Adresses des interfaces WireGuard',
+
+    'Class:LogicalInterface/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
+    'Class:LogicalInterface/Attribute:cloud_lan_id' => 'LAN du cloud',
+    'Class:LogicalInterface/Attribute:cloud_lan_name' => 'Nom du LAN du cloud',
+    'Class:CloudLan/Attribute:logical_interfaces_list' => 'Interfaces logiques',
 ]);

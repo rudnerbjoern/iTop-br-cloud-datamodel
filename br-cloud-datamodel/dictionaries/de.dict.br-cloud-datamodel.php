@@ -111,4 +111,9 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudVpnGatewayInterfaceAddress/Attribute:address' => 'Hostadresse',
     'Class:CloudVpnGatewayInterfaceAddress/Attribute:prefix_length' => 'Präfixlänge',
     'Class:CloudVpnGatewayInterfaceAddress/UniquenessRule:host_on_gateway' => 'Diese Hostadresse ist dieser VPN-Schnittstelle bereits zugewiesen.',
+
+    'Class:LogicalInterface/Attribute:provider_resource_id' => 'Provider-Ressourcen-ID',
+    'Class:LogicalInterface/Attribute:cloud_lan_id' => 'Cloud-LAN',
+    'Class:LogicalInterface/Attribute:cloud_lan_name' => 'Name des Cloud-LANs',
+    'Class:CloudLan/Attribute:logical_interfaces_list' => 'Logische Schnittstellen',
 ]);

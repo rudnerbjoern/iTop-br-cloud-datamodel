@@ -21,4 +21,5 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudVpnGateway/Attribute:public_endpoint_id' => 'Öffentlicher Endpunkt',
     'Class:CloudVpnGatewayLanAddress/Attribute:ipaddress_id' => 'LAN-seitige Hostadresse',
     'Class:CloudVpnGatewayInterfaceAddress/Attribute:ipaddress_id' => 'Hostadresse der VPN-Schnittstelle',
+
 ]);

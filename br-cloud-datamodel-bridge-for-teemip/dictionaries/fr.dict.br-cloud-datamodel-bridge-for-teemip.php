@@ -17,4 +17,5 @@ Dict::Add('FR FR', 'French', 'Français', [
 
     'Class:CloudNatGatewayPublicAddress/Attribute:ipaddress_id' => 'Adresse de l’hôte',
     'Class:CloudNatGatewayPublicAddress/Attribute:ipaddress_id+' => 'Adresse IP de l’organisation propriétaire de cette passerelle.',
+
 ]);
