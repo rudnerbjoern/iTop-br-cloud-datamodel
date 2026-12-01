@@ -12,7 +12,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |GET path |Local observation |iTop destination
 |`/locations` |Provider locations (reference) |Report only
 |`/datacenters` |Customer virtual data centers |Cloud and optional IPv6 block link
-|`/ipblocks` |Reserved address pools |Report only
+|`/ipblocks` |Reservation UUID, location, members and consumer evidence |TeemIP IPv4 addresses and <<reserved-public-ipv4,reservation occupancy>>
 |`/snapshots` |Volume snapshots |Report only
 |`/backupunits` |Backup units |Report only
 |`/templates` |Hardware templates (reference) |Report only
