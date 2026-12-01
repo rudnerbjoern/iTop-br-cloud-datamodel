@@ -77,6 +77,15 @@ Use one native iTop synchronization source for `VirtualMachine`. On first import
 
 The <<vm-reservation-flow,VM import scenario in chapter 6>> specifies creation, adoption, ambiguous matches and incomplete or missing inventory. The <<collector-sync-interface,mandatory collector interface>> applies throughout. link:{collector-src}/collectors/VmCollector.json[VM source definition] · https://github.com/Combodo/iTop/blob/3.3.0/synchro/synchrodatasource.class.inc.php[iTop replica lifecycle]
 
+[[vm-boot-image-os]]
+=== Initial VM operating system from an IONOS boot image
+
+The boot image describes provisioning. An operator can upgrade or replace the guest OS independently. Reuse the native `OSFamily`, `OSVersion` and `VirtualMachine` classes. The VM source applies `write_if_empty` to both OS references, including when adopting a reservation. iTop evaluates these policies independently. If an operator has set the family to Windows and left the version empty, the VM can retain Windows and receive the `22.04 LTS` version of `Ubuntu server` from the boot image. The operator can correct the pair in iTop. The collector does not read the target VM's current OS to decide which fields to send. OS classification is independent of VM identity and withdrawal.
+
+Follow the server's selected boot volume in its VDC to the originating image UUID in the same inventory run. The collector indexes the visible image catalog once. An unresolved snapshot, an ambiguous match or an incomplete image or volume list supplies no OS version. Collecting and synchronizing the VM can still proceed. Map the image name and aliases to canonical family and version names with the Base mapping tables. Use the family and version names supplied by the iTop 3.3 structural catalog, such as `Ubuntu server` / `22.04 LTS` and `Windows server` / `2022`. A server-specific identification refines a general Ubuntu or Windows alias. Conflicting distributions leave the classification open. A specific license can identify a family. A generic `LINUX` license alone identifies neither family nor release. A moving alias alone cannot establish a release.
+
+Use the https://github.com/Combodo/itop-data-collector-vsphere/blob/master/src/vSphereVirtualMachineCollector.class.inc.php[vSphere VM collection workflow]. Synchronize observed families by name, then observed versions by family and name. Both catalog sources use `delete_policy=ignore` so catalogs can be shared across providers. On the VM row, iTop resolves the family by name. The Base `LookupTable` resolves the version using `osfamily_id_friendlyname` and `name` after the catalog phases. iTop performs all writes through native synchronization.
+
 [[vm-interface-identity]]
 === VM interface identity and withdrawal
 

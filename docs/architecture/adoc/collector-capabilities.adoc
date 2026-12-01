@@ -19,10 +19,10 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/targetgroups` |Forwarding target groups |Report only
 |`/pccs` |Private Cross Connects |Report only
 |`/k8s` |Kubernetes clusters |Report only
-|`/images` |Public catalog and private images (mixed) |Report only
+|`/images` |Public catalog and private images (mixed) |Boot image evidence for VM OS initialization
 |`/k8s/{k8sClusterId}/nodepools` |Node pools in the cluster |Report only
 |`/datacenters/{datacenterId}/servers` |Servers in the VDC |Native VirtualMachine under its verified Cloud (<<vm-reservation-flow,reservation adoption>>)
-|`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Report only
+|`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Boot volume to source image lookup for VM OS initialization
 |`/datacenters/{datacenterId}/lans` |LANs in the VDC |CloudLan
 |`/datacenters/{datacenterId}/loadbalancers` |Classic load balancers |Report only
 |`/datacenters/{datacenterId}/natgateways` |NAT gateway topology |NAT topology and optional IPAM hosts
