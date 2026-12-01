@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace BR\Cloud\Datamodel\Tests;
 
 use AttributeExternalKey;
+use AttributeIPAddress;
+use AttributeLinkedSetIndirect;
 use AttributeString;
 use Config;
 use MetaModel;
@@ -51,7 +53,6 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 $classes = [
     'CloudNetworkResource' => 'FunctionalCI',
     'Cloud' => 'VirtualHost', 'VirtualMachine' => 'VirtualDevice', 'LogicalInterface' => 'IPInterface',
-    'CloudInterfaceAddress' => 'cmdbAbstractObject',
     'ContainerCluster' => 'ContainerVirtualHost', 'ContainerHost' => 'ContainerVirtualHost',
     'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
 ];
@@ -61,7 +62,6 @@ $references = [
     ['VirtualMachine', 'virtualhost_id', 'VirtualHost', false],
     ['LogicalInterface', 'virtualmachine_id', 'VirtualMachine', false],
     ['LogicalInterface', 'cloud_lan_id', 'CloudLan', true],
-    ['CloudInterfaceAddress', 'interface_id', 'LogicalInterface', false],
     ['ContainerHost', 'system_id', 'FunctionalCI', false],
     ['ContainerHost', 'containercluster_id', 'ContainerCluster', true],
     ['ContainerApplication', 'containervirtualhost_id', 'ContainerVirtualHost', false],
@@ -99,7 +99,7 @@ foreach ($references as [$class, $field, $target, $nullable]) {
 }
 foreach ([
     'VirtualMachine' => ['logicalinterface_list'],
-    'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id', 'cloud_addresses_list'],
+    'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id'],
     'CloudLan' => ['logical_interfaces_list'],
 ] as $class => $fields) {
     $form = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
@@ -108,23 +108,18 @@ foreach ([
     }
 }
 $providerNicId = MetaModel::GetAttributeDef('LogicalInterface', 'provider_resource_id');
-$literalPrefix = MetaModel::GetAttributeDef('CloudInterfaceAddress', 'prefix_length');
-if (!$providerNicId instanceof AttributeString || !$providerNicId->IsNullAllowed()
-    || !$literalPrefix instanceof AttributeString || !$literalPrefix->IsNullAllowed()
-    || !$literalPrefix->CheckFormat('') || !$literalPrefix->CheckFormat('0') || !$literalPrefix->CheckFormat('128')
-    || $literalPrefix->CheckFormat('129')) {
-    throw new RuntimeException('Unexpected optional interface provider ID or literal prefix.');
+if (!$providerNicId instanceof AttributeString || !$providerNicId->IsNullAllowed()) {
+    throw new RuntimeException('The interface provider ID must be optional.');
 }
-if ($hasBridge) {
-    $bridgePrefix = MetaModel::GetAttributeDef('lnkIPInterfaceToIPAddress', 'cloud_prefix_length');
-    if (!MetaModel::IsValidAttCode('LogicalInterface', 'ip_list') && isset($installed['teemip-config-mgmt-adaptor'])
-        || !$bridgePrefix instanceof AttributeString || !$bridgePrefix->IsNullAllowed()
-        || !$bridgePrefix->CheckFormat('') || !$bridgePrefix->CheckFormat('0') || !$bridgePrefix->CheckFormat('128')
-        || $bridgePrefix->CheckFormat('129')) {
-        throw new RuntimeException('Unexpected native TeemIP interface address representation.');
+if (isset($installed['teemip-config-mgmt-adaptor'])) {
+    $addresses = MetaModel::GetAttributeDef('LogicalInterface', 'ip_list');
+    if (!$addresses instanceof AttributeLinkedSetIndirect || $addresses->GetLinkedClass() !== 'lnkIPInterfaceToIPAddress'
+        || $addresses->GetExtKeyToMe() !== 'ipinterface_id' || $addresses->GetExtKeyToRemote() !== 'ipaddress_id'
+        || MetaModel::GetAttributeOrigin('LogicalInterface', 'ip_list') !== 'IPInterface') {
+        throw new RuntimeException('The interface must inherit its native TeemIP address list from IPInterface.');
     }
-} elseif (!MetaModel::IsValidAttCode('LogicalInterface', 'ipaddress')) {
-    throw new RuntimeException('Bare logical interfaces require the native manual IP address field.');
+} elseif (!(MetaModel::GetAttributeDef('LogicalInterface', 'ipaddress') instanceof AttributeIPAddress)) {
+    throw new RuntimeException('The interface must expose the native IPv4 address field on Bare.');
 }
 
 foreach (['name', 'publisher', 'version', 'image'] as $field) {

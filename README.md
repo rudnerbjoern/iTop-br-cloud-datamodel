@@ -56,11 +56,10 @@ An interface can show its provider resource ID and link to a **Cloud LAN**.
 The LAN's **Logical interfaces** tab lists the interfaces attached to it.
 Manual interfaces may leave both Cloud provider fields empty.
 
-The **Cloud addresses** tab on a logical interface shows reported IPv4 and
-IPv6 host literals, with a prefix length when the provider supplied one.
-With the bridge installed, resolved hosts appear in TeemIP's native IP list.
-The native assignment can carry a provider prefix length, and unresolved
-observations remain visible in **Cloud addresses**.
+Without TeemIP, the interface's native IP address field shows the first IPv4
+address reported by the provider. With TeemIP, the inherited IP list shows the
+IPv4 and IPv6 hosts linked through `lnkIPInterfaceToIPAddress`. Observations
+that cannot be assigned remain available in the collector's inventory report.
 
 ## NAT gateways
 

@@ -22,5 +22,4 @@ Dict::Add('EN US', 'English', 'English', [
     'Class:CloudVpnGatewayLanAddress/Attribute:ipaddress_id' => 'LAN-side host address',
     'Class:CloudVpnGatewayInterfaceAddress/Attribute:ipaddress_id' => 'VPN interface host address',
 
-    'Class:lnkIPInterfaceToIPAddress/Attribute:cloud_prefix_length' => 'Reported prefix length',
 ]);

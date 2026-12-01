@@ -22,5 +22,4 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudVpnGatewayLanAddress/Attribute:ipaddress_id' => 'LAN-seitige Hostadresse',
     'Class:CloudVpnGatewayInterfaceAddress/Attribute:ipaddress_id' => 'Hostadresse der VPN-Schnittstelle',
 
-    'Class:lnkIPInterfaceToIPAddress/Attribute:cloud_prefix_length' => 'Gemeldete Präfixlänge',
 ]);
