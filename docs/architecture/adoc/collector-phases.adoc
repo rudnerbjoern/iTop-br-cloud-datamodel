@@ -49,8 +49,9 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |28 · BRIonosVpnLanCollector |VPN gateway and LAN |Matches a LAN attachment within the VPN gateway.
 |29 · BRIonosVpnLanAddressCollector |VPN LAN attachment and applicable IP sources |Matches each host within its attachment and updates its reported prefix.
 |30 · BRIonosVpnInterfaceAddressCollector |VPN gateway and applicable IP sources |Matches each WireGuard interface host within the gateway and updates its reported prefix.
+|32 · BRIonosReservedIpv4StatusCollector |Bridge and shared IPv4 hosts, after enabled link sources |Reconciles occupancy of the reserved public IPv4 members using the same address objects.
 |===
 
 Private NAT hosts resolve within subnets linked to the Cloud directly or through a parent block. A denied NAT list stops the Compute import before the IP sources run. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
 
-Each TeemIP host has one replica in its address-family source. The IPv6 allocation source precedes host resolution so private addresses can use the linked block. See the <<collector-capabilities,full inventory plan>>.
+Each TeemIP host has one replica in its address-family source. The occupancy source maintains a separate replica for reservation members with confirmed usage or confirmed absence of usage. The IPv6 allocation source precedes host resolution so private addresses can use the linked block. See the <<collector-capabilities,full inventory plan>>.
