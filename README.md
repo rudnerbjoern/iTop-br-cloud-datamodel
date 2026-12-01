@@ -117,3 +117,14 @@ npm ci --cache .tmp/npm-cache
 npm run lint:md
 npm run lint:spelling
 ```
+
+## Commit attribution
+
+Before a checkout is used for publishing, install the repository check in its active Git hooks directory. For a standard checkout, use the commands below in Git Bash. An existing pre-push hook should invoke the same check.
+
+```sh
+hook=$(git rev-parse --git-path hooks/pre-push)
+test ! -e "$hook" && git show origin/main:scripts/check-commit-attribution.sh > "$hook" && chmod +x "$hook"
+```
+
+The hook checks author, committer and co-author identities across the outgoing history. Pull requests also run the policy from the protected base revision. Request owner approval before adding a new contributor identity.

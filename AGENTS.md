@@ -3,6 +3,8 @@
 These instructions apply to every AI agent working in this repository.
 Treat MUST and MUST NOT as mandatory requirements.
 
+Use only owner-approved Git identities for authors, committers and co-authors. Never use a fictional persona or infer an email address from a GitHub username. Agents MUST check the full outgoing history before publishing.
+
 ## Mandatory iTop synchronization interface
 
 A collector MUST submit inventory objects and links through native iTop
