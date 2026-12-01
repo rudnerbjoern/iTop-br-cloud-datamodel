@@ -91,6 +91,7 @@ endif::arc42help[]
 
 ==== Collector runtime
 
+The collector loads its native synchronization source definitions from `collectors/json/` and its IONOS inventory plan from `collectors/resources.json`.
 Configure the source token and selected products/regions on the collector host. Its inventory-only mode needs no iTop credentials.
 For synchronization, supply the configured organization IDs and a service account for the native synchronization interface. The account needs the reads used by Base module checks and reference lookups. Direct REST writes to inventory violate the <<collector-sync-interface,architecture constraint>>.
 Keep local parameters, staging CSVs and inventory reports private. See <<collector-modes,the entry points>> for configuration, report-only and synchronization modes. link:{collector-src}/README.md#itop-target-and-synchronization[Parameters and launch sequence]
