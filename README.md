@@ -24,6 +24,26 @@ The link class `lnkCloudToIPObject` identifies each assignment by `cloud_id`
 and `ipobject_id`. Each pair can occur once. iTop records the association
 between a synchronization source and its imported links in native replicas.
 
+## Managed database services
+
+Open **Configuration management > Overview > Virtualization** and select
+**Cloud database service**. A service represents one managed cluster or replica
+set. It records the engine, provider resource ID and service location.
+
+The **Network** section on the right shows the optional **Cloud LAN**,
+**Host address** and **DNS name**. Select the service's LAN and enter its IPv4
+or IPv6 address, or select the existing IP address when TeemIP is installed.
+For example, enter `10.77.7.44` for a host reported as `10.77.7.44/24`.
+
+Open the **Database services** tab on a LAN to see the services that use it.
+The impact analysis follows the LAN to each service and its database server.
+
+To document its engine, select the service in the **System** field on a native
+`DBServer`. Use one database server per managed service, regardless of replica
+count. Open the service's **Software** tab, then the server's **DB schemas** tab.
+Each logical database is a native `DatabaseSchema` linked to the server.
+The same path is visible in the impact analysis.
+
 ## Block volumes
 
 Open a Cloud's **Block volumes** tab to see all its disks, including detached volumes.
@@ -77,8 +97,8 @@ identifier can occur in different Clouds. Renaming a gateway preserves its
 identity. This inventory is available with the base module alone.
 
 Open **LAN attachments** on a gateway and select a Cloud LAN to see its
-**Gateway addresses** and their reported prefix lengths. In the Frankfurt
-preview, LAN 7 has `10.20.0.1/24` and `10.21.0.1/25` on the same
+**Gateway addresses**. In the Frankfurt preview, LAN 7 has `10.20.0.1`
+and `10.21.0.1` on the same
 attachment. The **Public IP addresses** tab lists the gateway's public
 hosts, including `203.0.113.10` and `203.0.113.11` in the preview.
 
@@ -94,7 +114,7 @@ provide the link to the TeemIP record when the bridge is installed.
 Open a Cloud's **VPN gateways** tab to see both types. To create a gateway,
 select **Cloud IPsec gateway** or **Cloud WireGuard gateway** in the
 Virtualization overview. Each gateway has a public endpoint and LAN attachments
-with their host addresses and prefixes. An IPsec gateway records the IKE version.
+with their host addresses. An IPsec gateway records the IKE version.
 A WireGuard gateway records the listen port and has a **WireGuard interface addresses**
 list. With TeemIP, the public endpoint and the host assignments link to IP objects.
 
@@ -118,9 +138,8 @@ Each load balancer identifies its **Listener LAN** and **Backend LAN** within
 that Cloud and lists the host addresses used on each side. The Cloud and
 provider resource ID identify the load balancer across renames.
 
-Each row represents a single host. Backend rows also hold the reported
-prefix length. For example, `10.20.0.7/24` is stored as host `10.20.0.7`
-with prefix length `24`. The base module stores the host literal, and the
+Each row represents a single host. For example, `10.20.0.7/24` supplies
+the host `10.20.0.7`. The base module stores the host literal, and the
 TeemIP bridge links to the customer organization's IP address object.
 Removing an assignment keeps the linked address in TeemIP.
 

@@ -25,10 +25,9 @@ within Cloud A. A LAN with the same provider ID in Cloud B is a different LAN.
   are known.
 - `CloudNatGatewayLanAddress` represents one host address on one attachment.
   Use `attachment_id` and the canonical host address (`address`) as its key.
-  Store `prefix_length` separately. Changing a prefix updates the assignment
-  and preserves its identity. A private address can recur on another LAN.
+  A private address can recur on another LAN.
 - Keep these records under the gateway in the UI. The attachment list shows
-  the LAN; its address list shows each host address and prefix.
+  the LAN and its address list shows each host.
 - `CloudNatGatewayPublicAddress` records each public host directly on its
   gateway. The key is `nat_gateway_id` and the canonical `address`. The
   gateway displays the assignments in `public_addresses_list`. Public
@@ -39,22 +38,18 @@ within Cloud A. A LAN with the same provider ID in Cloud B is a different LAN.
 
 ### With and without TeemIP
 
-The base model keeps the host as text for IPv4 and IPv6 and the prefix length
-as an integer. iTop 3.3 validates its native `AttributeIPAddress` as IPv4.
-Importers should validate and normalize the host before reconciliation and
-check the prefix range (0 to 32 for IPv4 or 0 to 128 for IPv6). A missing
-provider prefix is unknown; a reported zero is a valid prefix. In `br-ionos-cloud-collector`,
-read each CIDR from `lans[].gatewayIps[]` together with its own LAN ID.
+The base model keeps IPv4 and IPv6 hosts as text. The collector reads each
+value from `lans[].gatewayIps[]` with its LAN ID and normalizes the host
+before reconciliation. A provider observation of `10.20.0.1/24` supplies
+the host address `10.20.0.1`.
 
-The optional bridge adds a nullable `ipaddress_id` reference to an existing
-TeemIP `IPAddress` on each assignment. Match the host in the owning
-organization and its known network context. If the match is missing or
-ambiguous, keep the observed address and prefix and leave the reference empty
-for manual assignment. Preserve manual references during import. The prefix
-describes the gateway configuration independently of the TeemIP subnet mask.
+The optional bridge replaces `address` on the gateway assignment with a
+required `ipaddress_id` reference to a TeemIP `IPAddress`. TeemIP maintains
+the subnet mask on the native network object. See the [address ownership
+rules](../../docs/architecture/adoc/09_architecture_decisions.adoc#ip-address-organization).
 
 The native `IPInterface` has one address field. Its TeemIP adapter supplies a
-list through `lnkIPInterfaceToIPAddress`. That link has no prefix field, and
-using it as the only assignment record would require TeemIP. The two base
+list through `lnkIPInterfaceToIPAddress`. Using that link as the only
+assignment record would require TeemIP. The two base
 classes keep the attachment and its reported addresses available in both
 installation profiles.

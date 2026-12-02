@@ -1,7 +1,7 @@
 [[collector-capabilities]]
 ==== Collector capability index
 
-The index covers *23 product keys and 89 configured product/path pairs*. Each product heading is the literal selection key. Within a product, each GET path names the collection and any parent IDs. Regional bases instantiate the same template independently. The four `dbaas/` products use v2; the four `-v1` products have their own bases and resource sets. For a reproducible comparison, enumerate the plan with `jq -r 'to_entries[] as $p | $p.value.resources | keys[] | [$p.key, .] | @tsv' collectors/resources.json`. link:{collector-src}/collectors/resources.json[Executable plan and regional bases]
+The index covers *20 product keys and 82 configured product/path pairs*. Each product heading is the literal selection key. Within a product, each GET path names the collection and any parent IDs. Regional bases instantiate the same template independently. The four `dbaas/` products use v2. MariaDB also has a separate product key for its v1 API. For a reproducible comparison, enumerate the plan with `jq -r 'to_entries[] as $p | $p.value.resources | keys[] | [$p.key, .] | @tsv' collectors/resources.json`. link:{collector-src}/collectors/resources.json[Executable plan and regional bases]
 
 Every selected path contributes a coverage record and any projected rows to the local inventory. *Reference* marks provider offerings or supported values. The image list can mix provider and customer images. A row marked *Report only* has no iTop writer. For the paths used by synchronization, the last column names the result; <<sync-phases,the phase table>> identifies the mapper and conditions. A database backup, a server's volume membership and a provider's available storage region therefore have different meanings even though all three produce report rows. link:{collector-src}/docs/resource-catalog.md[Product scopes and public API references]
 
@@ -93,7 +93,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
-|`/clusters` |MariaDB clusters |Report only
+|`/clusters` |MariaDB clusters |Database service, observed Software version, logical database server, initial database and service endpoint
 |`/backups` |Database backups |Report only
 |`/backup-locations` |Available backup locations (reference) |Report only
 |`/versions` |Supported versions (reference) |Report only
@@ -114,7 +114,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
-|`/clusters` |PostgreSQL clusters |Report only
+|`/clusters` |PostgreSQL clusters |Database service, observed Software version, logical database server, reported provisioned database and service endpoint
 |`/backups` |Database backups |Report only
 |`/backup-locations` |Available backup locations (reference) |Report only
 |`/versions` |Supported versions (reference) |Report only
@@ -193,37 +193,12 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/v1/models` |Available AI models (reference) |Report only
 |===
 
-.inmemorydb-v1
-[cols="5,3,2",options="header"]
-|===
-|GET path |Local observation |iTop destination
-|`/replicasets` |Replica sets |Report only
-|`/snapshots` |Snapshots |Report only
-|`/snapshots/{snapshotId}/restores` |Restores of one snapshot |Report only
-|===
-
 .mariadb-v1
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
 |`/backups` |Database backups |Report only
-|`/clusters` |MariaDB clusters |Report only
-|===
-
-.mongodb-v1
-[cols="5,3,2",options="header"]
-|===
-|GET path |Local observation |iTop destination
-|`/clusters` |MongoDB clusters |Report only
-|===
-
-.postgresql-v1
-[cols="5,3,2",options="header"]
-|===
-|GET path |Local observation |iTop destination
-|`/clusters` |PostgreSQL clusters |Report only
-|`/clusters/{clusterId}/backups` |Backups of one cluster |Report only
-|`/clusters/{clusterId}/databases` |Databases in one cluster |Report only
+|`/clusters` |MariaDB clusters |Database service, observed Software version, logical database server and service endpoint
 |===
 
 .tracing
