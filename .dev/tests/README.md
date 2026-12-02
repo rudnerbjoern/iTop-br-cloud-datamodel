@@ -20,3 +20,17 @@ and then the installation with TeemIP:
 This uses the reserved `itop33-tests` Docker project with a disposable database.
 It checks the installed module set, class inheritance, external keys and
 mandatory image fields against the compiled iTop and TeemIP models. It checks provider identifiers, LAN and NAT gateway identity within each Cloud, VPN gateway ID uniqueness across the IPsec and WireGuard classes, and the Cloud list of TeemIP blocks and subnets.
+
+## Managed database preview example
+
+After refreshing the Cloud preview on port 8081, run the following command
+from this repository in PowerShell. It creates the service, database engine
+and logical database, and connects the service to the existing Frankfurt transit
+LAN. The connection holds the example address `10.77.7.44`. With TeemIP it
+references the native IPv4 address object.
+Subsequent runs preserve the example records.
+
+```powershell
+Get-Content -Raw .dev/preview/database-service.php |
+    docker --context desktop-linux exec -i itop33-cloud-preview-web-1 php
+```

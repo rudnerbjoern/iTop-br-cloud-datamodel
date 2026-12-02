@@ -1,17 +1,18 @@
 [[cloud-class-index]]
 ==== Cloud class index
 
-The neutral module extends the native Cloud, VM and logical interface classes. The IONOS add-on supplies provider-specific fields and samples. Installing the bridge also exposes TeemIP blocks, subnets and hosts in the relationships below.
+The neutral module extends the native Cloud, VM, logical interface and database server host selection. The IONOS add-on supplies provider-specific fields and samples. Installing the bridge also exposes TeemIP blocks, subnets and hosts in the relationships below.
 
 Sources: link:{cloud-model-src}/br-cloud-datamodel/datamodel.br-cloud-datamodel.xml[neutral model], link:{cloud-model-src}/br-cloud-datamodel-bridge-for-teemip/datamodel.br-cloud-datamodel-bridge-for-teemip.xml[optional bridge], link:{ionos-model-src}/br-ionos-cloud-datamodel/datamodel.br-ionos-cloud-datamodel.xml[IONOS extension] and link:{collector-src}/collectors/params.distrib.xml[collector launch sequence].
 
-A gateway or load balancer assignment carries an address literal on Bare and a reference to a TeemIP address on Bridge. The prefix, where present, is mutable. See <<inventory-ownership,native source ownership>>.
+A gateway or load balancer assignment carries an address literal on Bare and a reference to a TeemIP address on Bridge. See <<inventory-ownership,native source ownership>>.
 
 [cols="2,1,4",options="header"]
 |===
 |Class ID |Parent |Purpose, identity and collector use
 |Cloud |VirtualHost |Native virtual host extended with an optional provider resource ID and lists of block volumes, LANs, NAT gateways, VPN gateways and load balancers. The VDC source matches provider organization + VDC UUID and writes name, customer, provider, location and IONOS access protection. Bridge adds `ip_objects_list`.
 |VirtualMachine |VirtualDevice |The Cloud's inherited `virtualmachine_list` shows VMs through `virtualhost_id`. The neutral extension adds the optional `provider_resource_id` and `hostname` for the VM. The IONOS extension supplies `ionos_server_type`. The linked Cloud holds the VDC UUID in `provider_resource_id`. See <<vm-reservation-flow,the VM import>>.
+|CloudDatabaseService |FunctionalCI |A managed cluster or replica set. The service records its engine, provider resource ID and location. Its optional LAN, DNS name and single host address appear together. The bridge replaces the literal host with an IPAddress reference. The LAN lists all services that reference it. The IONOS module adds the reported database version and instance count. Its inherited `softwares_list` shows the native database server hosted on it. See <<managed-database-service,the service and engine decision>>.
 |CloudBlockVolume |FunctionalCI |A disk in one Cloud, including when detached. The volume source reconciles the owning Cloud and volume UUID. The CI records capacity in GB, optional storage class and lifecycle status. See <<cloud-block-volume-import,the volume decision>>.
 |lnkCloudBlockVolumeToVirtualMachine |cmdbAbstractObject |Attachment between a volume and a VM. Both ends expose the association. The native source resolves both endpoints by provider UUID.
 |LogicalInterface |IPInterface |The VM lists its interfaces through `virtualmachine_id`. The native impact graph follows `VirtualMachine.logicalinterface_list` downstream to each NIC and upstream from each NIC to its VM. Addresses use the inherited `ipaddress` on Bare or the native TeemIP `ip_list` via `lnkIPInterfaceToIPAddress`. The native impact graph also follows `CloudLan.logical_interfaces_list` to attached interfaces. A NIC with a `cloud_lan_id` shows that LAN as an upstream dependency. The <<vm-interface-identity,interface identity decision>> describes how a provider NIC claims an existing interface.
@@ -19,17 +20,17 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudLan |CloudNetworkResource |A public or private network in one Cloud. Manual creation defaults to `implementation`. The LAN source matches `cloud_id` + local `provider_resource_id`, sets the name, customer organization, public flag and production status. An obsolete LAN retains its identity and relationships. The same LAN number can occur in another VDC.
 |CloudNatGateway |CloudNetworkResource |The gateway source matches Cloud + provider resource ID and updates name and organization.
 |CloudNatGatewayLan |cmdbAbstractObject |The attachment source matches `nat_gateway_id` + `cloud_lan_id` within one VDC. The attachment lists its private host addresses.
-|CloudNatGatewayLanAddress |cmdbAbstractObject |The LAN address source matches `attachment_id` + host and updates the reported prefix length.
+|CloudNatGatewayLanAddress |cmdbAbstractObject |The LAN address source matches `attachment_id` + host.
 |CloudNatGatewayPublicAddress |cmdbAbstractObject |The public address source matches `nat_gateway_id` + host.
 |CloudVpnGateway |CloudNetworkResource |Abstract parent for both gateway types. The Cloud and provider resource ID form the shared reconciliation key and blocking uniqueness rule. The linked Cloud supplies the location. The IONOS add-on contributes the VPN service tier. The bridge replaces `public_endpoint` with a TeemIP IPv4Address reference in `public_endpoint_id`.
 |CloudIpsecGateway |CloudVpnGateway |Concrete IPsec gateway with its IKE version.
 |CloudWireGuardGateway |CloudVpnGateway |Concrete WireGuard gateway with its listen port and interface addresses.
 |CloudVpnGatewayLan |cmdbAbstractObject |VPN connection to a LAN. The source matches `vpn_gateway_id` + `cloud_lan_id`. All connections must resolve in one observed VDC.
-|CloudVpnGatewayLanAddress |cmdbAbstractObject |VPN LAN-side IPv4 or IPv6 host. The source matches `attachment_id` + host and updates the reported prefix.
-|CloudVpnGatewayInterfaceAddress |cmdbAbstractObject |WireGuard interface host with a required `CloudWireGuardGateway` parent. The source matches `vpn_gateway_id` + host and stores its prefix independently of the LAN connections.
+|CloudVpnGatewayLanAddress |cmdbAbstractObject |VPN LAN-side IPv4 or IPv6 host. The source matches `attachment_id` + host.
+|CloudVpnGatewayInterfaceAddress |cmdbAbstractObject |WireGuard interface host with a required `CloudWireGuardGateway` parent. The source matches `vpn_gateway_id` + host.
 |CloudNetworkLoadBalancer |CloudNetworkResource |iTop matches the Cloud, customer and provider resource ID. The source updates the name, `listener_lan_id` and `backend_lan_id`. Both LANs belong to the same Cloud.
 |CloudNetworkLoadBalancerListenerAddress |cmdbAbstractObject |Listener assignment matched by its native source on `load_balancer_id` + host. The listener LAN's visibility determines the IPAM lookup scope.
-|CloudNetworkLoadBalancerBackendAddress |cmdbAbstractObject |Backend assignment matched by its native source on `load_balancer_id` + host. The source updates the reported prefix. Forwarding targets are separate report observations.
+|CloudNetworkLoadBalancerBackendAddress |cmdbAbstractObject |Backend assignment matched by its native source on `load_balancer_id` + host. Forwarding targets are separate report observations.
 |lnkCloudToIPObject |cmdbAbstractObject |Bridge-only association, unique per `cloud_id` + `ipobject_id`. The Cloud selector accepts blocks and subnets. The VDC IPv6 allocation source submits individual links. Native replicas track their destinations and creator status. See <<allocation-flow,allocation changes>>.
 |===
 
@@ -41,6 +42,7 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |Class IDs |Role |Source
 |Cloud, VirtualHost, VirtualMachine, ContainerHost |The virtualization module defines Cloud's parent and inherited VirtualMachine membership. Container Management adds the Cloud’s container-host list. |https://github.com/Combodo/iTop/blob/3.3.0/datamodels/2.x/itop-virtualization-mgmt/datamodel.itop-virtualization-mgmt.xml[Virtualization] · https://github.com/Combodo/iTop/blob/3.3.0/datamodels/2.x/itop-container-mgmt/datamodel.itop-container-mgmt.xml[Containers]
 |FunctionalCI, Location |LANs, gateways and load balancers inherit CI attributes. VDC mapping matches a provider-owned location by exact name. |https://github.com/Combodo/iTop/blob/3.3.0/datamodels/2.x/itop-config-mgmt/datamodel.itop-config-mgmt.xml[Configuration model]
+|Software, SoftwareInstance, DBServer, DatabaseSchema |The catalog entry provides the software version and support date through `software_id`. The database server's required `system_id` identifies its host. The server lists logical databases through `dbschema_list`. Native impact relations follow both host and database references. |https://github.com/Combodo/iTop/blob/3.3.0/datamodels/2.x/itop-config-mgmt/datamodel.itop-config-mgmt.xml[Configuration model]
 |Organization |VDC mapping resolves the configured customer and provider. Host and subnet placement use the <<ip-address-organization,configured address organization>>. |https://github.com/Combodo/iTop/blob/3.3.0/datamodels/2.x/itop-structure/datamodel.itop-structure.xml[Organization model]
 |cmdbAbstractObject |Base for attachments, host assignments and the Cloud-to-IP-object link. |https://github.com/Combodo/iTop/blob/3.3.0/application/cmdbabstract.class.inc.php[iTop object base]
 |ModuleInstallation |Current installation records identify required model versions and optional bridge and IPv6 capabilities. |https://github.com/Combodo/iTop/blob/3.3.0/setup/moduleinstallation/moduleinstallation.class.inc.php[Installation model]

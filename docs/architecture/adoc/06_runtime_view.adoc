@@ -81,8 +81,8 @@ A failed page or two observed server names that collide within the same VDC prev
 The fixture reverses the two IPsec connections and imports again. Both gateway IDs, all three LAN attachment IDs, the LAN and WireGuard interface assignment IDs, and the existing TeemIP host ID for `10.20.0.7` stay the same.
 iTop binds each <<inventory-keys,scoped identity>> to its destination through a synchronization replica. Reordering a list preserves those bindings.
 
-An operator then adds `10.20.0.8/25` on IPsec LAN 2. The next observation renames the gateway and replaces its imported `10.20.0.7/24` with `10.20.0.17/24`.
-The gateway keeps its ID. iTop adds the new host assignment and retains the earlier assignment under its `ignore` deletion policy. The adjacent manual row keeps its ID and prefix.
+An operator then adds `10.20.0.8` on IPsec LAN 2. The next observation renames the gateway and replaces its imported `10.20.0.7/24` with `10.20.0.17/24`.
+The gateway keeps its ID. iTop adds the new host assignment and retains the earlier assignment under its `ignore` deletion policy. The adjacent manual row keeps its ID and address.
 With the bridge, the shared old host also remains in IPAM. When IONOS changes the public endpoint, the gateway source applies the new address at the next synchronization.
 
 [[vpn-partial]]
@@ -116,10 +116,10 @@ A gateway reports public host `203.0.113.48` and `192.0.2.49/27` on LAN 17. The 
 ----
 Cloud ──► NAT gateway ──► public address
              │
-Cloud LAN ───┴──► LAN attachment ──► LAN address and prefix
+Cloud LAN ───┴──► LAN attachment ──► LAN address
 ----
 
-The native engine matches the gateway by Cloud and gateway UUID. It relates each child to the corresponding gateway or attachment. A prefix change to /28 updates the same LAN address assignment. If a later complete list omits the gateway or one of its addresses, the source's `ignore` policy retains the existing records. A failed NAT list stops the Compute import before synchronization.
+The native engine matches the gateway by Cloud and gateway UUID. It relates each child to the corresponding gateway or attachment. An observation of `192.0.2.49/28` supplies the same host as the earlier observation and preserves its assignment. If a later complete list omits the gateway or one of its addresses, the source's `ignore` policy retains the existing records. A failed NAT list stops the Compute import before synchronization.
 
 [[nlb-import]]
 === Load balancer with two LAN roles
@@ -128,7 +128,7 @@ A synthetic load balancer reports listener LAN 18 with `198.51.100.46` and backe
 
 The backend replica key consists of the VDC UUID, balancer UUID and canonical host address. The standalone model uses the same three components for the listener replica. With the TeemIP bridge, the listener replica key also includes the listener LAN's visibility (`public` or `private`). A public listener resolves in the <<ip-address-organization,configured address organization>>. A private listener resolves in the Cloud's linked networks or, for IPv4, to an eligible host without a subnet. If the listener moves between those address spaces, the same IP literal can identify a different TeemIP host. The visibility change gives that observation its own replica.
 
-Each address source resolves the balancer before importing its assignments. If IONOS changes `192.0.2.50/27` to `192.0.2.50/26`, the backend replica updates the prefix on the same assignment. A complete empty list retains the balancer, both assignments and their TeemIP hosts.
+Each address source resolves the balancer before importing its assignments. If IONOS changes `192.0.2.50/27` to `192.0.2.50/26`, the backend replica still identifies the same host and assignment. A complete empty list retains the balancer, both assignments and their TeemIP hosts.
 
 [[allocation-flow]]
 === VDC IPv6 allocation and manual IPAM links

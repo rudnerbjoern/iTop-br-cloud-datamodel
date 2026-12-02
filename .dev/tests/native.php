@@ -56,7 +56,7 @@ if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1
     throw new RuntimeException('Unexpected optional bridge registration.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
-foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume'] as $class) {
+foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {
     $badges = $base->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']"
         . "/dashlets/dashlet[class='$class']");
     if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
@@ -88,7 +88,16 @@ foreach (['contacts_list', 'documents_list', 'applicationsolution_list'] as $tab
 }
 $cloudLan = $base->xpath("classes/class[@id='CloudLan']")[0];
 $volume = $base->xpath("classes/class[@id='CloudBlockVolume' and parent='FunctionalCI']")[0];
-foreach ([$cloudLan, $volume] as $managedCi) {
+$service = $base->xpath("classes/class[@id='CloudDatabaseService' and parent='FunctionalCI']")[0];
+$dns = $service->xpath("fields/field[@id='dns_name']")[0] ?? null;
+if ($dns === null || (string) $dns->attributes('xsi', true)->type !== 'AttributeString'
+    || (string) $dns->is_null_allowed !== 'true'
+    || !$service->xpath("presentation/details//item[@id='col:col2']//item[@id='dns_name']")
+    || !$service->xpath("presentation/search//item[@id='dns_name']")
+    || !$service->xpath("presentation/list//item[@id='dns_name']")) {
+    throw new RuntimeException('The managed database service must expose its optional DNS name.');
+}
+foreach ([$cloudLan, $volume, $service] as $managedCi) {
     $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
     if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
         || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
@@ -170,6 +179,23 @@ if ((string) $interfaceParent !== 'CloudWireGuardGateway') {
 }
 
 $model = simplexml_load_file("$root/$bridge/datamodel.$bridge.xml", SimpleXMLElement::class, LIBXML_NONET);
+$networkGroup = "presentation/details/items/item[@id='col:col2']/items/item[@id='fieldset:Cloud:Network']/items";
+foreach (['cloud_lan_id', 'address', 'dns_name'] as $field) {
+    if (!$service->xpath("$networkGroup/item[@id='$field']")
+        || !$service->xpath("fields/field[@id='$field' and is_null_allowed='true']")) {
+        throw new RuntimeException("Expected optional $field in the database service's Network fieldset.");
+    }
+}
+$serviceBridge = $model->xpath("classes/class[@id='CloudDatabaseService']")[0];
+if (!$serviceBridge->xpath("fields/field[@id='ipaddress_id' and target_class='IPAddress' and is_null_allowed='true']")
+    || !$serviceBridge->xpath("fields/field[@id='address' and @_delta='delete']")
+    || !$serviceBridge->xpath("$networkGroup/item[@id='address' and @_delta='delete']")
+    || !$serviceBridge->xpath("$networkGroup/item[@id='ipaddress_id' and @_delta='define']")
+    || !$service->xpath("fields/field[@id='cloud_lan_id' and target_class='CloudLan']")
+    || !$cloudLan->xpath("fields/field[@id='database_services_list' and linked_class='CloudDatabaseService' and ext_key_to_me='cloud_lan_id']")
+    || !$cloudLan->xpath("relations/relation[@id='impacts']//neighbour[attribute='database_services_list']")) {
+    throw new RuntimeException('Unexpected managed database service LAN or TeemIP mapping.');
+}
 $nic = $base->xpath("classes/class[@id='LogicalInterface']")[0];
 if (!$nic->xpath("fields/field[@id='provider_resource_id' and is_null_allowed='true']")
     || !$nic->xpath("fields/field[@id='cloud_lan_id' and target_class='CloudLan' and is_null_allowed='true']")
@@ -272,11 +298,6 @@ foreach ([$attachment => ['nat_gateway_id' => 'CloudNatGateway', 'cloud_lan_id' 
         }
     }
 }
-$prefix = $base->xpath("classes/class[@id='$assignment']/fields/field[@id='prefix_length']")[0] ?? null;
-if ($prefix === null || (string) $prefix->attributes('xsi', true)->type !== 'AttributeInteger'
-    || (string) $prefix->is_null_allowed !== 'true') {
-    throw new RuntimeException('A gateway address must distinguish an unknown prefix from prefix zero.');
-}
 foreach ([$assignment, $publicAddress] as $class) {
     $addressField = "classes/class[@id='$class']/fields/field[@id='ipaddress_id']";
     $ipam = $model->xpath($addressField)[0] ?? null;
@@ -329,8 +350,9 @@ foreach (['listener', 'backend'] as $role) {
         throw new RuntimeException("The TeemIP bridge must replace the host literal for $class.");
     }
 }
-if (!$base->xpath("classes/class[@id='{$nlbClass}BackendAddress']/fields/field[@id='prefix_length']")
-    || $model->xpath("classes/class[@id='{$nlbClass}BackendAddress']/fields/field[@id='prefix_length']")) {
-    throw new RuntimeException('The backend prefix must be stored independently of the address representation.');
+foreach ([$base, $model] as $module) {
+    if ($module->xpath("//*[@id='prefix_length']")) {
+        throw new RuntimeException('Cloud host addresses must leave network prefixes to IPAM subnets.');
+    }
 }
 echo "Cloud module registration, network inventory, IP object links and XML schemas passed.\n";

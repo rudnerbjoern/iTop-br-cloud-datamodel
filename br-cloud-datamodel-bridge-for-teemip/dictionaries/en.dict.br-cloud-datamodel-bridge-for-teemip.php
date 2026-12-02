@@ -22,4 +22,6 @@ Dict::Add('EN US', 'English', 'English', [
     'Class:CloudVpnGatewayLanAddress/Attribute:ipaddress_id' => 'LAN-side host address',
     'Class:CloudVpnGatewayInterfaceAddress/Attribute:ipaddress_id' => 'VPN interface host address',
 
+    'Class:CloudDatabaseService/Attribute:ipaddress_id' => 'Host address',
+    'Class:CloudDatabaseService/Attribute:ipaddress_id+' => 'IPv4 or IPv6 address of the database service.',
 ]);
