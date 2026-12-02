@@ -1,7 +1,7 @@
 # Cloud data model for iTop
 
 This extension adds provider-neutral cloud inventory to iTop 3.3. It extends the
-native `Cloud` with LANs, NAT gateways, IPsec and WireGuard VPN gateways, and network load balancers.
+native `Cloud` with block volumes, LANs, NAT gateways, IPsec and WireGuard VPN gateways, and network load balancers.
 Provider extensions can depend on `br-cloud-datamodel/0.4.0` and add fields, sample data or collectors independently.
 
 See the [arc42 architecture documentation](docs/architecture/README.md) for repository responsibilities and the identity of a LAN across imports.
@@ -24,17 +24,24 @@ The link class `lnkCloudToIPObject` identifies each assignment by `cloud_id`
 and `ipobject_id`. Each pair can occur once. iTop records the association
 between a synchronization source and its imported links in native replicas.
 
+## Block volumes
+
+Open a Cloud's **Block volumes** tab to see all its disks, including detached volumes.
+The same tab on a virtual machine shows its attached disks. Open a volume to see
+its owning Cloud, capacity in GB, storage class, lifecycle status and attached VM.
+These views are available in both installation profiles.
+
 ## Clouds and their LANs
 
 Open **Configuration management > Overview > Virtualization** to browse
-all Cloud LANs, Cloud NAT and VPN gateways, and Cloud network load balancers.
+all Cloud block volumes, Cloud LANs, Cloud NAT and VPN gateways, and Cloud network load balancers.
 
 `Cloud.provider_resource_id` is the identifier assigned by the provider.
 The field is optional for manually maintained Clouds. Collectors must resolve
 clouds within the provider's identifier scope. Providers that reuse identifiers
 between accounts need to include their account context during reconciliation.
 
-The native `VirtualMachine` also has an optional `provider_resource_id`. Its
+The native `VirtualMachine` has an optional `hostname` for its configured host name and an optional `provider_resource_id`. Its
 **Cloud provider** section holds the VM's own ID. A manually reserved VM can
 leave this field empty until the provider assigns an ID.
 

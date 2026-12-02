@@ -51,12 +51,16 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 }
 
 $classes = [
-    'CloudNetworkResource' => 'FunctionalCI',
+    'CloudNetworkResource' => 'FunctionalCI', 'CloudBlockVolume' => 'FunctionalCI',
+    'lnkCloudBlockVolumeToVirtualMachine' => 'cmdbAbstractObject',
     'Cloud' => 'VirtualHost', 'VirtualMachine' => 'VirtualDevice', 'LogicalInterface' => 'IPInterface',
     'ContainerCluster' => 'ContainerVirtualHost', 'ContainerHost' => 'ContainerVirtualHost',
     'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
 ];
 $references = [
+    ['CloudBlockVolume', 'cloud_id', 'Cloud', false],
+    ['lnkCloudBlockVolumeToVirtualMachine', 'volume_id', 'CloudBlockVolume', false],
+    ['lnkCloudBlockVolumeToVirtualMachine', 'virtualmachine_id', 'VirtualMachine', false],
     ['CloudLan', 'cloud_id', 'Cloud', false],
     ['CloudNatGateway', 'cloud_id', 'Cloud', false],
     ['VirtualMachine', 'virtualhost_id', 'VirtualHost', false],
@@ -98,13 +102,15 @@ foreach ($references as [$class, $field, $target, $nullable]) {
     }
 }
 foreach ([
-    'VirtualMachine' => ['logicalinterface_list'],
+    'Cloud' => ['cloud_block_volumes_list'],
+    'CloudBlockVolume' => ['cloud_id', 'provider_resource_id', 'capacity_gb', 'storage_class', 'virtualmachines_list'],
+    'VirtualMachine' => ['logicalinterface_list', 'cloud_block_volumes_list'],
     'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id'],
     'CloudLan' => ['logical_interfaces_list'],
 ] as $class => $fields) {
     $form = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
     if (array_diff($fields, $form)) {
-        throw new RuntimeException("The $class details must support native Cloud interface navigation.");
+        throw new RuntimeException("The $class details must expose its Cloud inventory fields and relationships.");
     }
 }
 $providerNicId = MetaModel::GetAttributeDef('LogicalInterface', 'provider_resource_id');

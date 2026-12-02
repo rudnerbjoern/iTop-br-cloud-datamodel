@@ -37,6 +37,13 @@
                     <count_min>0</count_min>
                     <count_max>0</count_max>
                 </field>
+                <field id="cloud_block_volumes_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudBlockVolume</linked_class>
+                    <ext_key_to_me>cloud_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
             </fields>
             <presentation>
                 <details>
@@ -65,6 +72,7 @@
                         <item id="cloud_network_load_balancers_list" _delta="define">
                             <rank>47</rank>
                         </item>
+                        <item id="cloud_block_volumes_list" _delta="define"><rank>49</rank></item>
                     </items>
                 </details>
             </presentation>
@@ -75,15 +83,27 @@
                             <query_down>SELECT CloudNetworkResource WHERE cloud_id = :this->id</query_down>
                             <query_up>SELECT Cloud WHERE id = :this->cloud_id</query_up>
                         </neighbour>
+                        <neighbour id="cloud_block_volume" _delta="define">
+                            <attribute>cloud_block_volumes_list</attribute>
+                        </neighbour>
                     </neighbours>
                 </relation>
             </relations>
         </class>
         <class id="VirtualMachine" _delta="must_exist">
             <fields>
+                <field id="hostname" xsi:type="AttributeString" _delta="define">
+                    <sql>hostname</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
                 <field id="provider_resource_id" xsi:type="AttributeString" _delta="define">
                     <sql>provider_resource_id</sql>
                     <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="cloud_block_volumes_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+                    <linked_class>lnkCloudBlockVolumeToVirtualMachine</linked_class>
+                    <ext_key_to_me>virtualmachine_id</ext_key_to_me>
+                    <ext_key_to_remote>volume_id</ext_key_to_remote>
                 </field>
             </fields>
             <presentation>
@@ -91,6 +111,11 @@
                     <items>
                         <item id="col:col1" _delta="must_exist">
                             <items>
+                                <item id="fieldset:Server:baseinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="hostname" _delta="define"><rank>15</rank></item>
+                                    </items>
+                                </item>
                                 <item id="fieldset:Cloud:Provider" _delta="define">
                                     <rank>30</rank>
                                     <items>
@@ -101,8 +126,14 @@
                                 </item>
                             </items>
                         </item>
+                        <item id="cloud_block_volumes_list" _delta="define"><rank>65</rank></item>
                     </items>
                 </details>
+                <search>
+                    <items>
+                        <item id="hostname" _delta="define"><rank>15</rank></item>
+                    </items>
+                </search>
             </presentation>
             <relations>
                 <relation id="impacts" _delta="merge">
@@ -2108,6 +2139,369 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                 </list>
             </presentation>
         </class>
+        <class id="CloudBlockVolume" _delta="define">
+            <parent>FunctionalCI</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_block_volume</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="cloud_name" />
+                    </complementary_attributes>
+                </naming>
+                <style><icon>../../images/icons/icons8-hdd.svg</icon></style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="cloud_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
+                <uniqueness_rules>
+                    <rule id="volume_id_in_cloud">
+                        <attributes>
+                            <attribute id="cloud_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="cloud_id" xsi:type="AttributeExternalKey">
+                    <sql>cloud_id</sql>
+                    <target_class>Cloud</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="cloud_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>cloud_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes />
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
+                <field id="capacity_gb" xsi:type="AttributeDecimal">
+                    <sql>capacity_gb</sql>
+                    <default_value/>
+                    <is_null_allowed>true</is_null_allowed>
+                    <digits>20</digits>
+                    <decimals>6</decimals>
+                </field>
+                <field id="storage_class" xsi:type="AttributeString">
+                    <sql>storage_class</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="virtualmachines_list" xsi:type="AttributeLinkedSetIndirect">
+                    <linked_class>lnkCloudBlockVolumeToVirtualMachine</linked_class>
+                    <ext_key_to_me>volume_id</ext_key_to_me>
+                    <ext_key_to_remote>virtualmachine_id</ext_key_to_remote>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="cloud_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="capacity_gb">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="storage_class"><rank>35</rank></item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="virtualmachines_list"><rank>60</rank></item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>40</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>50</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>60</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>70</rank>
+                        </item>
+                        <item id="capacity_gb">
+                            <rank>80</rank>
+                        </item>
+                        <item id="storage_class"><rank>85</rank></item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                        <item id="capacity_gb">
+                            <rank>50</rank>
+                        </item>
+                        <item id="storage_class"><rank>55</rank></item>
+                        <item id="business_criticity">
+                            <rank>60</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="virtualmachine">
+                            <attribute>virtualmachines_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="lnkCloudBlockVolumeToVirtualMachine" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <is_link>1</is_link>
+                <category>bizmodel,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_lnk_cloud_volume_vm</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="virtualmachine_name"/>
+                        <attribute id="volume_name"/>
+                    </attributes>
+                </naming>
+                <style>
+                    <icon/>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="volume_id"/>
+                        <attribute id="virtualmachine_id"/>
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="no_duplicate">
+                        <attributes>
+                            <attribute id="volume_id"/>
+                            <attribute id="virtualmachine_id"/>
+                        </attributes>
+                        <filter><![CDATA[]]></filter>
+                        <disabled>false</disabled>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="volume_id" xsi:type="AttributeExternalKey">
+                    <sql>volume_id</sql>
+                    <target_class>CloudBlockVolume</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="volume_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>volume_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="virtualmachine_id" xsi:type="AttributeExternalKey">
+                    <sql>virtualmachine_id</sql>
+                    <target_class>VirtualMachine</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="virtualmachine_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>virtualmachine_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="virtualmachine_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="volume_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="volume_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="virtualmachine_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="virtualmachine_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="volume_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
     </classes>
     <menus>
         <menu id="ConfigManagementOverview" xsi:type="DashboardMenuNode" _delta="must_exist">
@@ -2136,6 +2530,10 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                                 _delta="define">
                                 <rank>11</rank>
                                 <class>CloudNetworkLoadBalancer</class>
+                            </dashlet>
+                            <dashlet id="CloudBlockVolume" xsi:type="DashletBadge" _delta="define">
+                                <rank>14</rank>
+                                <class>CloudBlockVolume</class>
                             </dashlet>
                         </dashlets>
                     </cell>

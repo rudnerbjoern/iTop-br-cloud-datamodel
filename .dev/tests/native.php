@@ -56,7 +56,7 @@ if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1
     throw new RuntimeException('Unexpected optional bridge registration.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
-foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway'] as $class) {
+foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume'] as $class) {
     $badges = $base->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']"
         . "/dashlets/dashlet[class='$class']");
     if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
@@ -87,19 +87,38 @@ foreach (['contacts_list', 'documents_list', 'applicationsolution_list'] as $tab
     }
 }
 $cloudLan = $base->xpath("classes/class[@id='CloudLan']")[0];
-$status = $cloudLan->xpath("fields/field[@id='status']")[0] ?? null;
-if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
-    || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
-    || array_map('strval', $status->xpath('values/value/code')) !== ['implementation', 'production', 'obsolete']
-    || (string) $cloudLan->properties->obsolescence->condition !== "status = 'obsolete'") {
-    throw new RuntimeException('Cloud LANs must default to implementation and support native obsolescence.');
-}
-foreach (['details', 'search', 'default_search', 'list'] as $view) {
-    if (!$cloudLan->xpath("presentation/$view//item[@id='status']")) {
-        throw new RuntimeException("Missing Cloud LAN status in $view.");
+$volume = $base->xpath("classes/class[@id='CloudBlockVolume' and parent='FunctionalCI']")[0];
+foreach ([$cloudLan, $volume] as $managedCi) {
+    $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
+    if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
+        || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
+        || array_map('strval', $status->xpath('values/value/code')) !== ['implementation', 'production', 'obsolete']
+        || (string) $managedCi->properties->obsolescence->condition !== "status = 'obsolete'") {
+        throw new RuntimeException("Unexpected native lifecycle for {$managedCi['id']}.");
+    }
+    foreach (['details', 'search', 'default_search', 'list'] as $view) {
+        if (!$managedCi->xpath("presentation/$view//item[@id='status']")) {
+            throw new RuntimeException("Missing {$managedCi['id']} status in $view.");
+        }
     }
 }
+foreach (['CloudBlockVolume' => ['cloud_id', 'provider_resource_id'],
+    'lnkCloudBlockVolumeToVirtualMachine' => ['volume_id', 'virtualmachine_id']] as $class => $keys) {
+    $properties = $base->xpath("classes/class[@id='$class']/properties")[0];
+    foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {
+        if (array_map('strval', $properties->xpath("$path/attributes/attribute/@id")) !== $keys) {
+            throw new RuntimeException("Unexpected $path for $class.");
+        }
+    }
+}
+
 $vm = $base->xpath("classes/class[@id='VirtualMachine']")[0];
+$hostname = $vm->xpath("fields/field[@id='hostname' and sql='hostname' and is_null_allowed='true']")[0] ?? null;
+if ($hostname === null || (string) $hostname->attributes('xsi', true)->type !== 'AttributeString'
+    || !$vm->xpath("presentation/details//item[@id='fieldset:Server:baseinfo']//item[@id='hostname']")
+    || !$vm->xpath("presentation/search/items/item[@id='hostname']")) {
+    throw new RuntimeException('VMs must expose an optional, searchable hostname in their general information.');
+}
 $resourceId = $vm->xpath("fields/field[@id='provider_resource_id' and sql='provider_resource_id' and is_null_allowed='true']")[0] ?? null;
 if ($resourceId === null || (string) $resourceId->attributes('xsi', true)->type !== 'AttributeString'
     || !$vm->xpath("presentation/details//item[@id='fieldset:Cloud:Provider']//item[@id='provider_resource_id']")) {
