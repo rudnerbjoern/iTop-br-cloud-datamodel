@@ -38,6 +38,8 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |9 · BRIonosNatIpv6Collector |VDC, bridge, IPv6 Management and the NIC source when enabled |Stages TeemIP IPv6 hosts from the same observations.
 |10 · BRIonosNicIpv4LinkCollector |NIC and IPv4 hosts |Submits the observed MAC and IPv4 address for <<native-nic-link-reconciliation,native endpoint resolution>>.
 |11 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits the observed MAC and compressed IPv6 address for the same native resolution when IPv6 Management is available.
+|12 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
+|13 · BRIonosVolumeAttachmentCollector |VM and volume |Submits the volume and server UUIDs for native endpoint reconciliation after complete, consistent attachment coverage. See <<cloud-block-volume-import,the volume decision>>.
 |19 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.
 |20 · BRIonosNatGatewayLanCollector |Gateway and LAN |Matches `CloudNatGatewayLan` on the gateway and a LAN in the same Cloud.
 |21 · BRIonosNatGatewayPublicAddressCollector |Gateway and applicable IP sources |Matches a public address on the gateway and host.

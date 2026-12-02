@@ -22,7 +22,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/images` |Public catalog and private images (mixed) |Boot image evidence for VM OS initialization
 |`/k8s/{k8sClusterId}/nodepools` |Node pools in the cluster |Report only
 |`/datacenters/{datacenterId}/servers` |Servers in the VDC |Native VirtualMachine under its verified Cloud (<<vm-reservation-flow,reservation adoption>>)
-|`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Boot volume to source image lookup for VM OS initialization
+|`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Block volume CIs and boot volume to source image lookup for VM OS initialization
 |`/datacenters/{datacenterId}/lans` |LANs in the VDC |CloudLan
 |`/datacenters/{datacenterId}/loadbalancers` |Classic load balancers |Report only
 |`/datacenters/{datacenterId}/natgateways` |NAT gateway topology |NAT topology and optional IPAM hosts
@@ -30,7 +30,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters/{datacenterId}/applicationloadbalancers` |Application load balancers |Report only
 |`/datacenters/{datacenterId}/securitygroups` |Security groups |Report only
 |`/k8s/{k8sClusterId}/nodepools/{nodepoolId}/nodes` |Nodes in one node pool |Report only
-|`/datacenters/{datacenterId}/servers/{serverId}/volumes` |Server-to-volume attachments |Report only
+|`/datacenters/{datacenterId}/servers/{serverId}/volumes` |Server-to-volume attachments |Native VM and block volume links
 |`/datacenters/{datacenterId}/servers/{serverId}/cdroms` |Server-to-image attachments |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Native interface, Cloud LAN membership and assigned hosts. The reported IPv6 allocation stays in the inventory report. See <<vm-interface-import,the interface import>>.
 |`/datacenters/{datacenterId}/servers/{serverId}/gpus` |GPUs associated with the server |Report only
