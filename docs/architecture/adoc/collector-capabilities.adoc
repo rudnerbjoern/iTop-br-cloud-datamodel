@@ -103,7 +103,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
-|`/clusters` |MongoDB clusters |Report only
+|`/clusters` |MongoDB clusters |Database service, observed Software version, logical database server, provisioned database and service endpoint
 |`/snapshots` |Cluster snapshots |Report only
 |`/instance-templates` |Instance templates (reference) |Report only
 |`/snapshot-locations` |Available snapshot locations (reference) |Report only
