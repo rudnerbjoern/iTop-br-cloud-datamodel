@@ -70,6 +70,8 @@ endif::arc42help[]
 The collector supplies inventory rows. The iTop synchronization engine reconciles and writes them. The two model repositories define the target classes and relationships.
 The neutral bundle supplies the required core and an optional bridge. The IONOS add-on depends on the core and works with either address representation. Setup selects the bridge when the core and TeemIP IP Management are both selected.
 
+The neutral model declares fields, relations and event listeners in XML. A class with PHP behavior names its implementation class and module-relative file in `<php_parent>`. The implementation lives in `src/Model/_<Class>.php` under `BR\Cloud\Datamodel\Model` and extends the iTop class named in `<parent>`. The TeemIP bridge removes the literal-address listener when it replaces that field with an IP address reference.
+
 .Which components must be present for synchronization?
 image::cloud-inventory-modules.svg[The external collector requires the IONOS add-on and the neutral core. The optional bridge depends on the core and TeemIP IP Management.]
 
