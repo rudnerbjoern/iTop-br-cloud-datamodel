@@ -35,6 +35,7 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudNetworkLoadBalancerBackendAddress |cmdbAbstractObject |Backend assignment matched by its native source on `load_balancer_id` + host. Targets are listed separately under the forwarding rule.
 |CloudNetworkLoadBalancerForwardingRule |cmdbAbstractObject |A provider rule under its load balancer, identified by balancer and provider UUID. Its listener address belongs to the same balancer. The rule shows the port, protocol, algorithm and target memberships.
 |CloudNetworkLoadBalancerRuleTarget |cmdbAbstractObject |Identified by rule, target address and port. Weight is a property of the membership. Bare uses a canonical host literal and Bridge uses a TeemIP address reference. See <<cloud-nlb-forwarding-rules,the rule and target decision>>.
+|lnkCloudLanToIPSubnet |cmdbAbstractObject |Optional TeemIP link, unique per `cloudlan_id` and `ipsubnet_id`. See <<lan-ip-subnet-membership,LAN subnet memberships>>.
 |lnkCloudToIPObject |cmdbAbstractObject |Bridge-only association, unique per `cloud_id` + `ipobject_id`. The Cloud selector accepts blocks and subnets. The VDC IPv6 allocation source submits individual links. Native replicas track their destinations and creator status. See <<allocation-flow,allocation changes>>.
 |===
 

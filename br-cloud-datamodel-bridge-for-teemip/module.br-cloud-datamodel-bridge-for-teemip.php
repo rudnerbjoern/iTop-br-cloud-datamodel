@@ -8,6 +8,7 @@ SetupWebPage::AddModule(__FILE__, 'br-cloud-datamodel-bridge-for-teemip/0.4.0', 
     'dependencies' => [
         'br-cloud-datamodel/0.4.0',
         'teemip-ip-mgmt/3.3.1 || !(teemip-ip-mgmt/0.0.0)',
+        'teemip-ipv6-mgmt/3.3.1 || !(teemip-ipv6-mgmt/0.0.0)',
         'teemip-virtualization-mgmt-adaptor/3.2.3 || !(teemip-virtualization-mgmt-adaptor/0.0.0)',
     ],
     'mandatory' => false,

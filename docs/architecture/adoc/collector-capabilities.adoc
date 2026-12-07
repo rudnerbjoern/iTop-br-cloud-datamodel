@@ -23,7 +23,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/k8s/{k8sClusterId}/nodepools` |Node pools in the cluster |Report only
 |`/datacenters/{datacenterId}/servers` |Servers in the VDC |Native VirtualMachine under its verified Cloud (<<vm-reservation-flow,reservation adoption>>)
 |`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Block volume CIs and boot volume to source image lookup for VM OS initialization
-|`/datacenters/{datacenterId}/lans` |LANs in the VDC |CloudLan, including its Private Cross Connect membership
+|`/datacenters/{datacenterId}/lans` |LANs in the VDC and their reported IPv4 and IPv6 prefixes |CloudLan with its Private Cross Connect membership. With the bridge, <<lan-ipv4-subnet-placement,IPv4Subnet under a linked block>> and <<lan-ip-subnet-membership,LAN-to-subnet links>>.
 |`/datacenters/{datacenterId}/loadbalancers` |Classic load balancers |Report only
 |`/datacenters/{datacenterId}/natgateways` |NAT gateway topology |NAT topology and optional IPAM hosts
 |`/datacenters/{datacenterId}/networkloadbalancers` |Network load balancer topology |NLB topology and optional IPAM hosts

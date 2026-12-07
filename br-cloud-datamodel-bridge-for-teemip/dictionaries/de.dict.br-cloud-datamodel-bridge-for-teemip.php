@@ -4,6 +4,13 @@
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:Cloud/Attribute:ip_objects_list' => 'IP-Blöcke und Subnetze',
     'Class:Cloud/Attribute:ip_objects_list+' => 'TeemIP-Blöcke und -Subnetze, die dieser Cloud zugeordnet sind.',
+    'Class:CloudLan/Attribute:ip_subnets_list' => 'IP-Subnetze',
+    'Class:IPSubnet/Attribute:cloud_lans_list' => 'Cloud-LANs',
+    'Class:lnkCloudLanToIPSubnet' => 'Cloud-LAN zu IP-Subnetz',
+    'Class:lnkCloudLanToIPSubnet/Attribute:cloudlan_id' => 'Cloud-LAN',
+    'Class:lnkCloudLanToIPSubnet/Attribute:ipsubnet_id' => 'IP-Subnetz',
+    'Class:lnkCloudLanToIPSubnet/UniquenessRule:no_duplicate' => 'Dieses Subnetz ist diesem LAN bereits zugeordnet.',
+    'Class:lnkCloudLanToIPSubnet/UniquenessRule:no_duplicate+' => 'Ein LAN und ein Subnetz können einander nur einmal zugeordnet werden.',
     'Class:lnkCloudToIPObject' => 'Cloud zu IP-Objekt',
     'Class:lnkCloudToIPObject+' => 'Zuordnung einer Cloud zu einem TeemIP-Block oder -Subnetz.',
     'Class:lnkCloudToIPObject/Attribute:cloud_id' => 'Cloud',

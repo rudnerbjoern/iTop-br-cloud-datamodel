@@ -24,6 +24,8 @@ The link class `lnkCloudToIPObject` identifies each assignment by `cloud_id`
 and `ipobject_id`. Each pair can occur once. iTop records the association
 between a synchronization source and its imported links in native replicas.
 
+On a Cloud LAN, open **IP subnets** to see its connected TeemIP subnets. On an IPv4 or IPv6 subnet, open **Cloud LANs** to see all LANs using that subnet. You can also document additional connections manually.
+
 ## Managed database services
 
 Open **Configuration management > Overview > Virtualization** and select
