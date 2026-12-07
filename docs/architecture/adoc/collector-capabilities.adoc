@@ -35,7 +35,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Native interface, Cloud LAN membership and assigned hosts. The reported IPv6 allocation stays in the inventory report. See <<vm-interface-import,the interface import>>.
 |`/datacenters/{datacenterId}/servers/{serverId}/gpus` |GPUs associated with the server |Report only
 |`/datacenters/{datacenterId}/loadbalancers/{loadbalancerId}/balancednics` |Classic balancer NIC memberships |Report only
-|`/datacenters/{datacenterId}/natgateways/{natGatewayId}/rules` |NAT rules |Report only
+|`/datacenters/{datacenterId}/natgateways/{natGatewayId}/rules` |NAT rules |Gateway rules, packet filters and public translation address assignments
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/flowlogs` |NAT flow logs |Report only
 |`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/forwardingrules` |Network balancer forwarding rules |Report only
 |`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/flowlogs` |Network balancer flow logs |Report only

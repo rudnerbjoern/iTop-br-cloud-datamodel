@@ -40,9 +40,10 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |11 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits the observed MAC and compressed IPv6 address for the same native resolution when IPv6 Management is available.
 |12 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
 |13 · BRIonosVolumeAttachmentCollector |VM and volume |Submits the volume and server UUIDs for native endpoint reconciliation after complete, consistent attachment coverage. See <<cloud-block-volume-import,the volume decision>>.
-|19 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.
-|20 · BRIonosNatGatewayLanCollector |Gateway and LAN |Matches `CloudNatGatewayLan` on the gateway and a LAN in the same Cloud.
-|21 · BRIonosNatGatewayPublicAddressCollector |Gateway and applicable IP sources |Matches a public address on the gateway and host.
+|18 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.
+|19 · BRIonosNatGatewayLanCollector |Gateway and LAN |Matches `CloudNatGatewayLan` on the gateway and a LAN in the same Cloud.
+|20 · BRIonosNatGatewayPublicAddressCollector |Gateway and applicable IP sources |Matches a public address on the gateway and host.
+|21 · BRIonosNatGatewayRuleCollector |NAT gateway and its public address assignments |Matches the provider rule within its gateway and updates its SNAT filters and translation reference.
 |22 · BRIonosNatGatewayLanAddressCollector |LAN attachment and applicable IP sources |Matches a LAN-side address on the attachment and host.
 |23 · BRIonosNlbCollector |LAN |Matches the balancer on Cloud, customer and provider resource ID. Resolves the listener and backend LANs in that Cloud.
 |24 · BRIonosNlbListenerAddressCollector |Load balancer and applicable IP sources |Matches the listener assignment on balancer and host.
@@ -67,6 +68,6 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |45 · BRIonosValkeyServerCollector |Valkey service |Synchronizes one logical DBServer hosted by the cluster and assigns its observed catalog version.
 |===
 
-Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list stops the Compute import before the IP sources run. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
+Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
 
 Each TeemIP host has one replica in its address-family source. The occupancy source maintains a separate replica for reservation members with confirmed usage or confirmed absence of usage. The IPv6 allocation source precedes host resolution so private addresses can use the linked block. See the <<collector-capabilities,full inventory plan>>.

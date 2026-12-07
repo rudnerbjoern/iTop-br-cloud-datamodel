@@ -96,6 +96,12 @@ Cloud through `cloud_id` and has a required `provider_resource_id`. The same
 identifier can occur in different Clouds. Renaming a gateway preserves its
 identity. This inventory is available with the base module alone.
 
+Open **NAT rules** on a gateway to see its source NAT configuration.
+Each rule lists the protocol, source and destination CIDR filters,
+destination port range and the gateway's public translation address.
+An empty destination or port range matches any destination or port, respectively.
+External CIDRs are stored as filter values.
+
 Open **LAN attachments** on a gateway and select a Cloud LAN to see its
 **Gateway addresses**. In the Frankfurt preview, LAN 7 has `10.20.0.1`
 and `10.21.0.1` on the same

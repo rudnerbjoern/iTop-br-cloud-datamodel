@@ -119,7 +119,7 @@ Cloud ──► NAT gateway ──► public address
 Cloud LAN ───┴──► LAN attachment ──► LAN address
 ----
 
-The native engine matches the gateway by Cloud and gateway UUID. It relates each child to the corresponding gateway or attachment. An observation of `192.0.2.49/28` supplies the same host as the earlier observation and preserves its assignment. If a later complete list omits the gateway or one of its addresses, the source's `ignore` policy retains the existing records. A failed NAT list stops the Compute import before synchronization.
+The native engine matches the gateway by Cloud and gateway UUID. It relates each child to the corresponding gateway or attachment. An observation of `192.0.2.49/28` supplies the same host as the earlier observation and preserves its assignment. If a later complete list omits the gateway or one of its addresses, the source's `ignore` policy retains the existing records. If a NAT list fails, the collector withholds the affected NAT sources. Independent sources continue.
 
 [[nlb-import]]
 === Load balancer with two LAN roles
