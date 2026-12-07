@@ -580,6 +580,10 @@
         </class>
         <class id="CloudLan" _delta="define">
             <parent>CloudNetworkResource</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudLan</name>
+                <file>src/Model/_CloudLan.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -689,27 +693,7 @@
                     <callback>CheckLoadBalancerCloud</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckLoadBalancerCloud">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $event)
-{
-    if ($this->GetKey() <= 0 || (int) $this->GetOriginal('cloud_id') === (int) $this->Get('cloud_id')) {
-        return;
-    }
-    $search = DBObjectSearch::FromOQL(
-        'SELECT CloudNetworkLoadBalancer WHERE cloud_id != :cloud AND (listener_lan_id = :lan OR backend_lan_id = :lan)'
-    );
-    $search->AllowAllData();
-    $balancers = new DBObjectSet($search, [], ['cloud' => $this->Get('cloud_id'), 'lan' => $this->GetKey()]);
-    if ($balancers->Count() > 0) {
-        $this->AddCheckIssue(Dict::S('Class:CloudLan/Check:LoadBalancerInCloud'));
-    }
-}
-          ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -1207,6 +1191,10 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
         </class>
         <class id="CloudNatGatewayPublicAddress" _delta="define">
             <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudNatGatewayPublicAddress</name>
+                <file>src/Model/_CloudNatGatewayPublicAddress.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -1258,24 +1246,7 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                     <callback>CheckNatRuleGatewayOnMove</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckNatRuleGatewayOnMove">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-/** Keep a translated address on its owning gateway while a NAT rule refers to it. */
-public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData $event)
-{
-    if ($this->IsNew() || (int) $this->Get('nat_gateway_id') === (int) $this->GetOriginal('nat_gateway_id')) {
-        return;
-    }
-    $rules = new DBObjectSet(DBObjectSearch::FromOQL('SELECT CloudNatGatewayRule WHERE public_address_id = :id'), [], ['id' => $this->GetKey()]);
-    if ($rules->Count() > 0) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayPublicAddress/Check:GatewayInUse'));
-    }
-}
-                    ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -1308,6 +1279,10 @@ public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData 
         </class>
         <class id="CloudNatGatewayRule" _delta="define">
             <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudNatGatewayRule</name>
+                <file>src/Model/_CloudNatGatewayRule.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -1421,47 +1396,7 @@ public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData 
                     <callback>CheckNatRule</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckNatRule">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-/** Validate network filters, port bounds and the owner of the selected address. */
-public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
-{
-    foreach (['source_cidr', 'destination_cidr'] as $field) {
-        $cidr = (string) $this->Get($field);
-        if ($cidr === '') {
-            continue;
-        }
-        [$ip, $prefix] = array_pad(explode('/', $cidr, 2), 2, '');
-        if (filter_var($ip, FILTER_VALIDATE_IP) === false
-            || !preg_match('/^(0|[1-9][0-9]{0,2})$/D', $prefix)
-            || (int) $prefix > (str_contains($ip, ':') ? 128 : 32)) {
-            $this->AddCheckIssue(Dict::Format('Class:CloudNatGatewayRule/Check:InvalidCidr', MetaModel::GetAttributeDef('CloudNatGatewayRule', $field)->GetLabel()));
-        }
-    }
-
-    $start = (string) $this->Get('destination_port_start');
-    $end = (string) $this->Get('destination_port_end');
-    if ((int) $start > 65535 || (int) $end > 65535
-        || ($start !== '' && $end !== '' && (int) $start > (int) $end)) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:InvalidPorts'));
-    }
-    if ($this->Get('protocol') === 'icmp' && ($start !== '' || $end !== '')) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:IcmpPorts'));
-    }
-
-    $addressId = (int) $this->Get('public_address_id');
-    if ($addressId > 0) {
-        $address = MetaModel::GetObject('CloudNatGatewayPublicAddress', $addressId, false, true);
-        if ($address !== null && (int) $address->Get('nat_gateway_id') !== (int) $this->Get('nat_gateway_id')) {
-            $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:PublicAddressOnGateway'));
-        }
-    }
-}
-                    ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -2294,6 +2229,10 @@ public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
         </class>
         <class id="CloudNetworkLoadBalancer" _delta="define">
             <parent>CloudNetworkResource</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancer</name>
+                <file>src/Model/_CloudNetworkLoadBalancer.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -2376,25 +2315,7 @@ public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
                     <callback>CheckLoadBalancerLans</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckLoadBalancerLans">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $event)
-{
-    $cloudId = (int) $this->Get('cloud_id');
-    foreach (['listener_lan_id', 'backend_lan_id'] as $role) {
-        $lanId = (int) $this->Get($role);
-        $lan = $lanId > 0 ? MetaModel::GetObject('CloudLan', $lanId, false, true) : null;
-        if ($lan !== null && (int) $lan->Get('cloud_id') !== $cloudId) {
-            $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancer/Check:LansInCloud'));
-            return;
-        }
-    }
-}
-          ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -2544,6 +2465,10 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
         </class>
         <class id="CloudNetworkLoadBalancerForwardingRule" _delta="define">
             <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerForwardingRule</name>
+                <file>src/Model/_CloudNetworkLoadBalancerForwardingRule.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -2651,26 +2576,7 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     <callback>CheckForwardingRule</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckForwardingRule">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-/** Validate the listener port and its assignment to the owning load balancer. */
-public function CheckForwardingRule(Combodo\iTop\Service\Events\EventData $event)
-{
-    $port = (int) $this->Get('listener_port');
-    if ($port < 1 || $port > 65535) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerForwardingRule/Check:InvalidPort'));
-    }
-    $id = (int) $this->Get('listener_address_id');
-    $listener = $id > 0 ? MetaModel::GetObject('CloudNetworkLoadBalancerListenerAddress', $id, false, true) : null;
-    if ($listener !== null && (int) $listener->Get('load_balancer_id') !== (int) $this->Get('load_balancer_id')) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerForwardingRule/Check:ListenerOnBalancer'));
-    }
-}
-                    ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -2801,6 +2707,10 @@ public function CheckForwardingRule(Combodo\iTop\Service\Events\EventData $event
         </class>
         <class id="CloudNetworkLoadBalancerRuleTarget" _delta="define">
             <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerRuleTarget</name>
+                <file>src/Model/_CloudNetworkLoadBalancerRuleTarget.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -2869,35 +2779,7 @@ public function CheckForwardingRule(Combodo\iTop\Service\Events\EventData $event
                     <callback>CheckTargetLiteral</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckTargetEndpoint">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-/** Validate the target port and traffic weight. */
-public function CheckTargetEndpoint(Combodo\iTop\Service\Events\EventData $event)
-{
-    $port = (int) $this->Get('port');
-    $weight = (int) $this->Get('weight');
-    if ($port < 1 || $port > 65535 || $weight < 0 || $weight > 256) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerRuleTarget/Check:InvalidEndpoint'));
-    }
-}
-                    ]]></code>
-                </method>
-                <method id="CheckTargetLiteral">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-/** Require one canonical host address for each literal target identity. */
-public function CheckTargetLiteral(Combodo\iTop\Service\Events\EventData $event)
-{
-    $address = (string) $this->Get('address');
-    if (filter_var($address, FILTER_VALIDATE_IP) === false || inet_ntop(inet_pton($address)) !== $address) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerRuleTarget/Check:InvalidAddress'));
-    }
-}
-                    ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -2990,6 +2872,10 @@ public function CheckTargetLiteral(Combodo\iTop\Service\Events\EventData $event)
         </class>
         <class id="CloudNetworkLoadBalancerListenerAddress" _delta="define">
             <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerListenerAddress</name>
+                <file>src/Model/_CloudNetworkLoadBalancerListenerAddress.php</file>
+            </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
                 <abstract>false</abstract>
@@ -3041,26 +2927,7 @@ public function CheckTargetLiteral(Combodo\iTop\Service\Events\EventData $event)
                     <callback>CheckForwardingRuleOnMove</callback>
                 </event_listener>
             </event_listeners>
-            <methods>
-                <method id="CheckForwardingRuleOnMove">
-                    <type>EventListener</type>
-                    <code><![CDATA[
-/** Keep a listener assignment on its owner while a forwarding rule uses it. */
-public function CheckForwardingRuleOnMove(Combodo\iTop\Service\Events\EventData $event)
-{
-    if ($this->IsNew() || (int) $this->Get('load_balancer_id') === (int) $this->GetOriginal('load_balancer_id')) {
-        return;
-    }
-    $search = DBObjectSearch::FromOQL('SELECT CloudNetworkLoadBalancerForwardingRule WHERE listener_address_id = :id');
-    $search->AllowAllData();
-    $rules = new DBObjectSet($search, [], ['id' => $this->GetKey()]);
-    if ($rules->Count() > 0) {
-        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerListenerAddress/Check:ListenerInUse'));
-    }
-}
-                    ]]></code>
-                </method>
-            </methods>
+            <methods />
             <presentation>
                 <details>
                     <items>

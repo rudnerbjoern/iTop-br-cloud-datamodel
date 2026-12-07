@@ -552,9 +552,6 @@
       <event_listeners>
         <event_listener id="CheckTargetLiteral" _delta="delete"/>
       </event_listeners>
-      <methods>
-        <method id="CheckTargetLiteral" _delta="delete"/>
-      </methods>
       <presentation>
         <details>
           <items>

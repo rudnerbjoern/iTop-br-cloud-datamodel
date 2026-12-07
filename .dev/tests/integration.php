@@ -146,7 +146,7 @@ foreach (['name', 'publisher', 'version', 'image'] as $field) {
         throw new RuntimeException("Expected mandatory ContainerImage field: $field");
     }
 }
-if (!MetaModel::IsAbstract('CloudNetworkResource') || get_parent_class('CloudNetworkResource') !== 'FunctionalCI') {
+if (!MetaModel::IsAbstract('CloudNetworkResource') || MetaModel::GetParentPersistentClass('CloudNetworkResource') !== 'FunctionalCI') {
     throw new RuntimeException('CloudNetworkResource must be an abstract FunctionalCI.');
 }
 $endpoint = $hasBridge ? 'public_endpoint_id' : 'public_endpoint';
@@ -161,7 +161,7 @@ $cloudCis = [
 foreach ($cloudCis as $class => $specifics) {
     $expectedParent = in_array($class, ['CloudIpsecGateway', 'CloudWireGuardGateway'], true)
         ? 'CloudVpnGateway' : 'CloudNetworkResource';
-    if (get_parent_class($class) !== $expectedParent || MetaModel::IsValidAttCode($class, 'status') !== ($class === 'CloudLan')) {
+    if (MetaModel::GetParentPersistentClass($class) !== $expectedParent || MetaModel::IsValidAttCode($class, 'status') !== ($class === 'CloudLan')) {
         throw new RuntimeException("Unexpected network resource parent or lifecycle on $class.");
     }
     foreach (['cloud_id', 'cloud_name', 'provider_resource_id'] as $field) {
@@ -720,6 +720,16 @@ if ($duplicate->CheckToWrite()[0]) {
 $duplicate->Set('port', 8444);
 if (!$duplicate->CheckToWrite()[0]) {
     throw new RuntimeException('A different port on the same host is a separate target endpoint.');
+}
+if (!$hasBridge) {
+    $duplicate->Set('address', '2001:0db8::1');
+    if ($duplicate->CheckToWrite()[0]) {
+        throw new RuntimeException('Bare targets must reject a noncanonical IP address.');
+    }
+    $duplicate->Set('address', '2001:db8::1');
+    if (!$duplicate->CheckToWrite()[0]) {
+        throw new RuntimeException('Bare targets must accept the corresponding canonical IP address.');
+    }
 }
 $forward->Set('listener_port', 65536);
 $target->Set('weight', 257);
