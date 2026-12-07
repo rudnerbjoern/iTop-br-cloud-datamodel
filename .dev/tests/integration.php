@@ -51,6 +51,7 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 }
 
 $classes = [
+    'CloudDatabaseService' => 'FunctionalCI', 'DBServer' => 'SoftwareInstance',
     'CloudNetworkResource' => 'FunctionalCI', 'CloudBlockVolume' => 'FunctionalCI',
     'lnkCloudBlockVolumeToVirtualMachine' => 'cmdbAbstractObject',
     'Cloud' => 'VirtualHost', 'VirtualMachine' => 'VirtualDevice', 'LogicalInterface' => 'IPInterface',
@@ -58,6 +59,11 @@ $classes = [
     'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
 ];
 $references = [
+    ['CloudDatabaseService', 'cloud_lan_id', 'CloudLan', true],
+    ['CloudDatabaseService', 'provider_id', 'Organization', false],
+    ['CloudDatabaseService', 'location_id', 'Location', true],
+    ['DBServer', 'system_id', 'FunctionalCI', false],
+    ['DatabaseSchema', 'dbserver_id', 'DBServer', false],
     ['CloudBlockVolume', 'cloud_id', 'Cloud', false],
     ['lnkCloudBlockVolumeToVirtualMachine', 'volume_id', 'CloudBlockVolume', false],
     ['lnkCloudBlockVolumeToVirtualMachine', 'virtualmachine_id', 'VirtualMachine', false],
@@ -81,6 +87,7 @@ if ($hasIpv6) {
     $references[] = ['IPv6Address', 'subnet_id', 'IPv6Subnet', true];
 }
 if ($hasBridge) {
+    $references[] = ['CloudDatabaseService', 'ipaddress_id', 'IPAddress', true];
     $references[] = ['CloudNatGatewayLanAddress', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['CloudNatGatewayPublicAddress', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['lnkCloudToIPObject', 'cloud_id', 'Cloud', false];
@@ -102,11 +109,13 @@ foreach ($references as [$class, $field, $target, $nullable]) {
     }
 }
 foreach ([
+    'CloudDatabaseService' => ['provider_id', 'provider_resource_id', 'engine', 'dns_name', 'location_id', 'softwares_list', 'cloud_lan_id', $hasBridge ? 'ipaddress_id' : 'address',
+        'business_criticity', 'move2production', 'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
     'Cloud' => ['cloud_block_volumes_list'],
     'CloudBlockVolume' => ['cloud_id', 'provider_resource_id', 'capacity_gb', 'storage_class', 'virtualmachines_list'],
     'VirtualMachine' => ['logicalinterface_list', 'cloud_block_volumes_list'],
     'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id'],
-    'CloudLan' => ['logical_interfaces_list'],
+    'CloudLan' => ['logical_interfaces_list', 'database_services_list'],
 ] as $class => $fields) {
     $form = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
     if (array_diff($fields, $form)) {
@@ -435,32 +444,34 @@ $gateway->Reload();
 if ($gateway->Get('lan_attachments_list')->Count() !== 1) {
     throw new RuntimeException('A gateway must list its own LAN attachment.');
 }
-foreach (['CloudNatGatewayLanAddress', 'CloudNatGatewayPublicAddress'] as $class) {
+foreach (['CloudNatGatewayLanAddress', 'CloudNatGatewayPublicAddress', 'CloudDatabaseService'] as $class) {
     if (MetaModel::IsValidAttCode($class, 'ipaddress_id') !== $hasBridge
         || MetaModel::IsValidAttCode($class, 'address') === $hasBridge) {
         throw new RuntimeException("$class must expose exactly one host address field for this installation.");
     }
 }
+foreach (['CloudNatGatewayLanAddress', 'CloudNetworkLoadBalancerBackendAddress', 'CloudVpnGatewayLanAddress',
+    'CloudVpnGatewayInterfaceAddress', 'CloudDatabaseService'] as $class) {
+    if (MetaModel::IsValidAttCode($class, 'prefix_length')) {
+        throw new RuntimeException("Unexpected network prefix on the host address of $class.");
+    }
+}
 $hostField = $hasBridge ? 'ipaddress_id' : 'address';
 $secondHost = (!$hasBridge || $hasIpv6) ? '2001:db8:abcd:1200::11' : '192.0.2.12';
-foreach (['192.0.2.11' => 24, $secondHost => null] as $host => $prefix) {
+foreach (['192.0.2.11', $secondHost] as $host) {
     $hostValue = $hasBridge ? $hostIds[$host] : $host;
     $assignment = MetaModel::NewObject('CloudNatGatewayLanAddress');
     $assignment->Set('attachment_id', $attachment->GetKey());
     $assignment->Set($hostField, $hostValue);
-    $assignment->Set('prefix_length', $prefix);
     $assignment->DBInsert();
     $assignment->Reload();
-    if ((string) $assignment->Get($hostField) !== (string) $hostValue || $assignment->Get('prefix_length') !== $prefix) {
-        throw new RuntimeException('The host address and reported prefix must survive a round trip.');
+    if ((string) $assignment->Get($hostField) !== (string) $hostValue) {
+        throw new RuntimeException('The gateway LAN address must survive a round trip.');
     }
 }
-$assignment->Set('prefix_length', 0);
-$assignment->DBUpdate();
-$assignment->Reload();
 $attachment->Reload();
-if ($attachment->Get('addresses_list')->Count() !== 2 || $assignment->Get('prefix_length') !== 0) {
-    throw new RuntimeException('Updating a prefix to zero must preserve the address assignment.');
+if ($attachment->Get('addresses_list')->Count() !== 2) {
+    throw new RuntimeException('The attachment must retain both host assignments.');
 }
 echo "Gateway LAN attachments and address assignments passed.\n";
 
@@ -556,3 +567,127 @@ assertNetworkNeighbours($gateway, false, [$secondCloud, $lan]);
 assertNetworkNeighbours($balancer, false, [$secondCloud, $lan, $backend]);
 assertNetworkNeighbours($vpn, false, [$secondCloud, $backend]);
 echo "Cloud and LAN impact graph passed in both directions.\n";
+
+$service = MetaModel::NewObject('CloudDatabaseService');
+$service->Set('name', 'Example reporting service');
+$service->Set('org_id', $providerId);
+$service->Set('provider_id', $providerId);
+$service->Set('provider_resource_id', '6f10483f-2afa-4ff5-8e53-8ac314389143');
+$service->Set('engine', 'MariaDB');
+$service->Set('dns_name', 'reporting-db.example.org');
+$service->DBInsert();
+$service->Reload();
+if ($service->Get('dns_name') !== 'reporting-db.example.org') {
+    throw new RuntimeException('The managed database service must retain its DNS name.');
+}
+
+$server = MetaModel::NewObject('DBServer');
+foreach ([[$server, true, true], [MetaModel::NewObject('Middleware'), false, true],
+    [MetaModel::NewObject('ContainerApplication'), false, false]] as [$software, $allowsService, $allowsVm]) {
+    $systemIds = MetaModel::GetAttributeDef(get_class($software), 'system_id')
+        ->GetAllowedValuesAsObjectSet(['this' => $software])->GetColumnAsArray('id');
+    $systemIds = array_map('intval', $systemIds);
+    if (in_array((int) $service->GetKey(), $systemIds, true) !== $allowsService
+        || in_array((int) $vm->GetKey(), $systemIds, true) !== $allowsVm
+        || in_array((int) $cloud->GetKey(), $systemIds, true)) {
+        throw new RuntimeException('Unexpected host choices for ' . get_class($software) . '.');
+    }
+}
+$server->Set('name', 'Example reporting engine');
+$server->Set('org_id', $providerId);
+$server->Set('system_id', $service->GetKey());
+$server->DBInsert();
+$schema = MetaModel::NewObject('DatabaseSchema');
+$schema->Set('name', 'reporting');
+$schema->Set('org_id', $providerId);
+$schema->Set('dbserver_id', $server->GetKey());
+$schema->DBInsert();
+
+foreach ([[$service, 'softwares_list', $server], [$server, 'dbschema_list', $schema]] as [$host, $tab, $child]) {
+    $host->Reload();
+    $children = $host->Get($tab);
+    if ($children->Count() !== 1 || (int) $children->Fetch()->GetKey() !== (int) $child->GetKey()) {
+        throw new RuntimeException("The native $tab relationship must list the assigned " . get_class($child) . '.');
+    }
+    $down = MetaModel::GetRelatedObjectsDown('impacts', [$host], 1)->GetObjectsByClass()[get_class($child)] ?? [];
+    $up = MetaModel::GetRelatedObjectsUp('impacts', [$child], 1)->GetObjectsByClass()[get_class($host)] ?? [];
+    if (count($down) !== 1 || $down[0]->GetKey() != $child->GetKey()
+        || count($up) !== 1 || $up[0]->GetKey() != $host->GetKey()) {
+        throw new RuntimeException("Unexpected impact neighbours for the native $tab relationship.");
+    }
+}
+echo "Managed database host choices, engine, schema and impact relationships passed.\n";
+
+$secondService = MetaModel::NewObject('CloudDatabaseService');
+$secondService->Set('name', 'Example backup catalog');
+$secondService->Set('org_id', $providerId);
+$secondService->Set('provider_id', $providerId);
+$secondService->Set('provider_resource_id', 'b9565245-2bcf-47ff-901d-193230f0ee01');
+$secondService->Set('engine', 'PostgreSQL');
+$secondService->DBInsert();
+$lanAttribute = MetaModel::GetAttributeDef('CloudDatabaseService', 'cloud_lan_id');
+$addressAttribute = MetaModel::GetAttributeDef('CloudDatabaseService', $hostField);
+if (!$lanAttribute->IsNull($secondService->Get('cloud_lan_id'))
+    || !$addressAttribute->IsNull($secondService->Get($hostField))) {
+    throw new RuntimeException('A service must allow an unknown LAN and host address.');
+}
+
+// Both VDCs use the same provider LAN number. Follow the selected CloudLan CI.
+[$firstLan, $secondLan] = array_map(static fn (int $id) => MetaModel::GetObject('CloudLan', $id), $sameNumberLanIds);
+$service->Set('cloud_lan_id', $firstLan->GetKey());
+$service->DBUpdate();
+$secondService->Set('cloud_lan_id', $secondLan->GetKey());
+$secondService->DBUpdate();
+foreach ([[$firstLan, $service], [$secondLan, $secondService]] as [$network, $database]) {
+    $network->Reload();
+    $members = $network->Get('database_services_list')->GetColumnAsArray('id', false);
+    $down = MetaModel::GetRelatedObjectsDown('impacts', [$network], 1)->GetObjectsByClass()['CloudDatabaseService'] ?? [];
+    $up = MetaModel::GetRelatedObjectsUp('impacts', [$database], 1)->GetObjectsByClass()['CloudLan'] ?? [];
+    if (array_map('intval', $members) !== [(int) $database->GetKey()]
+        || count($down) !== 1 || $down[0]->GetKey() != $database->GetKey()
+        || count($up) !== 1 || $up[0]->GetKey() != $network->GetKey()) {
+        throw new RuntimeException('The LAN tab and impact relations must follow the direct service LAN reference.');
+    }
+}
+$service->Set('cloud_lan_id', $secondLan->GetKey());
+$service->DBUpdate();
+$firstLan->Reload();
+$secondLan->Reload();
+if ($firstLan->Get('database_services_list')->Count() !== 0 || $secondLan->Get('database_services_list')->Count() !== 2) {
+    throw new RuntimeException('Reassigning the LAN must move the service between the native reverse lists.');
+}
+echo "Database service LAN reference, reverse list and impact relationships passed.\n";
+
+$hostA = '198.51.100.27';
+if ($hasBridge) {
+    $addressOwner = MetaModel::NewObject('Organization');
+    $addressOwner->Set('name', 'Example IPAM organization');
+    $addressOwner->DBInsert();
+    $sharedAddress = MetaModel::NewObject('IPv4Address');
+    $sharedAddress->Set('org_id', $addressOwner->GetKey());
+    $sharedAddress->Set('ip', $hostA);
+    $sharedAddress->DBInsert();
+    $hostA = $sharedAddress->GetKey();
+    $picker = $addressAttribute->GetAllowedValuesAsObjectSet(['this' => $service]);
+    if (!in_array((int) $hostA, array_map('intval', $picker->GetColumnAsArray('id')), true)) {
+        throw new RuntimeException('An accessible IP address in another IPAM organization must be selectable.');
+    }
+}
+$hostB = $hasBridge ? $hostIds[$secondHost] : $secondHost;
+foreach ([[$secondService, $hostA], [$service, $hostA], [$service, $hostB],
+    [$service, $addressAttribute->GetNullValue()]] as [$database, $host]) {
+    $database->Set($hostField, $host);
+    $database->DBUpdate();
+    $database->Reload();
+    if ((string) $database->Get($hostField) !== (string) $host
+        || $database->Get('cloud_lan_id') != $secondLan->GetKey()) {
+        throw new RuntimeException('Changing the service host address must preserve its LAN.');
+    }
+}
+$secondService->Reload();
+if ((string) $secondService->Get($hostField) !== (string) $hostA
+    || ($hasBridge && (MetaModel::GetObject('IPAddress', $hostA, false) === null
+        || MetaModel::GetObject('IPAddress', $hostB, false) === null))) {
+    throw new RuntimeException('Clearing a service address must preserve independent uses and IPAM hosts.');
+}
+echo "Database service address changes and independent IP ownership passed.\n";

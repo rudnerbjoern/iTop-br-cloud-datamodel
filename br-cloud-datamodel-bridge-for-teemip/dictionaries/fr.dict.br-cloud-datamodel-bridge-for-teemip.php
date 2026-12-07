@@ -18,4 +18,6 @@ Dict::Add('FR FR', 'French', 'Français', [
     'Class:CloudNatGatewayPublicAddress/Attribute:ipaddress_id' => 'Adresse de l’hôte',
     'Class:CloudNatGatewayPublicAddress/Attribute:ipaddress_id+' => 'Adresse IP de l’organisation propriétaire de cette passerelle.',
 
+    'Class:CloudDatabaseService/Attribute:ipaddress_id' => 'Adresse hôte',
+    'Class:CloudDatabaseService/Attribute:ipaddress_id+' => 'Adresse IPv4 ou IPv6 du service de base de données.',
 ]);

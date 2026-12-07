@@ -35,7 +35,7 @@ endif::arc42help[]
 [cols="1,3",options="header"]
 |===
 |Term |Meaning in this inventory
-|Address assignment |A row associating one host with a gateway, attachment or load balancer role. A reported prefix belongs to that assignment.
+|Address assignment |A row associating a host address with a gateway, LAN connection or load balancer role.
 |Attachment |A relationship between a gateway and a particular LAN in its Cloud.
 |Bare / Bridge |The two iTop target profiles in the fixtures. Both use the neutral and IONOS modules. Bridge also installs TeemIP and the neutral bridge module.
 |Coverage / scope |Coverage records what was read for one selected collection, including page count, status and completeness. A VPN scope is one regional protocol list for the configured source.
