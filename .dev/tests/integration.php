@@ -493,6 +493,87 @@ if ($duplicate->CheckToWrite()[0]) {
 }
 echo "Public NAT gateway address identity and ownership passed.\n";
 
+$cloud->Reload();
+$otherGateway = $cloud->Get('cloud_nat_gateways_list')->Fetch();
+$otherPublic = MetaModel::NewObject('CloudNatGatewayPublicAddress');
+$otherPublic->Set('nat_gateway_id', $otherGateway->GetKey());
+$otherPublic->Set($hostField, $hasBridge ? $hostIds['192.0.2.11'] : '192.0.2.11');
+$otherPublic->DBInsert();
+
+/** Build a detached test object for the specified NAT gateway and translation address. */
+function newNatRule(int $gatewayId, int $addressId): \DBObject
+{
+    $rule = MetaModel::NewObject('CloudNatGatewayRule');
+    $rule->Set('nat_gateway_id', $gatewayId);
+    $rule->Set('provider_resource_id', '50ea463c-4535-4476-93ea-3b620e5543a3');
+    $rule->Set('name', 'Outbound TCP');
+    $rule->Set('public_address_id', $addressId);
+    $rule->Set('protocol', 'tcp');
+    $rule->Set('source_cidr', '192.0.2.0/24');
+    return $rule;
+}
+
+$gatewayId = (int) $gateway->GetKey();
+$publicId = (int) $public->GetKey();
+$rule = newNatRule($gatewayId, $publicId);
+$rule->DBInsert();
+$rule->Reload();
+$gateway->Reload();
+$selectable = MetaModel::GetAttributeDef('CloudNatGatewayRule', 'public_address_id')
+    ->GetAllowedValuesAsObjectSet(['this' => $rule])->GetColumnAsArray('id');
+if (array_map('intval', array_values($selectable)) !== [$publicId]
+    || (int) $gateway->Get('rules_list')->Fetch()->GetKey() !== (int) $rule->GetKey()
+    || $rule->Get('rule_type') !== 'snat'
+    || MetaModel::GetReconcKeys('CloudNatGatewayRule') !== ['nat_gateway_id', 'provider_resource_id']) {
+    throw new RuntimeException('Each NAT rule must be scoped to its gateway in the list, address picker and reconciliation.');
+}
+if (newNatRule($gatewayId, $publicId)->CheckToWrite()[0]
+    || !newNatRule((int) $otherGateway->GetKey(), (int) $otherPublic->GetKey())->CheckToWrite()[0]) {
+    throw new RuntimeException('A NAT rule provider ID must be unique within its gateway.');
+}
+$public->Set('nat_gateway_id', $otherGateway->GetKey());
+if ($public->CheckToWrite()[0]) {
+    throw new RuntimeException('A referenced translation address must stay on the gateway of its NAT rule.');
+}
+$public->Reload();
+foreach ([['', ''], ['0', ''], ['', '0'], ['0', '65535'], ['443', '443'], ['', '']] as [$start, $end]) {
+    $rule->Set('destination_port_start', $start);
+    $rule->Set('destination_port_end', $end);
+    $rule->DBUpdate();
+    $rule->Reload();
+    if ($rule->Get('destination_port_start') !== $start || $rule->Get('destination_port_end') !== $end) {
+        throw new RuntimeException('Each destination port must retain its exact value after an iTop write, including zero and empty.');
+    }
+}
+foreach ([
+    [['source_cidr' => '192.0.2.0'], false],
+    [['source_cidr' => '192.0.2.0/33'], false],
+    [['destination_cidr' => '2001:db8::/129'], false],
+    [['source_cidr' => '::/0', 'destination_cidr' => '2001:db8::1/128'], true],
+    [['public_address_id' => $otherPublic->GetKey()], false],
+    [['destination_port_start' => 65536], false],
+    [['destination_port_end' => '-1'], false],
+    [['destination_port_start' => 'https'], false],
+    [['destination_port_end' => '1.5'], false],
+    [['destination_port_start' => '1e3'], false],
+    [['destination_port_end' => '65536'], false],
+    [['destination_port_start' => 443, 'destination_port_end' => 80], false],
+    [['destination_port_start' => 0], true],
+    [['destination_port_end' => 65535], true],
+    [['protocol' => 'icmp'], true],
+    [['protocol' => 'icmp', 'destination_port_start' => 0], false],
+] as [$values, $expected]) {
+    $candidate = newNatRule($gatewayId, $publicId);
+    $candidate->Set('provider_resource_id', 'fb725df2-d3e1-4f15-96ea-455f345ec977');
+    foreach ($values as $code => $value) {
+        $candidate->Set($code, $value);
+    }
+    if ($candidate->CheckToWrite()[0] !== $expected) {
+        throw new RuntimeException('Unexpected NAT rule check result for '.json_encode($values, JSON_THROW_ON_ERROR));
+    }
+}
+echo "NAT rules, scoped translation addresses, network filters and ports passed.\n";
+
 // Exercise the native one-hop impact graph with two VDCs that reuse a LAN ID.
 require_once $root . 'core/simplegraph.class.inc.php';
 require_once $root . 'core/relationgraph.class.inc.php';

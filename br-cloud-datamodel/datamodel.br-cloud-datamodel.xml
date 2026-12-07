@@ -698,6 +698,13 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                     <count_min>0</count_min>
                     <count_max>0</count_max>
                 </field>
+                <field id="rules_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudNatGatewayRule</linked_class>
+                    <ext_key_to_me>nat_gateway_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
             </fields>
             <methods />
             <presentation>
@@ -771,6 +778,9 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                         </item>
                         <item id="public_addresses_list">
                             <rank>70</rank>
+                        </item>
+                        <item id="rules_list">
+                            <rank>80</rank>
                         </item>
                     </items>
                 </details>
@@ -996,7 +1006,31 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <event_listeners>
+                <event_listener id="CheckNatRuleGatewayOnMove">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckNatRuleGatewayOnMove</callback>
+                </event_listener>
+            </event_listeners>
+            <methods>
+                <method id="CheckNatRuleGatewayOnMove">
+                    <type>EventListener</type>
+                    <code><![CDATA[
+/** Keep a translated address on its owning gateway while a NAT rule refers to it. */
+public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData $event)
+{
+    if ($this->IsNew() || (int) $this->Get('nat_gateway_id') === (int) $this->GetOriginal('nat_gateway_id')) {
+        return;
+    }
+    $rules = new DBObjectSet(DBObjectSearch::FromOQL('SELECT CloudNatGatewayRule WHERE public_address_id = :id'), [], ['id' => $this->GetKey()]);
+    if ($rules->Count() > 0) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayPublicAddress/Check:GatewayInUse'));
+    }
+}
+                    ]]></code>
+                </method>
+            </methods>
             <presentation>
                 <details>
                     <items>
@@ -1023,6 +1057,230 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                         <item id="nat_gateway_id">
                             <rank>10</rank>
                         </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="CloudNatGatewayRule" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_nat_gateway_rule</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes><attribute id="name" /></attributes>
+                </naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="nat_gateway_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="rule_id_on_gateway">
+                        <attributes>
+                            <attribute id="nat_gateway_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="name" xsi:type="AttributeString">
+                    <sql>name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="nat_gateway_id" xsi:type="AttributeExternalKey">
+                    <sql>nat_gateway_id</sql>
+                    <target_class>CloudNatGateway</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>nat_gateway_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="rule_type" xsi:type="AttributeEnum">
+                    <sql>rule_type</sql>
+                    <values>
+                        <value id="snat"><code>snat</code></value>
+                    </values>
+                    <default_value>snat</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="protocol" xsi:type="AttributeEnum">
+                    <sql>protocol</sql>
+                    <values>
+                        <value id="all"><code>all</code></value>
+                        <value id="tcp"><code>tcp</code></value>
+                        <value id="udp"><code>udp</code></value>
+                        <value id="icmp"><code>icmp</code></value>
+                    </values>
+                    <default_value>all</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="source_cidr" xsi:type="AttributeString">
+                    <sql>source_cidr</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="destination_cidr" xsi:type="AttributeString">
+                    <sql>destination_cidr</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="destination_port_start" xsi:type="AttributeString">
+                    <sql>destination_port_start</sql>
+                    <validation_pattern>^[0-9]{0,5}$</validation_pattern>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="destination_port_end" xsi:type="AttributeString">
+                    <sql>destination_port_end</sql>
+                    <validation_pattern>^[0-9]{0,5}$</validation_pattern>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="public_address_id" xsi:type="AttributeExternalKey">
+                    <sql>public_address_id</sql>
+                    <target_class>CloudNatGatewayPublicAddress</target_class>
+                    <allow_target_creation>false</allow_target_creation>
+                    <filter>SELECT CloudNatGatewayPublicAddress WHERE nat_gateway_id = :this-&gt;nat_gateway_id</filter>
+                    <dependencies><attribute id="nat_gateway_id" /></dependencies>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckNatRule">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckNatRule</callback>
+                </event_listener>
+            </event_listeners>
+            <methods>
+                <method id="CheckNatRule">
+                    <type>EventListener</type>
+                    <code><![CDATA[
+/** Validate network filters, port bounds and the owner of the selected address. */
+public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
+{
+    foreach (['source_cidr', 'destination_cidr'] as $field) {
+        $cidr = (string) $this->Get($field);
+        if ($cidr === '') {
+            continue;
+        }
+        [$ip, $prefix] = array_pad(explode('/', $cidr, 2), 2, '');
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false
+            || !preg_match('/^(0|[1-9][0-9]{0,2})$/D', $prefix)
+            || (int) $prefix > (str_contains($ip, ':') ? 128 : 32)) {
+            $this->AddCheckIssue(Dict::Format('Class:CloudNatGatewayRule/Check:InvalidCidr', MetaModel::GetAttributeDef('CloudNatGatewayRule', $field)->GetLabel()));
+        }
+    }
+
+    $start = (string) $this->Get('destination_port_start');
+    $end = (string) $this->Get('destination_port_end');
+    if ((int) $start > 65535 || (int) $end > 65535
+        || ($start !== '' && $end !== '' && (int) $start > (int) $end)) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:InvalidPorts'));
+    }
+    if ($this->Get('protocol') === 'icmp' && ($start !== '' || $end !== '')) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:IcmpPorts'));
+    }
+
+    $addressId = (int) $this->Get('public_address_id');
+    if ($addressId > 0) {
+        $address = MetaModel::GetObject('CloudNatGatewayPublicAddress', $addressId, false, true);
+        if ($address !== null && (int) $address->Get('nat_gateway_id') !== (int) $this->Get('nat_gateway_id')) {
+            $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:PublicAddressOnGateway'));
+        }
+    }
+}
+                    ]]></code>
+                </method>
+            </methods>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name"><rank>10</rank></item>
+                                        <item id="org_id"><rank>20</rank></item>
+                                        <item id="nat_gateway_id"><rank>30</rank></item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Cloud:Provider">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_resource_id"><rank>10</rank></item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudNatGatewayRule:TrafficMatch">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="protocol"><rank>10</rank></item>
+                                        <item id="source_cidr"><rank>20</rank></item>
+                                        <item id="destination_cidr"><rank>30</rank></item>
+                                        <item id="destination_port_start"><rank>40</rank></item>
+                                        <item id="destination_port_end"><rank>50</rank></item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:CloudNatGatewayRule:Translation">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="rule_type"><rank>10</rank></item>
+                                        <item id="public_address_id"><rank>20</rank></item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name"><rank>10</rank></item>
+                        <item id="org_id"><rank>20</rank></item>
+                        <item id="nat_gateway_id"><rank>30</rank></item>
+                        <item id="provider_resource_id"><rank>40</rank></item>
+                        <item id="rule_type"><rank>50</rank></item>
+                        <item id="protocol"><rank>60</rank></item>
+                        <item id="source_cidr"><rank>70</rank></item>
+                        <item id="destination_cidr"><rank>80</rank></item>
+                        <item id="destination_port_start"><rank>90</rank></item>
+                        <item id="destination_port_end"><rank>100</rank></item>
+                        <item id="public_address_id"><rank>110</rank></item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname"><rank>10</rank></item>
+                        <item id="org_id"><rank>20</rank></item>
+                        <item id="nat_gateway_id"><rank>30</rank></item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="nat_gateway_id"><rank>10</rank></item>
+                        <item id="rule_type"><rank>20</rank></item>
+                        <item id="protocol"><rank>30</rank></item>
+                        <item id="source_cidr"><rank>40</rank></item>
+                        <item id="destination_cidr"><rank>50</rank></item>
+                        <item id="destination_port_start"><rank>60</rank></item>
+                        <item id="destination_port_end"><rank>70</rank></item>
+                        <item id="public_address_id"><rank>80</rank></item>
                     </items>
                 </list>
             </presentation>

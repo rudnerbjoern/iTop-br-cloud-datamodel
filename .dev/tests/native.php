@@ -262,12 +262,39 @@ foreach ($rules as $attributes) {
 if (!$pairRule) {
     throw new RuntimeException('The Cloud and IP object must form a unique pair.');
 }
+$ruleClass = $base->xpath("classes/class[@id='CloudNatGatewayRule']")[0];
+foreach (['destination_port_start', 'destination_port_end'] as $code) {
+    $field = $ruleClass->xpath("fields/field[@id='$code']")[0];
+    $pattern = (string) $field->validation_pattern;
+    if ((string) $field->attributes('xsi', true)->type !== 'AttributeString'
+        || (string) $field->is_null_allowed !== 'true' || $pattern === '') {
+        throw new RuntimeException("NAT port bound $code must be optional, numeric text.");
+    }
+    foreach (['', '0', '65535', '-1', '1e3', 'https'] as $value) {
+        if ((bool) preg_match("/$pattern/", $value) !== ($value === '' || ctype_digit($value))) {
+            throw new RuntimeException("Unexpected numeric format validation for $code and '$value'.");
+        }
+    }
+}
+$ruleForm = $ruleClass->presentation->details;
+foreach ([
+    ['col:col1', 'ConfigMgmt:baseinfo', ['name', 'org_id', 'nat_gateway_id']],
+    ['col:col1', 'Cloud:Provider', ['provider_resource_id']],
+    ['col:col2', 'CloudNatGatewayRule:TrafficMatch', ['protocol', 'source_cidr', 'destination_cidr', 'destination_port_start', 'destination_port_end']],
+    ['col:col2', 'CloudNatGatewayRule:Translation', ['rule_type', 'public_address_id']],
+] as [$column, $group, $fields]) {
+    $items = $ruleForm->xpath("items/item[@id='$column']/items/item[@id='fieldset:$group']/items/item/@id");
+    if (array_diff($fields, array_map('strval', $items))) {
+        throw new RuntimeException("Missing NAT rule fields in $column / $group.");
+    }
+}
 $attachment = 'CloudNatGatewayLan';
 $assignment = 'CloudNatGatewayLanAddress';
 $publicAddress = 'CloudNatGatewayPublicAddress';
 foreach ([
     [$gateway, 'lan_attachments_list', $attachment, 'nat_gateway_id'],
     [$gateway, 'public_addresses_list', $publicAddress, 'nat_gateway_id'],
+    [$gateway, 'rules_list', 'CloudNatGatewayRule', 'nat_gateway_id'],
     [$base->xpath("classes/class[@id='$attachment']")[0] ?? null, 'addresses_list', $assignment, 'attachment_id'],
 ] as [$owner, $field, $child, $foreignKey]) {
     $set = $owner?->xpath("fields/field[@id='$field']")[0] ?? null;

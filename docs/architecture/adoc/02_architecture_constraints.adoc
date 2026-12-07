@@ -36,6 +36,10 @@ During row preparation, use the Base's read-only facilities as demonstrated by v
 Collector code MUST NOT implement a parallel REST or database workflow for reconciliation or use a callback to bypass synchronization. Reading the provider API supplies the source inventory.
 https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereCollectionPlan.class.inc.php#L26-L54[vSphere module checks] · https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereLogicalInterfaceCollector.class.inc.php#L103-L109[Lookup of a parent VM] · https://github.com/Combodo/itop-data-collector-base/blob/8a79f3bd30d37d376c768516fda741be334ed432/core/lookuptable.class.inc.php#L49-L71[Base lookup implementation]
 
+==== Subsystem failures during a synchronization run
+
+Keep the native Base launch sequence and the prerequisites registered in the active plan. A source that fails preparation, configuration, collection or synchronization must report its scope and withhold further work for that source and its dependants. Independent sources continue with the same run's inventory. A partial response cannot establish disappearance. Sources that accept partial coverage may submit verified scopes under their documented retention policy. The final CLI status must indicate failure even when subsequent sources succeed. Shared prerequisites such as valid target credentials and a valid launch plan are required for the run.
+
 [[native-nic-link-reconciliation]]
 ==== Mandatory vSphere link reconciliation
 
