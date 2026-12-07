@@ -94,6 +94,8 @@ if ($hasBridge) {
     $references[] = ['CloudNatGatewayPublicAddress', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['lnkCloudToIPObject', 'cloud_id', 'Cloud', false];
     $references[] = ['lnkCloudToIPObject', 'ipobject_id', 'IPObject', false];
+    $references[] = ['lnkCloudLanToIPSubnet', 'cloudlan_id', 'CloudLan', false];
+    $references[] = ['lnkCloudLanToIPSubnet', 'ipsubnet_id', 'IPSubnet', false];
 }
 if (isset($installed['teemip-virtualization-mgmt-adaptor'])) {
     $references[] = ['VirtualMachine', 'managementip_id', 'IPAddress', true];
@@ -219,6 +221,11 @@ if (array_diff(['provider_resource_id', 'cloud_lans_list', 'cloud_nat_gateways_l
     || MetaModel::IsValidClass('lnkCloudToIPObject') !== $hasBridge) {
     throw new RuntimeException('The compiled Cloud fields and details form must match the installed modules.');
 }
+if (MetaModel::IsValidClass('lnkCloudLanToIPSubnet') !== $hasBridge
+    || MetaModel::IsValidAttCode('CloudLan', 'ip_subnets_list') !== $hasBridge
+    || in_array('ip_subnets_list', MetaModel::FlattenZList(MetaModel::GetZListItems('CloudLan', 'details')), true) !== $hasBridge) {
+    throw new RuntimeException('The LAN subnet tab and its membership class must follow bridge installation.');
+}
 $cloud = MetaModel::NewObject('Cloud');
 $cloud->Set('name', 'Inventory test VDC');
 $cloud->Set('org_id', $providerId);
@@ -244,6 +251,7 @@ if ($hasBridge) {
         $families['IPv6'] = ['2001:db8:abcd:1200::', '2001:db8:abcd:12ff:ffff:ffff:ffff:ffff', 64];
     }
     $links = [];
+    $subnets = [];
     $hostIds = [];
     foreach ($families as $family => [$start, $end, $mask]) {
         $block = MetaModel::NewObject($family . 'Block');
@@ -259,6 +267,10 @@ if ($hasBridge) {
         $subnet->Set('ip', $start);
         $subnet->Set('mask', $mask);
         $subnet->DBInsert();
+        $subnets[] = $subnet;
+        if (!in_array('cloud_lans_list', MetaModel::FlattenZList(MetaModel::GetZListItems(get_class($subnet), 'details')), true)) {
+            throw new RuntimeException("The $family subnet details must expose its Cloud LANs.");
+        }
         $hosts = $family === 'IPv4' ? ['192.0.2.10', '192.0.2.11', '192.0.2.12'] : ['2001:db8:abcd:1200::11'];
         foreach ($hosts as $host) {
             $address = MetaModel::NewObject($family . 'Address');
@@ -602,6 +614,54 @@ function assertNetworkNeighbours(\DBObject $source, bool $down, array $expected)
     if ($ids !== $actual) {
         throw new RuntimeException('Unexpected network neighbours for ' . $source->GetName() . ' (' . ($down ? 'down' : 'up') . ').');
     }
+}
+
+// Check the forward and reverse associations for both address families and two LANs that share their local ID.
+if ($hasBridge) {
+    foreach ($sameNumberLanIds as $lanId) {
+        $network = MetaModel::GetObject('CloudLan', $lanId);
+        foreach ($subnets as $subnet) {
+            $pair = MetaModel::NewObject('lnkCloudLanToIPSubnet');
+            $pair->Set('cloudlan_id', $lanId);
+            $pair->Set('ipsubnet_id', $subnet->GetKey());
+            $pair->DBInsert();
+        }
+        $network->Reload();
+        $members = $network->Get('ip_subnets_list')->GetColumnAsArray('ipsubnet_id', false);
+        $down = MetaModel::GetRelatedObjectsDown('impacts', [$network], 1)->GetObjectsByClass();
+        if (count($members) !== count($subnets)) {
+            throw new RuntimeException('The LAN must retain each linked IP subnet.');
+        }
+        foreach ($subnets as $subnet) {
+            $nodes = $down[get_class($subnet)] ?? [];
+            if (!in_array($subnet->GetKey(), $members) || count($nodes) !== 1 || $nodes[0]->GetKey() != $subnet->GetKey()) {
+                throw new RuntimeException('The LAN tab and impact graph must include each subnet.');
+            }
+        }
+    }
+    foreach ($subnets as $subnet) {
+        $subnet->Reload();
+        $lanIds = $subnet->Get('cloud_lans_list')->GetColumnAsArray('cloudlan_id', false);
+        $up = MetaModel::GetRelatedObjectsUp('impacts', [$subnet], 1)->GetObjectsByClass()['CloudLan'] ?? [];
+        $parentIds = array_map(static fn ($parent) => $parent->GetKey(), $up);
+        if (count($lanIds) !== 2 || count($parentIds) !== 2 || array_diff($sameNumberLanIds, $lanIds)
+            || array_diff($sameNumberLanIds, $parentIds)) {
+            throw new RuntimeException('Both linked LANs must appear in the subnet tab and its upstream graph.');
+        }
+    }
+    $duplicate = MetaModel::NewObject('lnkCloudLanToIPSubnet');
+    $duplicate->Set('cloudlan_id', $pair->Get('cloudlan_id'));
+    $duplicate->Set('ipsubnet_id', $pair->Get('ipsubnet_id'));
+    if ($duplicate->CheckToWrite()[0]) {
+        throw new RuntimeException('The LAN and subnet must form a unique pair.');
+    }
+    $pair->DBDelete();
+    $subnet->Reload();
+    $network->Reload();
+    if ($subnet->Get('cloud_lans_list')->Count() !== 1 || $network->Get('ip_subnets_list')->Count() !== count($subnets) - 1) {
+        throw new RuntimeException('Unlinking must preserve both endpoints and their other memberships.');
+    }
+    echo "Cloud LAN and subnet tabs, membership identity and impact relationships passed.\n";
 }
 
 // A VM impacts each of its own interfaces. The reverse graph resolves the same parent.

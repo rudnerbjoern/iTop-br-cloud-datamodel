@@ -21,6 +21,15 @@ This uses the reserved `itop33-tests` Docker project with a disposable database.
 It checks the installed module set, class inheritance, external keys and
 mandatory image fields against the compiled iTop and TeemIP models. It checks provider identifiers, LAN and NAT gateway identity within each Cloud, VPN gateway ID uniqueness across the IPsec and WireGuard classes, and the Cloud list of TeemIP blocks and subnets.
 
+## LAN subnet preview example
+
+On the local preview with TeemIP, link the existing Frankfurt transit LAN and demo NAT transit subnet. Repeated runs reuse the same connection. Open **IP subnets** on the LAN or **Cloud LANs** on the subnet.
+
+```powershell
+Get-Content -Raw .dev/preview/lan-subnets.php |
+    docker --context desktop-linux exec -i itop33-cloud-preview-web-1 php
+```
+
 ## Managed database preview example
 
 After refreshing the Cloud preview on port 8081, run the following command

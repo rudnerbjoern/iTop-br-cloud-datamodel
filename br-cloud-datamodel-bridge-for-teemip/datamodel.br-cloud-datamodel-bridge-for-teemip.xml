@@ -57,6 +57,116 @@
         </details>
       </presentation>
     </class>
+    <class id="CloudLan" _delta="must_exist">
+      <fields>
+        <field id="ip_subnets_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+          <linked_class>lnkCloudLanToIPSubnet</linked_class>
+          <ext_key_to_me>cloudlan_id</ext_key_to_me>
+          <ext_key_to_remote>ipsubnet_id</ext_key_to_remote>
+          <count_min>0</count_min>
+          <count_max>0</count_max>
+          <duplicates>false</duplicates>
+        </field>
+      </fields>
+      <presentation>
+        <details>
+          <items>
+            <item id="ip_subnets_list" _delta="define"><rank>80</rank></item>
+          </items>
+        </details>
+      </presentation>
+      <relations>
+        <relation id="impacts" _delta="must_exist">
+          <neighbours>
+            <neighbour id="ip_subnet" _delta="define">
+              <attribute>ip_subnets_list</attribute>
+            </neighbour>
+          </neighbours>
+        </relation>
+      </relations>
+    </class>
+    <class id="IPSubnet" _delta="must_exist">
+      <fields>
+        <field id="cloud_lans_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+          <linked_class>lnkCloudLanToIPSubnet</linked_class>
+          <ext_key_to_me>ipsubnet_id</ext_key_to_me>
+          <ext_key_to_remote>cloudlan_id</ext_key_to_remote>
+          <count_min>0</count_min>
+          <count_max>0</count_max>
+          <duplicates>false</duplicates>
+        </field>
+      </fields>
+    </class>
+    <class id="IPv4Subnet" _delta="must_exist">
+      <presentation>
+        <details>
+          <items>
+            <item id="cloud_lans_list" _delta="define"><rank>55</rank></item>
+          </items>
+        </details>
+      </presentation>
+    </class>
+    <class id="IPv6Subnet" _delta="if_exists">
+      <presentation>
+        <details>
+          <items>
+            <item id="cloud_lans_list" _delta="define"><rank>55</rank></item>
+          </items>
+        </details>
+      </presentation>
+    </class>
+    <class id="lnkCloudLanToIPSubnet" _delta="define">
+      <parent>cmdbAbstractObject</parent>
+      <properties>
+        <is_link>1</is_link>
+        <category>bizmodel</category>
+        <abstract>false</abstract>
+        <key_type>autoincrement</key_type>
+        <db_table>br_lnk_cloud_lan_to_ipsubnet</db_table>
+        <db_key_field>id</db_key_field>
+        <db_final_class_field/>
+        <naming>
+          <attributes><attribute id="cloudlan_id"/><attribute id="ipsubnet_id"/></attributes>
+        </naming>
+        <reconciliation>
+          <attributes><attribute id="cloudlan_id"/><attribute id="ipsubnet_id"/></attributes>
+        </reconciliation>
+        <uniqueness_rules>
+          <rule id="no_duplicate">
+            <attributes><attribute id="cloudlan_id"/><attribute id="ipsubnet_id"/></attributes>
+            <is_blocking>true</is_blocking>
+          </rule>
+        </uniqueness_rules>
+      </properties>
+      <fields>
+        <field id="cloudlan_id" xsi:type="AttributeExternalKey">
+          <sql>cloudlan_id</sql>
+          <target_class>CloudLan</target_class>
+          <allow_target_creation>false</allow_target_creation>
+          <is_null_allowed>false</is_null_allowed>
+          <on_target_delete>DEL_AUTO</on_target_delete>
+        </field>
+        <field id="ipsubnet_id" xsi:type="AttributeExternalKey">
+          <sql>ipsubnet_id</sql>
+          <target_class>IPSubnet</target_class>
+          <allow_target_creation>false</allow_target_creation>
+          <is_null_allowed>false</is_null_allowed>
+          <on_target_delete>DEL_AUTO</on_target_delete>
+        </field>
+      </fields>
+      <methods/>
+      <presentation>
+        <details>
+          <items><item id="cloudlan_id"><rank>10</rank></item><item id="ipsubnet_id"><rank>20</rank></item></items>
+        </details>
+        <search>
+          <items><item id="cloudlan_id"><rank>10</rank></item><item id="ipsubnet_id"><rank>20</rank></item></items>
+        </search>
+        <list>
+          <items><item id="cloudlan_id"><rank>10</rank></item><item id="ipsubnet_id"><rank>20</rank></item></items>
+        </list>
+      </presentation>
+    </class>
     <class id="lnkCloudToIPObject" _delta="define">
       <parent>cmdbAbstractObject</parent>
       <properties>
