@@ -56,7 +56,7 @@ if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1
     throw new RuntimeException('Unexpected optional bridge registration.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
-foreach (['CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {
+foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {
     $badges = $base->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']"
         . "/dashlets/dashlet[class='$class']");
     if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
@@ -97,7 +97,14 @@ if ($dns === null || (string) $dns->attributes('xsi', true)->type !== 'Attribute
     || !$service->xpath("presentation/list//item[@id='dns_name']")) {
     throw new RuntimeException('The managed database service must expose its optional DNS name.');
 }
-foreach ([$cloudLan, $volume, $service] as $managedCi) {
+$crossConnect = $base->xpath("classes/class[@id='CloudPrivateCrossConnect' and parent='FunctionalCI']")[0];
+if (!$crossConnect->xpath("fields/field[@id='lans_list' and linked_class='CloudLan' and ext_key_to_me='cross_connect_id']")
+    || !$cloudLan->xpath("fields/field[@id='cross_connect_id' and target_class='CloudPrivateCrossConnect' and is_null_allowed='true']")
+    || !$cloudLan->xpath("presentation/list//item[@id='cloud_id']")
+    || !$crossConnect->xpath("presentation/details//item[@id='lans_list']")) {
+    throw new RuntimeException('Each private cross connect must list its LANs with their respective Clouds.');
+}
+foreach ([$cloudLan, $volume, $service, $crossConnect] as $managedCi) {
     $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
     if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
         || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
@@ -111,7 +118,7 @@ foreach ([$cloudLan, $volume, $service] as $managedCi) {
         }
     }
 }
-foreach (['CloudBlockVolume' => ['cloud_id', 'provider_resource_id'],
+foreach (['CloudPrivateCrossConnect' => ['provider_resource_id'], 'CloudBlockVolume' => ['cloud_id', 'provider_resource_id'],
     'lnkCloudBlockVolumeToVirtualMachine' => ['volume_id', 'virtualmachine_id']] as $class => $keys) {
     $properties = $base->xpath("classes/class[@id='$class']/properties")[0];
     foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {

@@ -18,6 +18,17 @@ Dict::Add('FR FR', 'French', 'Français', [
     'Class:CloudNetworkResource/Attribute:cloud_name' => 'Nom du centre de données virtuel',
     'Class:CloudNetworkResource/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
 
+    'Class:CloudPrivateCrossConnect' => 'Interconnexion privée',
+    'Class:CloudPrivateCrossConnect+' => 'Connexion privée entre réseaux locaux du nuage.',
+    'Class:CloudPrivateCrossConnect/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
+    'Class:CloudPrivateCrossConnect/Attribute:status' => 'Statut',
+    'Class:CloudPrivateCrossConnect/Attribute:status/Value:implementation' => 'Implémentation',
+    'Class:CloudPrivateCrossConnect/Attribute:status/Value:production' => 'Production',
+    'Class:CloudPrivateCrossConnect/Attribute:status/Value:obsolete' => 'Obsolète',
+    'Class:CloudPrivateCrossConnect/Attribute:lans_list' => 'Réseaux locaux connectés',
+    'Class:CloudPrivateCrossConnect/UniquenessRule:unique_provider_resource_id' => 'Cet identifiant de ressource est déjà attribué à une interconnexion privée.',
+    'Class:CloudLan/Attribute:cross_connect_id' => 'Interconnexion privée',
+
     'Class:CloudLan' => 'Réseau local du nuage',
     'Class:CloudLan+' => 'Réseau local au sein d’un nuage.',
     'Class:CloudLan/Attribute:provider_resource_id+' => 'Identifiant attribué au réseau local dans son centre de données virtuel.',

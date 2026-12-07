@@ -18,6 +18,17 @@ Dict::Add('EN US', 'English', 'English', [
     'Class:CloudNetworkResource/Attribute:cloud_name' => 'Virtual datacenter name',
     'Class:CloudNetworkResource/Attribute:provider_resource_id' => 'Provider resource ID',
 
+    'Class:CloudPrivateCrossConnect' => 'Private cross connect',
+    'Class:CloudPrivateCrossConnect+' => 'Private connection between cloud LANs.',
+    'Class:CloudPrivateCrossConnect/Attribute:provider_resource_id' => 'Provider resource ID',
+    'Class:CloudPrivateCrossConnect/Attribute:status' => 'Status',
+    'Class:CloudPrivateCrossConnect/Attribute:status/Value:implementation' => 'Implementation',
+    'Class:CloudPrivateCrossConnect/Attribute:status/Value:production' => 'Production',
+    'Class:CloudPrivateCrossConnect/Attribute:status/Value:obsolete' => 'Obsolete',
+    'Class:CloudPrivateCrossConnect/Attribute:lans_list' => 'Connected LANs',
+    'Class:CloudPrivateCrossConnect/UniquenessRule:unique_provider_resource_id' => 'This provider resource ID is already assigned to a private cross connect.',
+    'Class:CloudLan/Attribute:cross_connect_id' => 'Private cross connect',
+
     'Class:CloudLan' => 'Cloud LAN',
     'Class:CloudLan+' => 'Local network within a Cloud.',
     'Class:CloudLan/Attribute:provider_resource_id+' => 'Identifier assigned to the LAN within its virtual datacenter.',
