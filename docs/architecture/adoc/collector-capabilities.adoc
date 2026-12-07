@@ -37,7 +37,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters/{datacenterId}/loadbalancers/{loadbalancerId}/balancednics` |Classic balancer NIC memberships |Report only
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/rules` |NAT rules |Gateway rules, packet filters and public translation address assignments
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/flowlogs` |NAT flow logs |Report only
-|`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/forwardingrules` |Network balancer forwarding rules |Report only
+|`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/forwardingrules` |Network balancer forwarding rules |Native forwarding rule and target membership sources
 |`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/flowlogs` |Network balancer flow logs |Report only
 |`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/forwardingrules` |Application balancer forwarding rules |Report only
 |`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/flowlogs` |Application balancer flow logs |Report only

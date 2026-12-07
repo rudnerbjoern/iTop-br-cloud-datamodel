@@ -32,7 +32,9 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudVpnGatewayInterfaceAddress |cmdbAbstractObject |WireGuard interface host with a required `CloudWireGuardGateway` parent. The source matches `vpn_gateway_id` + host.
 |CloudNetworkLoadBalancer |CloudNetworkResource |iTop matches the Cloud, customer and provider resource ID. The source updates the name, `listener_lan_id` and `backend_lan_id`. Both LANs belong to the same Cloud.
 |CloudNetworkLoadBalancerListenerAddress |cmdbAbstractObject |Listener assignment matched by its native source on `load_balancer_id` + host. The listener LAN's visibility determines the IPAM lookup scope.
-|CloudNetworkLoadBalancerBackendAddress |cmdbAbstractObject |Backend assignment matched by its native source on `load_balancer_id` + host. Forwarding targets are separate report observations.
+|CloudNetworkLoadBalancerBackendAddress |cmdbAbstractObject |Backend assignment matched by its native source on `load_balancer_id` + host. Targets are listed separately under the forwarding rule.
+|CloudNetworkLoadBalancerForwardingRule |cmdbAbstractObject |A provider rule under its load balancer, identified by balancer and provider UUID. Its listener address belongs to the same balancer. The rule shows the port, protocol, algorithm and target memberships.
+|CloudNetworkLoadBalancerRuleTarget |cmdbAbstractObject |Identified by rule, target address and port. Weight is a property of the membership. Bare uses a canonical host literal and Bridge uses a TeemIP address reference. See <<cloud-nlb-forwarding-rules,the rule and target decision>>.
 |lnkCloudToIPObject |cmdbAbstractObject |Bridge-only association, unique per `cloud_id` + `ipobject_id`. The Cloud selector accepts blocks and subnets. The VDC IPv6 allocation source submits individual links. Native replicas track their destinations and creator status. See <<allocation-flow,allocation changes>>.
 |===
 

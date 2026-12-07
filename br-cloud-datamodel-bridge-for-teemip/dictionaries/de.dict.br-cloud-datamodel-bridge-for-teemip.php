@@ -17,6 +17,7 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudNatGatewayPublicAddress/Attribute:ipaddress_id+' => 'IP-Adresse in der Organisation des Gateways.',
 
     'Class:CloudNetworkLoadBalancerListenerAddress/Attribute:ipaddress_id' => 'Host-Adresse',
+    'Class:CloudNetworkLoadBalancerRuleTarget/Attribute:ipaddress_id' => 'Zieladresse',
     'Class:CloudNetworkLoadBalancerBackendAddress/Attribute:ipaddress_id' => 'Host-Adresse',
     'Class:CloudVpnGateway/Attribute:public_endpoint_id' => 'Öffentlicher Endpunkt',
     'Class:CloudVpnGatewayLanAddress/Attribute:ipaddress_id' => 'LAN-seitige Hostadresse',
