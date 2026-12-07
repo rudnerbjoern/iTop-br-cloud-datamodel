@@ -52,6 +52,7 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 
 $classes = [
     'CloudDatabaseService' => 'FunctionalCI', 'DBServer' => 'SoftwareInstance',
+    'CloudPrivateCrossConnect' => 'FunctionalCI',
     'CloudNetworkResource' => 'FunctionalCI', 'CloudBlockVolume' => 'FunctionalCI',
     'lnkCloudBlockVolumeToVirtualMachine' => 'cmdbAbstractObject',
     'Cloud' => 'VirtualHost', 'VirtualMachine' => 'VirtualDevice', 'LogicalInterface' => 'IPInterface',
@@ -68,6 +69,7 @@ $references = [
     ['lnkCloudBlockVolumeToVirtualMachine', 'volume_id', 'CloudBlockVolume', false],
     ['lnkCloudBlockVolumeToVirtualMachine', 'virtualmachine_id', 'VirtualMachine', false],
     ['CloudLan', 'cloud_id', 'Cloud', false],
+    ['CloudLan', 'cross_connect_id', 'CloudPrivateCrossConnect', true],
     ['CloudNatGateway', 'cloud_id', 'Cloud', false],
     ['VirtualMachine', 'virtualhost_id', 'VirtualHost', false],
     ['LogicalInterface', 'virtualmachine_id', 'VirtualMachine', false],
@@ -115,7 +117,9 @@ foreach ([
     'CloudBlockVolume' => ['cloud_id', 'provider_resource_id', 'capacity_gb', 'storage_class', 'virtualmachines_list'],
     'VirtualMachine' => ['logicalinterface_list', 'cloud_block_volumes_list'],
     'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id'],
-    'CloudLan' => ['logical_interfaces_list', 'database_services_list'],
+    'CloudLan' => ['logical_interfaces_list', 'database_services_list', 'cross_connect_id'],
+    'CloudPrivateCrossConnect' => ['provider_resource_id', 'status', 'lans_list', 'business_criticity', 'move2production',
+        'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
 ] as $class => $fields) {
     $form = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
     if (array_diff($fields, $form)) {

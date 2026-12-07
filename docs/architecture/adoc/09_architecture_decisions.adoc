@@ -54,6 +54,17 @@ The collector reads the rule lists for the gateways in the shared inventory. Aft
 
 Expose the rules on `CloudNatGateway.rules_list` as an `AttributeLinkedSet` via `nat_gateway_id`. The NAT rules tab shows name, type, protocol, source and destination CIDRs, destination port range and public translation address. https://docs.ionos.com/ansible/api/nat-gateway/modules/nat_gateway_rule[IONOS NAT gateway rule fields]
 
+[[cloud-private-cross-connect]]
+=== Private Cross Connect (NET-3)
+
+Model the connection as a provider-neutral `CloudPrivateCrossConnect` derived from `FunctionalCI`. Reuse its name, organization, description and standard CI relationships. Reconcile on the PCC UUID in `provider_resource_id` and apply `master_locked` to that field. A PCC may exist before its first LAN joins. The required owning Cloud on `CloudNetworkResource` and the two network interface endpoints on the optional TeemIP `WANLink` do not represent this topology.
+
+Add an optional external key `cross_connect_id` to `CloudLan`. Expose the inverse `lans_list` on the connection, showing each LAN and its existing Cloud. Each private IONOS LAN can join one PCC, and a PCC can connect multiple private LANs in the same contract and region. https://docs.ionos.com/cloud/network-services/cross-connect/overview/features-benefits[IONOS connection scope and LAN membership]
+
+Include `/pccs` in the synchronization inventory and project the connection ID, name and description. Synchronize connections before LANs. Use the LAN's `properties.pcc` as the authoritative membership and submit its UUID for native iTop reconciliation through `provider_resource_id`. Identify the LAN by VDC UUID and local LAN ID. The PCC's `properties.peers` can corroborate that pair. `connectableDatacenters` lists eligible VDCs and supplies no evidence of membership. An explicit null with no conflicting peer clears only that LAN reference. If the LAN omits `pcc`, clear it only when no peer reports the LAN and either the LAN is public or all PCC peer lists are complete. A contradictory or unresolved membership preserves the previous field value through the Base null marker and reports the affected LAN. A failed PCC source withholds the dependent LAN source for that run. Independent sources continue. https://docs.ionos.com/cloud/network-services/cross-connect/api-how-tos/connect-lan-api[IONOS LAN association]
+
+Apply the LAN lifecycle to the PCC itself. A reported PCC is in `production` even with zero endpoints. After a complete PCC inventory and replica expiry, native synchronization sets a missing PCC to `obsolete`. A returning UUID restores the same CI to `production`.
+
 [[managed-database-service]]
 === Managed database services (DB-1)
 

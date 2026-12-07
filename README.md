@@ -78,6 +78,11 @@ of the LAN as public or private. A manually created LAN starts in
 Setting it to **Obsolete** makes it subject to iTop's standard filtering of
 obsolete objects. Returning it to **Production** keeps its ID and links.
 
+A **Private cross connect** lists its connected LANs, including each LAN's
+Cloud. A connection can exist before any LAN joins. Open a LAN to see or change
+its optional **Private cross connect**. Disconnecting the last LAN keeps the
+connection and its lifecycle status.
+
 Open the native VM's **Network Interfaces** tab to see its interfaces.
 An interface can show its provider resource ID and link to a **Cloud LAN**.
 The LAN's **Logical interfaces** tab lists the interfaces attached to it.

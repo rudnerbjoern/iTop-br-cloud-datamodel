@@ -28,18 +28,19 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |Rank and configured name |Prerequisites |Input, mapper and destination
 |0 · BRIonosVdcIpv6BlockCollector |Bridge and IPv6 Management |Creates or reuses each reported VDC /56 as a native `IPv6Block` by customer organization and both address boundaries. The block survives withdrawal.
 |1 · BRIonosVdcCollector |Configured customer and provider |VdcSync maps the VDC UUID, name, exact provider location and configured organizations for the native Cloud source. Maps `secAuthProtection` true/false to `ionos_sec_auth_protection` yes/no, omitted or null to unknown.
-|2 · BRIonosLanCollector |VDC |LanSync maps each VDC-local LAN ID, name and public flag and supplies a production status for every observed LAN. LanCollector resolves the parent Cloud key for the native CloudLan source; a blank name becomes `LAN <ID>`.
-|3 · BRIonosVdcIpv6AllocationCollector |VDC and IPv6 block sources, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
-|4 · BRIonosOSFamilyCollector |Mapped VM image evidence |Synchronizes distinct native OS families by name.
-|5 · BRIonosOSVersionCollector |OS family |Synchronizes native versions by family and version name. See <<vm-boot-image-os,OS ownership and reconciliation>>.
-|6 · BRIonosVmCollector |VDC and enabled OS catalogs |Stages VDC UUID/server UUID rows under their resolved Cloud. New replicas match on name, customer and host. See <<vm-reservation-flow,the adoption sequence>>.
-|7 · BRIonosNicCollector |VM and LAN |Resolves both parents in the same Cloud and submits the provider NIC UUID to the native interface source.
-|8 · BRIonosNatIpv4Collector |VDC, bridge and the NIC source when enabled |Stages shared TeemIP IPv4 hosts from NICs, NAT gateways, load balancers, VPN gateways and managed database services.
-|9 · BRIonosNatIpv6Collector |VDC, bridge, IPv6 Management and the NIC source when enabled |Stages TeemIP IPv6 hosts from the same observations.
-|10 · BRIonosNicIpv4LinkCollector |NIC and IPv4 hosts |Submits the observed MAC and IPv4 address for <<native-nic-link-reconciliation,native endpoint resolution>>.
-|11 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits the observed MAC and compressed IPv6 address for the same native resolution when IPv6 Management is available.
-|12 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
-|13 · BRIonosVolumeAttachmentCollector |VM and volume |Submits the volume and server UUIDs for native endpoint reconciliation after complete, consistent attachment coverage. See <<cloud-block-volume-import,the volume decision>>.
+|2 · BRIonosPrivateCrossConnectCollector |Configured customer |Synchronizes connections by provider UUID, including those with no LANs.
+|3 · BRIonosLanCollector |VDC and Private Cross Connect |LanSync maps each VDC-local LAN ID, name and public flag and supplies a production status for every observed LAN. The source submits the PCC UUID for native reconciliation of the optional cross connect and resolves the parent Cloud key; a blank name becomes `LAN <ID>`.
+|4 · BRIonosVdcIpv6AllocationCollector |VDC and IPv6 block sources, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
+|5 · BRIonosOSFamilyCollector |Mapped VM image evidence |Synchronizes distinct native OS families by name.
+|6 · BRIonosOSVersionCollector |OS family |Synchronizes native versions by family and version name. See <<vm-boot-image-os,OS ownership and reconciliation>>.
+|7 · BRIonosVmCollector |VDC and enabled OS catalogs |Stages VDC UUID/server UUID rows under their resolved Cloud. New replicas match on name, customer and host. See <<vm-reservation-flow,the adoption sequence>>.
+|8 · BRIonosNicCollector |VM and LAN |Resolves both parents in the same Cloud and submits the provider NIC UUID to the native interface source.
+|9 · BRIonosNatIpv4Collector |VDC, bridge and the NIC source when enabled |Stages shared TeemIP IPv4 hosts from NICs, NAT gateways, load balancers, VPN gateways and managed database services.
+|10 · BRIonosNatIpv6Collector |VDC, bridge, IPv6 Management and the NIC source when enabled |Stages TeemIP IPv6 hosts from the same observations.
+|11 · BRIonosNicIpv4LinkCollector |NIC and IPv4 hosts |Submits the observed MAC and IPv4 address for <<native-nic-link-reconciliation,native endpoint resolution>>.
+|12 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits the observed MAC and compressed IPv6 address for the same native resolution when IPv6 Management is available.
+|13 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
+|14 · BRIonosVolumeAttachmentCollector |VM and volume |Submits the volume and server UUIDs for native endpoint reconciliation after complete, consistent attachment coverage. See <<cloud-block-volume-import,the volume decision>>.
 |18 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.
 |19 · BRIonosNatGatewayLanCollector |Gateway and LAN |Matches `CloudNatGatewayLan` on the gateway and a LAN in the same Cloud.
 |20 · BRIonosNatGatewayPublicAddressCollector |Gateway and applicable IP sources |Matches a public address on the gateway and host.
