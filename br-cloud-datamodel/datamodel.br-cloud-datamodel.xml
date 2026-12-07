@@ -29,6 +29,11 @@
                     <count_min>0</count_min>
                     <count_max>0</count_max>
                 </field>
+                <field id="classic_load_balancers_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudClassicLoadBalancer</linked_class>
+                    <ext_key_to_me>cloud_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                </field>
                 <field id="cloud_network_load_balancers_list" xsi:type="AttributeLinkedSet"
                     _delta="define">
                     <linked_class>CloudNetworkLoadBalancer</linked_class>
@@ -69,6 +74,7 @@
                         <item id="cloud_vpn_gateways_list" _delta="define">
                             <rank>48</rank>
                         </item>
+                        <item id="classic_load_balancers_list" _delta="define"><rank>51</rank></item>
                         <item id="cloud_network_load_balancers_list" _delta="define">
                             <rank>47</rank>
                         </item>
@@ -170,6 +176,11 @@
                         <attribute id="virtualmachine_id" />
                     </dependencies>
                 </field>
+                <field id="classic_load_balancers_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+                    <linked_class>lnkCloudClassicLoadBalancerToLogicalInterface</linked_class>
+                    <ext_key_to_me>logicalinterface_id</ext_key_to_me>
+                    <ext_key_to_remote>load_balancer_id</ext_key_to_remote>
+                </field>
                 <field id="cloud_lan_name" xsi:type="AttributeExternalField" _delta="define">
                     <extkey_attcode>cloud_lan_id</extkey_attcode>
                     <target_attcode>name</target_attcode>
@@ -201,9 +212,19 @@
                                 </item>
                             </items>
                         </item>
+                        <item id="classic_load_balancers_list" _delta="define"><rank>70</rank></item>
                     </items>
                 </details>
             </presentation>
+            <relations>
+                <relation id="impacts" _delta="merge">
+                    <neighbours>
+                        <neighbour id="classic_load_balancer" _delta="define">
+                            <attribute>classic_load_balancers_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
         </class>
         <class id="CloudNetworkResource" _delta="define">
             <parent>FunctionalCI</parent>
@@ -3720,6 +3741,352 @@
                 </list>
             </presentation>
         </class>
+        <class id="CloudClassicLoadBalancer" _delta="define">
+            <parent>CloudNetworkResource</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_classic_load_balancer</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="cloud_name" />
+                    </complementary_attributes>
+                </naming>
+                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="cloud_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
+                <uniqueness_rules>
+                    <rule id="classic_balancer_id_in_cloud">
+                        <attributes>
+                            <attribute id="cloud_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                              <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                              <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                              <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                              <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                              <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                              <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                              <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                              <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                              <decoration_classes/>
+                            </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes />
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
+                <field id="ip_address" xsi:type="AttributeIPAddress">
+                    <sql>ip_address</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="dhcp" xsi:type="AttributeBoolean">
+                    <sql>dhcp</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="logicalinterfaces_list" xsi:type="AttributeLinkedSetIndirect">
+                    <linked_class>lnkCloudClassicLoadBalancerToLogicalInterface</linked_class>
+                    <ext_key_to_me>load_balancer_id</ext_key_to_me>
+                    <ext_key_to_remote>logicalinterface_id</ext_key_to_remote>
+                </field>
+            </fields>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="cloud_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Cloud:Network">
+                                    <rank>15</rank>
+                                    <items>
+                                        <item id="ip_address"><rank>10</rank></item>
+                                        <item id="dhcp"><rank>20</rank></item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="logicalinterfaces_list">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>40</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>50</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>60</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>70</rank>
+                        </item>
+                        <item id="dhcp">
+                            <rank>80</rank>
+                        </item>
+                        <item id="ip_address">
+                            <rank>85</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                        <item id="dhcp">
+                            <rank>50</rank>
+                        </item>
+                        <item id="ip_address">
+                            <rank>55</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>60</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="lnkCloudClassicLoadBalancerToLogicalInterface" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <is_link>1</is_link>
+                <category>bizmodel,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_lnk_cloud_classic_lb_nic</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="logicalinterface_name" />
+                        <attribute id="load_balancer_name" />
+                    </attributes>
+                </naming>
+                <style>
+                    <icon/>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="load_balancer_id" />
+                        <attribute id="logicalinterface_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="no_duplicate">
+                        <attributes>
+                            <attribute id="load_balancer_id" />
+                            <attribute id="logicalinterface_id" />
+                        </attributes>
+                        <filter><![CDATA[]]></filter>
+                        <disabled>false</disabled>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="load_balancer_id" xsi:type="AttributeExternalKey">
+                    <sql>load_balancer_id</sql>
+                    <target_class>CloudClassicLoadBalancer</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="load_balancer_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>load_balancer_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="logicalinterface_id" xsi:type="AttributeExternalKey">
+                    <sql>logicalinterface_id</sql>
+                    <target_class>LogicalInterface</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="logicalinterface_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>logicalinterface_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+            </fields>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="logicalinterface_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="load_balancer_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="load_balancer_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="logicalinterface_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="logicalinterface_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="load_balancer_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
     </classes>
     <menus>
         <menu id="ConfigManagementOverview" xsi:type="DashboardMenuNode" _delta="must_exist">
@@ -3762,6 +4129,10 @@
                                 _delta="define">
                                 <rank>15</rank>
                                 <class>CloudDatabaseService</class>
+                            </dashlet>
+                            <dashlet id="CloudClassicLoadBalancer" xsi:type="DashletBadge" _delta="define">
+                                <rank>17</rank>
+                                <class>CloudClassicLoadBalancer</class>
                             </dashlet>
                         </dashlets>
                     </cell>

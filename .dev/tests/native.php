@@ -412,6 +412,30 @@ if (!$target->xpath("fields/field[@id='rule_id' and on_target_delete='DEL_AUTO']
     || !$targetBridge->xpath("fields/field[@id='address' and @_delta='delete']")) {
     throw new RuntimeException('Removing a rule must remove its memberships and preserve target address objects.');
 }
+$classic = $base->xpath("classes/class[@id='CloudClassicLoadBalancer' and parent='CloudNetworkResource']")[0];
+$linkClass = 'lnkCloudClassicLoadBalancerToLogicalInterface';
+$pair = $base->xpath("classes/class[@id='$linkClass']")[0];
+foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {
+    if (array_map('strval', $pair->xpath("properties/$path/attributes/attribute/@id")) !== ['load_balancer_id', 'logicalinterface_id']
+        || array_map('strval', $classic->xpath("properties/$path/attributes/attribute/@id")) !== ['cloud_id', 'provider_resource_id']) {
+        throw new RuntimeException('Each balancer and its NIC memberships must retain their own synchronization identity.');
+    }
+}
+foreach (['CloudClassicLoadBalancer' => ['logicalinterfaces_list', 'load_balancer_id', 'logicalinterface_id'],
+    'LogicalInterface' => ['classic_load_balancers_list', 'logicalinterface_id', 'load_balancer_id']] as $class => [$tab, $owner, $remote]) {
+    $relation = $base->xpath("classes/class[@id='$class']/fields/field[@id='$tab' and linked_class='$linkClass'"
+        . " and ext_key_to_me='$owner' and ext_key_to_remote='$remote']");
+    if (!$relation || !$base->xpath("classes/class[@id='$class']/presentation/details//item[@id='$tab']")) {
+        throw new RuntimeException("Missing classic load balancer membership on $class.");
+    }
+}
+if (!$classic->xpath("properties/obsolescence[condition=\"status = 'obsolete'\"]")
+    || !$base->xpath("classes/class[@id='LogicalInterface']/relations/relation[@id='impacts']//neighbour[attribute='classic_load_balancers_list']")
+    || !$base->xpath("menus//dashlet[class='CloudClassicLoadBalancer']")
+    || !$model->xpath("classes/class[@id='CloudClassicLoadBalancer']/fields/field[@id='ip_address' and @_delta='delete']")
+    || !$model->xpath("classes/class[@id='CloudClassicLoadBalancer']/fields/field[@id='ip_address_id' and target_class='IPAddress']")) {
+    throw new RuntimeException('Unexpected classic load balancer lifecycle, dependency graph, navigation or address replacement.');
+}
 foreach ([$base, $model] as $module) {
     if ($module->xpath("//*[@id='prefix_length']")) {
         throw new RuntimeException('Cloud host addresses must leave network prefixes to IPAM subnets.');

@@ -52,6 +52,8 @@ if ($hasBridge !== isset($installed['teemip-ip-mgmt'])) {
 
 $classes = [
     'CloudDatabaseService' => 'FunctionalCI', 'DBServer' => 'SoftwareInstance',
+    'CloudClassicLoadBalancer' => 'CloudNetworkResource',
+    'lnkCloudClassicLoadBalancerToLogicalInterface' => 'cmdbAbstractObject',
     'CloudPrivateCrossConnect' => 'FunctionalCI',
     'CloudNetworkResource' => 'FunctionalCI', 'CloudBlockVolume' => 'FunctionalCI',
     'lnkCloudBlockVolumeToVirtualMachine' => 'cmdbAbstractObject',
@@ -61,6 +63,8 @@ $classes = [
 ];
 $references = [
     ['CloudDatabaseService', 'cloud_lan_id', 'CloudLan', true],
+    ['lnkCloudClassicLoadBalancerToLogicalInterface', 'load_balancer_id', 'CloudClassicLoadBalancer', false],
+    ['lnkCloudClassicLoadBalancerToLogicalInterface', 'logicalinterface_id', 'LogicalInterface', false],
     ['CloudDatabaseService', 'provider_id', 'Organization', false],
     ['CloudDatabaseService', 'location_id', 'Location', true],
     ['DBServer', 'system_id', 'FunctionalCI', false],
@@ -89,6 +93,7 @@ if ($hasIpv6) {
     $references[] = ['IPv6Address', 'subnet_id', 'IPv6Subnet', true];
 }
 if ($hasBridge) {
+    $references[] = ['CloudClassicLoadBalancer', 'ip_address_id', 'IPAddress', true];
     $references[] = ['CloudDatabaseService', 'ipaddress_id', 'IPAddress', true];
     $references[] = ['CloudNatGatewayLanAddress', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['CloudNatGatewayPublicAddress', 'ipaddress_id', 'IPAddress', false];
@@ -126,6 +131,16 @@ foreach ([
     $form = MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details'));
     if (array_diff($fields, $form)) {
         throw new RuntimeException("The $class details must expose its Cloud inventory fields and relationships.");
+    }
+}
+$classicAddress = $hasBridge ? 'ip_address_id' : 'ip_address';
+if (MetaModel::IsValidAttCode('CloudClassicLoadBalancer', $hasBridge ? 'ip_address' : 'ip_address_id')) {
+    throw new RuntimeException('Only the address representation for the installed profile may exist.');
+}
+foreach (['LogicalInterface' => ['classic_load_balancers_list'], 'Cloud' => ['classic_load_balancers_list'],
+    'CloudClassicLoadBalancer' => ['logicalinterfaces_list', 'status', 'dhcp', $classicAddress]] as $class => $fields) {
+    if (array_diff($fields, MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details')))) {
+        throw new RuntimeException("Missing classic load balancer fields on $class.");
     }
 }
 $providerNicId = MetaModel::GetAttributeDef('LogicalInterface', 'provider_resource_id');
