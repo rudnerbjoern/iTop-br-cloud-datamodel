@@ -384,6 +384,33 @@ foreach (['listener', 'backend'] as $role) {
         throw new RuntimeException("The TeemIP bridge must replace the host literal for $class.");
     }
 }
+$forward = $base->xpath("classes/class[@id='CloudNetworkLoadBalancerForwardingRule']")[0];
+$protocol = $forward->xpath("fields/field[@id='protocol']")[0];
+if (array_map('strval', $protocol->xpath('values/value/code')) !== ['tcp', 'http'] || (string) $protocol->default_value !== 'tcp') {
+    throw new RuntimeException('Forwarding rules must support TCP and HTTP with TCP as the default.');
+}
+$target = $base->xpath("classes/class[@id='CloudNetworkLoadBalancerRuleTarget']")[0];
+$targetBridge = $model->xpath("classes/class[@id='CloudNetworkLoadBalancerRuleTarget']")[0];
+foreach ([[$forward, ['load_balancer_id', 'provider_resource_id']], [$target, ['rule_id', 'address', 'port']]] as [$node, $expectedKeys]) {
+    foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {
+        if (array_map('strval', $node->xpath("properties/$path/attributes/attribute/@id")) !== $expectedKeys) {
+            throw new RuntimeException("Unexpected forwarding identity on {$node['id']}.");
+        }
+    }
+}
+foreach ([[$nlb, 'rules_list', 'CloudNetworkLoadBalancerForwardingRule', 'load_balancer_id'],
+    [$forward, 'targets_list', 'CloudNetworkLoadBalancerRuleTarget', 'rule_id']] as [$owner, $code, $child, $key]) {
+    if (!$owner->xpath("fields/field[@id='$code' and linked_class='$child' and ext_key_to_me='$key']")
+        || !$owner->xpath("relations/relation[@id='impacts']/neighbours/neighbour[attribute='$code']")
+        || !$owner->xpath("presentation/details//item[@id='$code']")) {
+        throw new RuntimeException("Expected $code on {$owner['id']}.");
+    }
+}
+if (!$target->xpath("fields/field[@id='rule_id' and on_target_delete='DEL_AUTO']")
+    || !$targetBridge->xpath("fields/field[@id='ipaddress_id' and target_class='IPAddress' and on_target_delete='DEL_MANUAL']")
+    || !$targetBridge->xpath("fields/field[@id='address' and @_delta='delete']")) {
+    throw new RuntimeException('Removing a rule must remove its memberships and preserve target address objects.');
+}
 foreach ([$base, $model] as $module) {
     if ($module->xpath("//*[@id='prefix_length']")) {
         throw new RuntimeException('Cloud host addresses must leave network prefixes to IPAM subnets.');

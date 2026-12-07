@@ -154,6 +154,12 @@ the host `10.20.0.7`. The base module stores the host literal, and the
 TeemIP bridge links to the customer organization's IP address object.
 Removing an assignment keeps the linked address in TeemIP.
 
+Open **Forwarding rules** on a load balancer to see each listener address,
+port, protocol and distribution algorithm. Each rule's **Targets** tab shows
+the backend hosts, ports and weights. A weight of zero keeps the target in the
+configuration. Removing a target preserves the load balancer's backend address
+assignments and the linked TeemIP address.
+
 ## Development
 
 See [local checks](.dev/tests/README.md) and [release preparation](scripts/README.md).

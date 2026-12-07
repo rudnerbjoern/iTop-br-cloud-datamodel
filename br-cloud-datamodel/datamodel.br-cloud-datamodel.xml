@@ -72,7 +72,9 @@
                         <item id="cloud_network_load_balancers_list" _delta="define">
                             <rank>47</rank>
                         </item>
-                        <item id="cloud_block_volumes_list" _delta="define"><rank>49</rank></item>
+                        <item id="cloud_block_volumes_list" _delta="define">
+                            <rank>49</rank>
+                        </item>
                     </items>
                 </details>
             </presentation>
@@ -100,7 +102,8 @@
                     <sql>provider_resource_id</sql>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
-                <field id="cloud_block_volumes_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+                <field id="cloud_block_volumes_list" xsi:type="AttributeLinkedSetIndirect"
+                    _delta="define">
                     <linked_class>lnkCloudBlockVolumeToVirtualMachine</linked_class>
                     <ext_key_to_me>virtualmachine_id</ext_key_to_me>
                     <ext_key_to_remote>volume_id</ext_key_to_remote>
@@ -113,7 +116,9 @@
                             <items>
                                 <item id="fieldset:Server:baseinfo" _delta="must_exist">
                                     <items>
-                                        <item id="hostname" _delta="define"><rank>15</rank></item>
+                                        <item id="hostname" _delta="define">
+                                            <rank>15</rank>
+                                        </item>
                                     </items>
                                 </item>
                                 <item id="fieldset:Cloud:Provider" _delta="define">
@@ -126,12 +131,16 @@
                                 </item>
                             </items>
                         </item>
-                        <item id="cloud_block_volumes_list" _delta="define"><rank>65</rank></item>
+                        <item id="cloud_block_volumes_list" _delta="define">
+                            <rank>65</rank>
+                        </item>
                     </items>
                 </details>
                 <search>
                     <items>
-                        <item id="hostname" _delta="define"><rank>15</rank></item>
+                        <item id="hostname" _delta="define">
+                            <rank>15</rank>
+                        </item>
                     </items>
                 </search>
             </presentation>
@@ -158,7 +167,7 @@
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                     <filter>SELECT CloudLan AS lan JOIN Cloud AS c ON lan.cloud_id = c.id JOIN VirtualMachine AS vm ON vm.virtualhost_id = c.id WHERE vm.id = :this-&gt;virtualmachine_id</filter>
                     <dependencies>
-                        <attribute id="virtualmachine_id"/>
+                        <attribute id="virtualmachine_id" />
                     </dependencies>
                 </field>
                 <field id="cloud_lan_name" xsi:type="AttributeExternalField" _delta="define">
@@ -174,7 +183,9 @@
                                 <item id="fieldset:Cloud:Provider" _delta="define">
                                     <rank>30</rank>
                                     <items>
-                                        <item id="provider_resource_id"><rank>10</rank></item>
+                                        <item id="provider_resource_id">
+                                            <rank>10</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -183,7 +194,9 @@
                             <items>
                                 <item id="fieldset:ConfigMgmt:otherinfo" _delta="must_exist">
                                     <items>
-                                        <item id="cloud_lan_id" _delta="define"><rank>10</rank></item>
+                                        <item id="cloud_lan_id" _delta="define">
+                                            <rank>10</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -437,7 +450,7 @@
                     <edit_mode>none</edit_mode>
                 </field>
             </fields>
-            <methods/>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -504,7 +517,9 @@
                         <item id="applicationsolution_list">
                             <rank>50</rank>
                         </item>
-                        <item id="lans_list"><rank>60</rank></item>
+                        <item id="lans_list">
+                            <rank>60</rank>
+                        </item>
                     </items>
                 </details>
                 <search>
@@ -730,7 +745,9 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                                         <item id="public">
                                             <rank>30</rank>
                                         </item>
-                                        <item id="cross_connect_id"><rank>35</rank></item>
+                                        <item id="cross_connect_id">
+                                            <rank>35</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -768,8 +785,12 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                         <item id="applicationsolution_list">
                             <rank>50</rank>
                         </item>
-                        <item id="logical_interfaces_list"><rank>60</rank></item>
-                        <item id="database_services_list"><rank>70</rank></item>
+                        <item id="logical_interfaces_list">
+                            <rank>60</rank>
+                        </item>
+                        <item id="database_services_list">
+                            <rank>70</rank>
+                        </item>
                     </items>
                 </details>
                 <search>
@@ -798,7 +819,9 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                         <item id="public">
                             <rank>80</rank>
                         </item>
-                        <item id="cross_connect_id"><rank>85</rank></item>
+                        <item id="cross_connect_id">
+                            <rank>85</rank>
+                        </item>
                     </items>
                 </search>
                 <default_search>
@@ -834,7 +857,9 @@ public function CheckLoadBalancerCloud(Combodo\iTop\Service\Events\EventData $ev
                         <item id="public">
                             <rank>50</rank>
                         </item>
-                        <item id="cross_connect_id"><rank>55</rank></item>
+                        <item id="cross_connect_id">
+                            <rank>55</rank>
+                        </item>
                         <item id="business_criticity">
                             <rank>60</rank>
                         </item>
@@ -1291,7 +1316,9 @@ public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData 
                 <db_key_field>id</db_key_field>
                 <db_final_class_field />
                 <naming>
-                    <attributes><attribute id="name" /></attributes>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
@@ -1331,7 +1358,9 @@ public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData 
                 <field id="rule_type" xsi:type="AttributeEnum">
                     <sql>rule_type</sql>
                     <values>
-                        <value id="snat"><code>snat</code></value>
+                        <value id="snat">
+                            <code>snat</code>
+                        </value>
                     </values>
                     <default_value>snat</default_value>
                     <is_null_allowed>false</is_null_allowed>
@@ -1339,10 +1368,18 @@ public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData 
                 <field id="protocol" xsi:type="AttributeEnum">
                     <sql>protocol</sql>
                     <values>
-                        <value id="all"><code>all</code></value>
-                        <value id="tcp"><code>tcp</code></value>
-                        <value id="udp"><code>udp</code></value>
-                        <value id="icmp"><code>icmp</code></value>
+                        <value id="all">
+                            <code>all</code>
+                        </value>
+                        <value id="tcp">
+                            <code>tcp</code>
+                        </value>
+                        <value id="udp">
+                            <code>udp</code>
+                        </value>
+                        <value id="icmp">
+                            <code>icmp</code>
+                        </value>
                     </values>
                     <default_value>all</default_value>
                     <is_null_allowed>false</is_null_allowed>
@@ -1370,7 +1407,9 @@ public function CheckNatRuleGatewayOnMove(Combodo\iTop\Service\Events\EventData 
                     <target_class>CloudNatGatewayPublicAddress</target_class>
                     <allow_target_creation>false</allow_target_creation>
                     <filter>SELECT CloudNatGatewayPublicAddress WHERE nat_gateway_id = :this-&gt;nat_gateway_id</filter>
-                    <dependencies><attribute id="nat_gateway_id" /></dependencies>
+                    <dependencies>
+                        <attribute id="nat_gateway_id" />
+                    </dependencies>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                 </field>
@@ -1432,15 +1471,23 @@ public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
                                 <item id="fieldset:ConfigMgmt:baseinfo">
                                     <rank>10</rank>
                                     <items>
-                                        <item id="name"><rank>10</rank></item>
-                                        <item id="org_id"><rank>20</rank></item>
-                                        <item id="nat_gateway_id"><rank>30</rank></item>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="nat_gateway_id">
+                                            <rank>30</rank>
+                                        </item>
                                     </items>
                                 </item>
                                 <item id="fieldset:Cloud:Provider">
                                     <rank>20</rank>
                                     <items>
-                                        <item id="provider_resource_id"><rank>10</rank></item>
+                                        <item id="provider_resource_id">
+                                            <rank>10</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -1451,18 +1498,32 @@ public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
                                 <item id="fieldset:CloudNatGatewayRule:TrafficMatch">
                                     <rank>10</rank>
                                     <items>
-                                        <item id="protocol"><rank>10</rank></item>
-                                        <item id="source_cidr"><rank>20</rank></item>
-                                        <item id="destination_cidr"><rank>30</rank></item>
-                                        <item id="destination_port_start"><rank>40</rank></item>
-                                        <item id="destination_port_end"><rank>50</rank></item>
+                                        <item id="protocol">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="source_cidr">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="destination_cidr">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="destination_port_start">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="destination_port_end">
+                                            <rank>50</rank>
+                                        </item>
                                     </items>
                                 </item>
                                 <item id="fieldset:CloudNatGatewayRule:Translation">
                                     <rank>20</rank>
                                     <items>
-                                        <item id="rule_type"><rank>10</rank></item>
-                                        <item id="public_address_id"><rank>20</rank></item>
+                                        <item id="rule_type">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="public_address_id">
+                                            <rank>20</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -1471,36 +1532,80 @@ public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
                 </details>
                 <search>
                     <items>
-                        <item id="name"><rank>10</rank></item>
-                        <item id="org_id"><rank>20</rank></item>
-                        <item id="nat_gateway_id"><rank>30</rank></item>
-                        <item id="provider_resource_id"><rank>40</rank></item>
-                        <item id="rule_type"><rank>50</rank></item>
-                        <item id="protocol"><rank>60</rank></item>
-                        <item id="source_cidr"><rank>70</rank></item>
-                        <item id="destination_cidr"><rank>80</rank></item>
-                        <item id="destination_port_start"><rank>90</rank></item>
-                        <item id="destination_port_end"><rank>100</rank></item>
-                        <item id="public_address_id"><rank>110</rank></item>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="nat_gateway_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="rule_type">
+                            <rank>50</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>60</rank>
+                        </item>
+                        <item id="source_cidr">
+                            <rank>70</rank>
+                        </item>
+                        <item id="destination_cidr">
+                            <rank>80</rank>
+                        </item>
+                        <item id="destination_port_start">
+                            <rank>90</rank>
+                        </item>
+                        <item id="destination_port_end">
+                            <rank>100</rank>
+                        </item>
+                        <item id="public_address_id">
+                            <rank>110</rank>
+                        </item>
                     </items>
                 </search>
                 <default_search>
                     <items>
-                        <item id="friendlyname"><rank>10</rank></item>
-                        <item id="org_id"><rank>20</rank></item>
-                        <item id="nat_gateway_id"><rank>30</rank></item>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="nat_gateway_id">
+                            <rank>30</rank>
+                        </item>
                     </items>
                 </default_search>
                 <list>
                     <items>
-                        <item id="nat_gateway_id"><rank>10</rank></item>
-                        <item id="rule_type"><rank>20</rank></item>
-                        <item id="protocol"><rank>30</rank></item>
-                        <item id="source_cidr"><rank>40</rank></item>
-                        <item id="destination_cidr"><rank>50</rank></item>
-                        <item id="destination_port_start"><rank>60</rank></item>
-                        <item id="destination_port_end"><rank>70</rank></item>
-                        <item id="public_address_id"><rank>80</rank></item>
+                        <item id="nat_gateway_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="rule_type">
+                            <rank>20</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>30</rank>
+                        </item>
+                        <item id="source_cidr">
+                            <rank>40</rank>
+                        </item>
+                        <item id="destination_cidr">
+                            <rank>50</rank>
+                        </item>
+                        <item id="destination_port_start">
+                            <rank>60</rank>
+                        </item>
+                        <item id="destination_port_end">
+                            <rank>70</rank>
+                        </item>
+                        <item id="public_address_id">
+                            <rank>80</rank>
+                        </item>
                     </items>
                 </list>
             </presentation>
@@ -2251,6 +2356,11 @@ public function CheckNatRule(Combodo\iTop\Service\Events\EventData $event)
                     <count_min>0</count_min>
                     <count_max>0</count_max>
                 </field>
+                <field id="rules_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudNetworkLoadBalancerForwardingRule</linked_class>
+                    <ext_key_to_me>load_balancer_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                </field>
                 <field id="backend_addresses_list" xsi:type="AttributeLinkedSet">
                     <linked_class>CloudNetworkLoadBalancerBackendAddress</linked_class>
                     <ext_key_to_me>load_balancer_id</ext_key_to_me>
@@ -2363,6 +2473,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="backend_addresses_list">
                             <rank>70</rank>
                         </item>
+                        <item id="rules_list">
+                            <rank>80</rank>
+                        </item>
                     </items>
                 </details>
                 <search>
@@ -2419,6 +2532,461 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     </items>
                 </list>
             </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="forwarding_rule">
+                            <attribute>rules_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="CloudNetworkLoadBalancerForwardingRule" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_nlb_forwarding_rule</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                </naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="load_balancer_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="rule_on_balancer">
+                        <attributes>
+                            <attribute id="load_balancer_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="name" xsi:type="AttributeString">
+                    <sql>name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="load_balancer_id" xsi:type="AttributeExternalKey">
+                    <sql>load_balancer_id</sql>
+                    <target_class>CloudNetworkLoadBalancer</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>load_balancer_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="listener_address_id" xsi:type="AttributeExternalKey">
+                    <sql>listener_address_id</sql>
+                    <target_class>CloudNetworkLoadBalancerListenerAddress</target_class>
+                    <allow_target_creation>false</allow_target_creation>
+                    <filter>SELECT CloudNetworkLoadBalancerListenerAddress WHERE load_balancer_id = :this-&gt;load_balancer_id</filter>
+                    <dependencies>
+                        <attribute id="load_balancer_id" />
+                    </dependencies>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="listener_port" xsi:type="AttributeInteger">
+                    <sql>listener_port</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="protocol" xsi:type="AttributeEnum">
+                    <sql>protocol</sql>
+                    <values>
+                        <value id="tcp">
+                            <code>tcp</code>
+                        </value>
+                        <value id="http">
+                            <code>http</code>
+                        </value>
+                    </values>
+                    <default_value>tcp</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="algorithm" xsi:type="AttributeEnum">
+                    <sql>algorithm</sql>
+                    <values>
+                        <value id="round_robin">
+                            <code>round_robin</code>
+                        </value>
+                        <value id="least_connection">
+                            <code>least_connection</code>
+                        </value>
+                        <value id="random">
+                            <code>random</code>
+                        </value>
+                        <value id="source_ip">
+                            <code>source_ip</code>
+                        </value>
+                    </values>
+                    <default_value>round_robin</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="targets_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudNetworkLoadBalancerRuleTarget</linked_class>
+                    <ext_key_to_me>rule_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckForwardingRule">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckForwardingRule</callback>
+                </event_listener>
+            </event_listeners>
+            <methods>
+                <method id="CheckForwardingRule">
+                    <type>EventListener</type>
+                    <code><![CDATA[
+/** Validate the listener port and its assignment to the owning load balancer. */
+public function CheckForwardingRule(Combodo\iTop\Service\Events\EventData $event)
+{
+    $port = (int) $this->Get('listener_port');
+    if ($port < 1 || $port > 65535) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerForwardingRule/Check:InvalidPort'));
+    }
+    $id = (int) $this->Get('listener_address_id');
+    $listener = $id > 0 ? MetaModel::GetObject('CloudNetworkLoadBalancerListenerAddress', $id, false, true) : null;
+    if ($listener !== null && (int) $listener->Get('load_balancer_id') !== (int) $this->Get('load_balancer_id')) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerForwardingRule/Check:ListenerOnBalancer'));
+    }
+}
+                    ]]></code>
+                </method>
+            </methods>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="load_balancer_id">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Cloud:Provider">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_resource_id">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudNetworkLoadBalancerForwardingRule:Listener">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="listener_address_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="listener_port">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="protocol">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="algorithm">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="targets_list">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="load_balancer_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="listener_address_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="listener_port">
+                            <rank>60</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>70</rank>
+                        </item>
+                        <item id="algorithm">
+                            <rank>80</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="load_balancer_id">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="load_balancer_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="listener_address_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="listener_port">
+                            <rank>30</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>40</rank>
+                        </item>
+                        <item id="algorithm">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="rule_target">
+                            <attribute>targets_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="CloudNetworkLoadBalancerRuleTarget" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_nlb_rule_target</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="address" />
+                        <attribute id="port" />
+                    </attributes>
+                </naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="rule_id" />
+                        <attribute id="address" />
+                        <attribute id="port" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="endpoint_on_rule">
+                        <attributes>
+                            <attribute id="rule_id" />
+                            <attribute id="address" />
+                            <attribute id="port" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="rule_id" xsi:type="AttributeExternalKey">
+                    <sql>rule_id</sql>
+                    <target_class>CloudNetworkLoadBalancerForwardingRule</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>rule_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="address" xsi:type="AttributeString">
+                    <sql>address</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="port" xsi:type="AttributeInteger">
+                    <sql>port</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="weight" xsi:type="AttributeInteger">
+                    <sql>weight</sql>
+                    <default_value>1</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckTargetEndpoint">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckTargetEndpoint</callback>
+                </event_listener>
+                <event_listener id="CheckTargetLiteral">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckTargetLiteral</callback>
+                </event_listener>
+            </event_listeners>
+            <methods>
+                <method id="CheckTargetEndpoint">
+                    <type>EventListener</type>
+                    <code><![CDATA[
+/** Validate the target port and traffic weight. */
+public function CheckTargetEndpoint(Combodo\iTop\Service\Events\EventData $event)
+{
+    $port = (int) $this->Get('port');
+    $weight = (int) $this->Get('weight');
+    if ($port < 1 || $port > 65535 || $weight < 0 || $weight > 256) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerRuleTarget/Check:InvalidEndpoint'));
+    }
+}
+                    ]]></code>
+                </method>
+                <method id="CheckTargetLiteral">
+                    <type>EventListener</type>
+                    <code><![CDATA[
+/** Require one canonical host address for each literal target identity. */
+public function CheckTargetLiteral(Combodo\iTop\Service\Events\EventData $event)
+{
+    $address = (string) $this->Get('address');
+    if (filter_var($address, FILTER_VALIDATE_IP) === false || inet_ntop(inet_pton($address)) !== $address) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerRuleTarget/Check:InvalidAddress'));
+    }
+}
+                    ]]></code>
+                </method>
+            </methods>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="org_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="rule_id">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudNetworkLoadBalancerRuleTarget:Endpoint">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="address">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="port">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="weight">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="rule_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="address">
+                            <rank>30</rank>
+                        </item>
+                        <item id="port">
+                            <rank>40</rank>
+                        </item>
+                        <item id="weight">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="rule_id">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="rule_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="address">
+                            <rank>20</rank>
+                        </item>
+                        <item id="port">
+                            <rank>30</rank>
+                        </item>
+                        <item id="weight">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
         </class>
         <class id="CloudNetworkLoadBalancerListenerAddress" _delta="define">
             <parent>cmdbAbstractObject</parent>
@@ -2466,7 +3034,33 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <event_listeners>
+                <event_listener id="CheckForwardingRuleOnMove">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckForwardingRuleOnMove</callback>
+                </event_listener>
+            </event_listeners>
+            <methods>
+                <method id="CheckForwardingRuleOnMove">
+                    <type>EventListener</type>
+                    <code><![CDATA[
+/** Keep a listener assignment on its owner while a forwarding rule uses it. */
+public function CheckForwardingRuleOnMove(Combodo\iTop\Service\Events\EventData $event)
+{
+    if ($this->IsNew() || (int) $this->Get('load_balancer_id') === (int) $this->GetOriginal('load_balancer_id')) {
+        return;
+    }
+    $search = DBObjectSearch::FromOQL('SELECT CloudNetworkLoadBalancerForwardingRule WHERE listener_address_id = :id');
+    $search->AllowAllData();
+    $rules = new DBObjectSet($search, [], ['id' => $this->GetKey()]);
+    if ($rules->Count() > 0) {
+        $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerListenerAddress/Check:ListenerInUse'));
+    }
+}
+                    ]]></code>
+                </method>
+            </methods>
             <presentation>
                 <details>
                     <items>
@@ -2591,18 +3185,22 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_database_service</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field/>
+                <db_final_class_field />
                 <naming>
-                    <attributes><attribute id="name"/></attributes>
-                    <complementary_attributes><attribute id="organization_name"/></complementary_attributes>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="organization_name" />
+                    </complementary_attributes>
                 </naming>
                 <style><icon>../../images/icons/icons8-database.svg</icon></style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="org_id"/>
-                        <attribute id="provider_id"/>
-                        <attribute id="engine"/>
-                        <attribute id="provider_resource_id"/>
+                        <attribute id="org_id" />
+                        <attribute id="provider_id" />
+                        <attribute id="engine" />
+                        <attribute id="provider_resource_id" />
                     </attributes>
                 </reconciliation>
                 <obsolescence>
@@ -2624,7 +3222,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     <sql>location_id</sql>
                     <target_class>Location</target_class>
                     <filter>SELECT Location WHERE org_id = :this->provider_id</filter>
-                    <dependencies><attribute id="provider_id"/></dependencies>
+                    <dependencies>
+                        <attribute id="provider_id" />
+                    </dependencies>
                     <is_null_allowed>true</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                 </field>
@@ -2689,7 +3289,7 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     <is_null_allowed>true</is_null_allowed>
                 </field>
             </fields>
-            <methods/>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -2725,7 +3325,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                                         <item id="engine">
                                             <rank>30</rank>
                                         </item>
-                                        <item id="location_id"><rank>35</rank></item>
+                                        <item id="location_id">
+                                            <rank>35</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -2736,9 +3338,15 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                                 <item id="fieldset:Cloud:Network">
                                     <rank>5</rank>
                                     <items>
-                                        <item id="cloud_lan_id"><rank>10</rank></item>
-                                        <item id="address"><rank>20</rank></item>
-                                        <item id="dns_name"><rank>30</rank></item>
+                                        <item id="cloud_lan_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="address">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="dns_name">
+                                            <rank>30</rank>
+                                        </item>
                                     </items>
                                 </item>
                                 <item id="fieldset:ConfigMgmt:dates">
@@ -2771,7 +3379,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="applicationsolution_list">
                             <rank>50</rank>
                         </item>
-                        <item id="softwares_list"><rank>60</rank></item>
+                        <item id="softwares_list">
+                            <rank>60</rank>
+                        </item>
                     </items>
                 </details>
                 <search>
@@ -2800,10 +3410,18 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="engine">
                             <rank>80</rank>
                         </item>
-                        <item id="location_id"><rank>85</rank></item>
-                        <item id="dns_name"><rank>90</rank></item>
-                        <item id="cloud_lan_id"><rank>86</rank></item>
-                        <item id="address"><rank>87</rank></item>
+                        <item id="location_id">
+                            <rank>85</rank>
+                        </item>
+                        <item id="dns_name">
+                            <rank>90</rank>
+                        </item>
+                        <item id="cloud_lan_id">
+                            <rank>86</rank>
+                        </item>
+                        <item id="address">
+                            <rank>87</rank>
+                        </item>
                     </items>
                 </search>
                 <default_search>
@@ -2820,7 +3438,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="status">
                             <rank>40</rank>
                         </item>
-                        <item id="engine"><rank>50</rank></item>
+                        <item id="engine">
+                            <rank>50</rank>
+                        </item>
                     </items>
                 </default_search>
                 <list>
@@ -2840,10 +3460,18 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="engine">
                             <rank>50</rank>
                         </item>
-                        <item id="location_id"><rank>55</rank></item>
-                        <item id="dns_name"><rank>56</rank></item>
-                        <item id="cloud_lan_id"><rank>57</rank></item>
-                        <item id="address"><rank>58</rank></item>
+                        <item id="location_id">
+                            <rank>55</rank>
+                        </item>
+                        <item id="dns_name">
+                            <rank>56</rank>
+                        </item>
+                        <item id="cloud_lan_id">
+                            <rank>57</rank>
+                        </item>
+                        <item id="address">
+                            <rank>58</rank>
+                        </item>
                         <item id="business_criticity">
                             <rank>60</rank>
                         </item>
@@ -2950,7 +3578,7 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                 </field>
                 <field id="capacity_gb" xsi:type="AttributeDecimal">
                     <sql>capacity_gb</sql>
-                    <default_value/>
+                    <default_value />
                     <is_null_allowed>true</is_null_allowed>
                     <digits>20</digits>
                     <decimals>6</decimals>
@@ -2965,7 +3593,7 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     <ext_key_to_remote>virtualmachine_id</ext_key_to_remote>
                 </field>
             </fields>
-            <methods/>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -3001,7 +3629,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                                         <item id="capacity_gb">
                                             <rank>30</rank>
                                         </item>
-                                        <item id="storage_class"><rank>35</rank></item>
+                                        <item id="storage_class">
+                                            <rank>35</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -3039,7 +3669,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="applicationsolution_list">
                             <rank>50</rank>
                         </item>
-                        <item id="virtualmachines_list"><rank>60</rank></item>
+                        <item id="virtualmachines_list">
+                            <rank>60</rank>
+                        </item>
                     </items>
                 </details>
                 <search>
@@ -3068,7 +3700,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="capacity_gb">
                             <rank>80</rank>
                         </item>
-                        <item id="storage_class"><rank>85</rank></item>
+                        <item id="storage_class">
+                            <rank>85</rank>
+                        </item>
                     </items>
                 </search>
                 <default_search>
@@ -3104,7 +3738,9 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                         <item id="capacity_gb">
                             <rank>50</rank>
                         </item>
-                        <item id="storage_class"><rank>55</rank></item>
+                        <item id="storage_class">
+                            <rank>55</rank>
+                        </item>
                         <item id="business_criticity">
                             <rank>60</rank>
                         </item>
@@ -3133,11 +3769,11 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                 <key_type>autoincrement</key_type>
                 <db_table>br_lnk_cloud_volume_vm</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field/>
+                <db_final_class_field />
                 <naming>
                     <attributes>
-                        <attribute id="virtualmachine_name"/>
-                        <attribute id="volume_name"/>
+                        <attribute id="virtualmachine_name" />
+                        <attribute id="volume_name" />
                     </attributes>
                 </naming>
                 <style>
@@ -3145,15 +3781,15 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                 </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="volume_id"/>
-                        <attribute id="virtualmachine_id"/>
+                        <attribute id="volume_id" />
+                        <attribute id="virtualmachine_id" />
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="no_duplicate">
                         <attributes>
-                            <attribute id="volume_id"/>
-                            <attribute id="virtualmachine_id"/>
+                            <attribute id="volume_id" />
+                            <attribute id="virtualmachine_id" />
                         </attributes>
                         <filter><![CDATA[]]></filter>
                         <disabled>false</disabled>
@@ -3183,7 +3819,7 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                     <target_attcode>name</target_attcode>
                 </field>
             </fields>
-            <methods/>
+            <methods />
             <presentation>
                 <details>
                     <items>
@@ -3250,11 +3886,13 @@ public function CheckLoadBalancerLans(Combodo\iTop\Service\Events\EventData $eve
                                 <rank>14</rank>
                                 <class>CloudBlockVolume</class>
                             </dashlet>
-                            <dashlet id="CloudPrivateCrossConnect" xsi:type="DashletBadge" _delta="define">
+                            <dashlet id="CloudPrivateCrossConnect" xsi:type="DashletBadge"
+                                _delta="define">
                                 <rank>16</rank>
                                 <class>CloudPrivateCrossConnect</class>
                             </dashlet>
-                            <dashlet id="CloudDatabaseService" xsi:type="DashletBadge" _delta="define">
+                            <dashlet id="CloudDatabaseService" xsi:type="DashletBadge"
+                                _delta="define">
                                 <rank>15</rank>
                                 <class>CloudDatabaseService</class>
                             </dashlet>

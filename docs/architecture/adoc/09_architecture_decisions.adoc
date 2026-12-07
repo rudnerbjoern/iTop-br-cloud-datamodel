@@ -54,6 +54,17 @@ The collector reads the rule lists for the gateways in the shared inventory. Aft
 
 Expose the rules on `CloudNatGateway.rules_list` as an `AttributeLinkedSet` via `nat_gateway_id`. The NAT rules tab shows name, type, protocol, source and destination CIDRs, destination port range and public translation address. https://docs.ionos.com/ansible/api/nat-gateway/modules/nat_gateway_rule[IONOS NAT gateway rule fields]
 
+[[cloud-nlb-forwarding-rules]]
+=== Network load balancer forwarding rules and targets (NLB-1)
+
+Following the <<cloud-nat-gateway-rule,NAT rule model>>, expose the neutral child class `CloudNetworkLoadBalancerForwardingRule` under `CloudNetworkLoadBalancer`. Reconcile by balancer and rule UUID, with `master_locked` on `provider_resource_id`. Store the name, listener port, protocol and distribution algorithm. Reference an existing `CloudNetworkLoadBalancerListenerAddress` belonging to that balancer. The IONOS Cloud API v6 supports TCP and HTTP and specifies the algorithms `ROUND_ROBIN`, `LEAST_CONNECTION`, `RANDOM` and `SOURCE_IP`. Renaming the rule or changing its listener port preserves its identity. https://api.ionos.com/docs/cloud/v6/#tag/Network-Load-Balancers/operation/DatacentersNetworkloadbalancersForwardingrulesGet[IONOS Cloud API v6 forwarding rules]
+
+Each entry in the rule's `targets` array represents one `CloudNetworkLoadBalancerRuleTarget`. IONOS supplies the IP, port and weight without a target UUID. Identify each membership by rule, canonical target IP and target port. The array position and weight can change independently of identity. Weight zero is a configured value and keeps the membership. On Bare, store the literal target address. On Bridge, use a TeemIP address reference resolved in the backend LAN context. The balancer's own `CloudNetworkLoadBalancerBackendAddress` assignments remain separate. A target IP alone does not establish a VM relationship. Proxy protocol and configured health checks are deferred. https://docs.ionos.com/cli-ionosctl/subcommands/network-load-balancer/rule/target/add[IONOS target configuration]
+
+The native `impacts` graph follows `CloudNetworkLoadBalancer.rules_list` to each owned forwarding rule, then follows `CloudNetworkLoadBalancerForwardingRule.targets_list` to each owned target membership. In the reverse direction, *Depends on* shows the membership's own rule and the rule's own balancer. Both profiles use these relationships even when different balancers report the same rule UUID or target endpoint.
+
+Select the existing per-balancer forwarding rule endpoint in the synchronization inventory. Schedule the native rule source after the balancer and listener assignments, and synchronize targets after their rules and required address records. Use native deletion after the configured full-load interval for rules and target memberships confirmed absent. A complete `targets: []` confirms that the rule has no targets. Missing or malformed target data cannot establish withdrawal. A failed or partial rule list cannot establish loss of either a rule or its targets. Withhold affected sources from expiry on incomplete coverage and continue independent imports as specified in <<collector-sync-interface,the synchronization constraints>>. Deleting a rule or a membership preserves the underlying listener, backend and IPAM address records.
+
 [[cloud-private-cross-connect]]
 === Private Cross Connect (NET-3)
 
