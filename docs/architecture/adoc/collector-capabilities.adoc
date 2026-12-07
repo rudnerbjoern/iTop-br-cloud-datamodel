@@ -83,7 +83,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
-|`/clusters` |In-memory clusters |Report only
+|`/clusters` |Valkey clusters |Database service, observed Software version, logical database server and primary endpoint
 |`/snapshots` |Cluster snapshots |Report only
 |`/snapshot-locations` |Available snapshot locations (reference) |Report only
 |`/versions` |Supported versions (reference) |Report only
