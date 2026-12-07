@@ -63,6 +63,8 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |41 · BRIonosMongoDbServiceCollector |Regional MongoDB v2 clusters and applicable LAN and host sources |Matches the service and imports its topology and unambiguous endpoint fields.
 |42 · BRIonosMongoDbServerCollector |MongoDB service |Synchronizes one logical DBServer and assigns the observed catalog version.
 |43 · BRIonosMongoDbSchemaCollector |MongoDB DBServer and provisioned database name |Synchronizes the named database under its own server.
+|44 · BRIonosValkeyServiceCollector |Regional In-Memory DB v2 clusters and applicable LAN and host sources |Matches the cluster and synchronizes its primary endpoint, version and total instance count.
+|45 · BRIonosValkeyServerCollector |Valkey service |Synchronizes one logical DBServer hosted by the cluster and assigns its observed catalog version.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list stops the Compute import before the IP sources run. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
