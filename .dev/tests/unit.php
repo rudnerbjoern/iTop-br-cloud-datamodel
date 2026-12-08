@@ -30,8 +30,7 @@ foreach ($modules as $id => $original) {
     if ($registrationsChanged !== 1) {
         throw new RuntimeException("Expected exactly one updated $id registration.");
     }
-    if ($id !== CLOUD_BASE_MODULE) {
-        $base = CLOUD_BASE_MODULE;
+    foreach (CLOUD_BUNDLED_DEPENDENCIES[$id] as $base) {
         $restored = str_replace("'$base/$next'", "'$base/$version'", $restored, $pinsChanged);
         if ($pinsChanged !== 1) {
             throw new RuntimeException('Expected exactly one updated bridge dependency pin.');

@@ -5,7 +5,15 @@ declare(strict_types=1);
 
 const CLOUD_BASE_MODULE = 'br-cloud-datamodel';
 const CLOUD_TEEMIP_BRIDGE = 'br-cloud-datamodel-bridge-for-teemip';
-const CLOUD_RELEASE_MODULES = [CLOUD_BASE_MODULE, CLOUD_TEEMIP_BRIDGE];
+const CLOUD_STORAGE_MODULE = 'br-cloud-datamodel-storage';
+const CLOUD_STORAGE_TEEMIP_BRIDGE = 'br-cloud-datamodel-storage-bridge-for-teemip';
+const CLOUD_RELEASE_MODULES = [CLOUD_BASE_MODULE, CLOUD_TEEMIP_BRIDGE, CLOUD_STORAGE_MODULE, CLOUD_STORAGE_TEEMIP_BRIDGE];
+const CLOUD_BUNDLED_DEPENDENCIES = [
+    CLOUD_BASE_MODULE => [],
+    CLOUD_TEEMIP_BRIDGE => [CLOUD_BASE_MODULE],
+    CLOUD_STORAGE_MODULE => [CLOUD_BASE_MODULE],
+    CLOUD_STORAGE_TEEMIP_BRIDGE => [CLOUD_STORAGE_MODULE],
+];
 
 /**
  * Verify the descriptor entries, all module registrations and internal dependencies.
@@ -35,7 +43,7 @@ function releaseMetadataVersion(SimpleXMLElement $manifest, array $modules): str
     $provided = array_keys($modules);
     sort($provided);
     if ($ids !== CLOUD_RELEASE_MODULES || $provided !== CLOUD_RELEASE_MODULES) {
-        throw new RuntimeException('Expected the Cloud base and the TeemIP bridge.');
+        throw new RuntimeException('Unexpected list of Cloud modules.');
     }
     foreach ($modules as $name => $source) {
         $pattern = "~SetupWebPage::AddModule\\(\\s*__FILE__,\\s*'" . preg_quote($name, '~') . "/([^']+)'~";
@@ -43,10 +51,14 @@ function releaseMetadataVersion(SimpleXMLElement $manifest, array $modules): str
             throw new RuntimeException("Module registration must match the descriptor for $name.");
         }
     }
-    $basePattern = "~'" . preg_quote(CLOUD_BASE_MODULE, '~') . "/([^']+)'~";
-    if (!preg_match("~'dependencies'\\s*=>\\s*\\[([^\\]]*)\\]~s", $modules[CLOUD_TEEMIP_BRIDGE], $dependencies)
-        || preg_match_all($basePattern, $dependencies[1], $matches) !== 1 || $matches[1][0] !== $version) {
-        throw new RuntimeException("The TeemIP bridge must depend on the bundled Cloud base version.");
+    foreach (CLOUD_BUNDLED_DEPENDENCIES as $name => $pins) {
+        foreach ($pins as $id) {
+            $pattern = "~'" . preg_quote($id, '~') . "/([^']+)'~";
+            if (!preg_match("~'dependencies'\\s*=>\\s*\\[([^\\]]*)\\]~s", $modules[$name], $dependencies)
+                || preg_match_all($pattern, $dependencies[1], $matches) !== 1 || $matches[1][0] !== $version) {
+                throw new RuntimeException("$name must depend on the bundled version of $id.");
+            }
+        }
     }
     return $version;
 }

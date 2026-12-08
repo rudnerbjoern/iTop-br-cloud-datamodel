@@ -133,6 +133,8 @@ jobs:
             HEAD -- \
             br-cloud-datamodel \
             br-cloud-datamodel-bridge-for-teemip \
+            br-cloud-datamodel-storage \
+            br-cloud-datamodel-storage-bridge-for-teemip \
             extension.xml LICENSE
           cd .tmp
           sha256sum "br-cloud-datamodel-${RELEASE_TAG}.zip" \

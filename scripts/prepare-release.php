@@ -52,7 +52,7 @@ function prepareReleaseContents(string $manifest, array $modules, string $versio
         }
     }
     foreach ($modules as $name => $module) {
-        $pins = $name === CLOUD_BASE_MODULE ? [$name] : [$name, CLOUD_BASE_MODULE];
+        $pins = [$name, ...CLOUD_BUNDLED_DEPENDENCIES[$name]];
         foreach ($pins as $id) {
             $module = str_replace("'$id/$currentVersion'", "'$id/$version'", $module, $count);
             if ($count !== 1) {

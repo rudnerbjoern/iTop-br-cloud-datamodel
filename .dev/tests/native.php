@@ -16,8 +16,11 @@ $schemas = getenv('ITOP_SCHEMA_DIR') ?: $root . '/.tmp/schemas';
 $name = 'br-cloud-datamodel';
 $bridge = 'br-cloud-datamodel-bridge-for-teemip';
 $version = projectVersion($root);
-foreach (['extension.xml' => 'extension.xsd', "$name/datamodel.$name.xml" => '3.3/itop_design.xsd',
-    "$bridge/datamodel.$bridge.xml" => '3.3/itop_design.xsd'] as $file => $schema) {
+$schemaFiles = ['extension.xml' => 'extension.xsd'];
+foreach (CLOUD_RELEASE_MODULES as $module) {
+    $schemaFiles["$module/datamodel.$module.xml"] = '3.3/itop_design.xsd';
+}
+foreach ($schemaFiles as $file => $schema) {
     $xml = new DOMDocument();
     if (!$xml->load("$root/$file", LIBXML_NONET) || !$xml->schemaValidate("$schemas/$schema")) {
         throw new RuntimeException("Schema validation failed for $file using $schemas/$schema");
@@ -55,6 +58,45 @@ if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1
         'teemip-virtualization-mgmt-adaptor/3.2.3 || !(teemip-virtualization-mgmt-adaptor/0.0.0)']
     || $bridgeMetadata['mandatory'] !== false || empty($bridgeMetadata['auto_select'])) {
     throw new RuntimeException('Unexpected optional bridge registration.');
+}
+foreach ([CLOUD_STORAGE_MODULE => ['br-cloud-datamodel', 'itop-storage-mgmt'],
+    CLOUD_STORAGE_TEEMIP_BRIDGE => ['br-cloud-datamodel', 'itop-storage-mgmt', 'teemip-ip-mgmt']] as $module => $prerequisites) {
+    require "$root/$module/module.$module.php";
+    $registration = RegistrationCapture::$metadata;
+    $selection = array_map(static fn (string $id): string => 'SetupInfo::ModuleIsSelected("' . $id . '")', $prerequisites);
+    $external = $module === CLOUD_STORAGE_MODULE ? 'itop-storage-mgmt/3.3.0' : 'teemip-ip-mgmt/3.3.1';
+    [$externalId] = explode('/', $external);
+    $parent = CLOUD_BUNDLED_DEPENDENCIES[$module][0];
+    if ($registration['mandatory'] !== false || $registration['auto_select'] !== implode(' && ', $selection)
+        || $registration['dependencies'] !== ["$parent/$version", "$external || !($externalId/0.0.0)"]) {
+        throw new RuntimeException("Unexpected optional dependencies or setup selection for $module.");
+    }
+}
+$storageModule = CLOUD_STORAGE_MODULE;
+$storage = simplexml_load_file("$root/$storageModule/datamodel.$storageModule.xml", SimpleXMLElement::class, LIBXML_NONET);
+$nas = $storage->xpath("classes/class[@id='CloudNAS' and parent='NAS']")[0] ?? null;
+if ($nas === null) {
+    throw new RuntimeException('Managed file storage must extend the native NAS class.');
+}
+foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {
+    if (array_map('strval', $nas->xpath("properties/$path/attributes/attribute/@id")) !== ['cloud_id', 'provider_resource_id']) {
+        throw new RuntimeException("Unexpected CloudNAS $path.");
+    }
+}
+foreach (['details', 'search', 'default_search', 'list'] as $view) {
+    if (!$nas->xpath("presentation/$view//item[@id='cloud_id']")) {
+        throw new RuntimeException("The owning Cloud must be visible in the CloudNAS $view.");
+    }
+}
+foreach (['NAS', 'NASFileSystem'] as $class) {
+    $id = $storage->xpath("classes/class[@id='$class']/fields/field[@id='provider_resource_id' and is_null_allowed='true']")[0] ?? null;
+    if ($id === null || (string) $id->attributes('xsi', true)->type !== 'AttributeString') {
+        throw new RuntimeException("Native $class must retain an optional provider resource ID.");
+    }
+}
+$badges = $storage->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']/dashlets/dashlet[class='CloudNAS']");
+if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
+    throw new RuntimeException('The virtualization dashboard must expose one CloudNAS badge.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
 foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudApplicationLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {

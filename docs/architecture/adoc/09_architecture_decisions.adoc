@@ -115,6 +115,19 @@ Include `/pccs` in the synchronization inventory and project the connection ID, 
 
 Apply the LAN lifecycle to the PCC itself. A reported PCC is in `production` even with zero endpoints. After a complete PCC inventory and replica expiry, native synchronization sets a missing PCC to `obsolete`. A returning UUID restores the same CI to `production`.
 
+[[managed-file-storage]]
+=== Managed file storage (NFS-1)
+
+The optional storage module models one managed NFS cluster as a `CloudNAS`, derived from native `NAS`. Each cluster belongs to one Cloud and connects to exactly one LAN in that Cloud. Both objects list their clusters and supply upstream dependencies in the impact graph. The native NAS file system list leads from the cluster to its exported shares. The cluster uses the inherited NAS lifecycle. Its cloud presentation shows provisioned capacity (`capacity_gib`) in GiB, minimum NFS version and service endpoint. Provider adapters pass GiB through and multiply TiB by 1024 before native synchronization. For an omitted capacity, an unknown capacity unit or an omitted share quota, apply link:{concepts-chapter}#synchro-nullable-values[the native nullable-value rule].
+
+Bare stores the IPv4 or IPv6 host in `address`. The storage bridge replaces it with `ipaddress_id`, a reference to a TeemIP address in the cluster's organization. A provider adapter extracts the host from a reported CIDR. The native device management address serves a different purpose.
+
+The model identifies a cluster by owning Cloud and provider resource ID. Native `NAS` and `NASFileSystem` each gain an optional `provider_resource_id`, so existing NAS inventory can also be maintained manually. A share belongs to its cluster through the native `nas_id` and inherits obsolescence through that reference. Shares on different clusters may have the same name. Store the export path and optional quota in MiB on the share. A zero quota explicitly disables the limit, an absent quota is unknown, and native `size` remains available for file system size.
+
+The collector reads all pages of the selected regional cluster and share lists into the run's inventory. The cluster source uses the cluster UUID and reconciles the mandatory LAN in its owning VDC. On Bridge the shared host sources stage observed endpoint addresses before the NAS source. iTop reconciles an unambiguous host by friendly name. The storage bridge restricts addresses to the NAS organization. A different configured IPAM organization, unavailable IPv6 management or an unresolved address preserves the last confirmed assignment and allows the other cluster fields to synchronize. A complete cluster inventory places observed clusters in production and lets iTop mark an expired missing cluster obsolete. An incomplete cluster inventory preserves the last confirmed state.
+
+Each observed cluster has its own native share source. The share UUID identifies the replica and the destination. iTop resolves the observed cluster UUID submitted as `nas_id` through the native `NAS.provider_resource_id`. A rename therefore preserves the share. A complete share list, including an empty one, lets iTop expire withdrawn shares from that source. A failed page skips that cluster's share synchronization. When a cluster disappears, its share source stays idle and its shares inherit its obsolescence. A returning cluster UUID restores the original NAS to production. See link:{collector-src}/tests/nfs-import.php[installed synchronization scenarios].
+
 [[managed-database-service]]
 === Managed database services (DB-1)
 
