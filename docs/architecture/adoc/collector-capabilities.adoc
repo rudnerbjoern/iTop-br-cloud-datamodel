@@ -157,8 +157,8 @@ Every selected path contributes a coverage record and any projected rows to the 
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
-|`/clusters` |NFS clusters |Report only
-|`/clusters/{clusterId}/shares` |Shares of one cluster |Report only
+|`/clusters` |NFS clusters |CloudNAS (Storage Management)
+|`/clusters/{clusterId}/shares` |Shares of one cluster |NASFileSystem (Storage Management)
 |===
 
 .objectstoragemanagement

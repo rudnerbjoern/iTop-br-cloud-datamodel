@@ -68,7 +68,9 @@ In the best case you will get away with examples or simple signatures.
 endif::arc42help[]
 
 The collector supplies inventory rows. The iTop synchronization engine reconciles and writes them. The two model repositories define the target classes and relationships.
-The neutral bundle supplies the required core and an optional bridge. The IONOS add-on depends on the core and works with either address representation. Setup selects the bridge when the core and TeemIP IP Management are both selected.
+The neutral bundle supplies the required core and optional integrations. The IONOS add-on depends on the core and works with either address representation. Setup selects the Cloud IP bridge when the core and TeemIP IP Management are both selected.
+
+For managed file storage, Setup selects `br-cloud-datamodel-storage` with the core and native Advanced Storage Management. With IP Management also selected, Setup adds `br-cloud-datamodel-storage-bridge-for-teemip`. The storage module adds `CloudNAS` and extends native file systems. Its bridge replaces the service address with a TeemIP reference. See <<managed-file-storage,the managed file storage decision>>.
 
 The neutral model declares fields, relations and event listeners in XML. A class with PHP behavior names its implementation class and module-relative file in `<php_parent>`. The implementation lives in `src/Model/_<Class>.php` under `BR\Cloud\Datamodel\Model` and extends the iTop class named in `<parent>`. The TeemIP bridge removes the literal-address listener when it replaces that field with an IP address reference.
 

@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<itop_design version="3.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd">
+    <classes>
+        <class id="Cloud" _delta="must_exist">
+            <fields>
+                <field id="cloud_nas_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudNAS</linked_class>
+                    <ext_key_to_me>cloud_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="cloud_nas_list" _delta="define">
+                            <rank>51</rank>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+            <relations>
+                <relation id="impacts" _delta="merge">
+                    <neighbours>
+                        <neighbour id="cloud_nas" _delta="define">
+                            <attribute>cloud_nas_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="CloudLan" _delta="must_exist">
+            <fields>
+                <field id="cloud_nas_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudNAS</linked_class>
+                    <ext_key_to_me>cloud_lan_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="cloud_nas_list" _delta="define">
+                            <rank>75</rank>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+            <relations>
+                <relation id="impacts" _delta="merge">
+                    <neighbours>
+                        <neighbour id="cloud_nas" _delta="define">
+                            <attribute>cloud_nas_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="NAS" _delta="must_exist">
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString" _delta="define">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Server:moreinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="provider_resource_id" _delta="define">
+                                            <rank>5</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="provider_resource_id" _delta="define">
+                            <rank>95</rank>
+                        </item>
+                    </items>
+                </search>
+            </presentation>
+        </class>
+        <class id="NASFileSystem" _delta="must_exist">
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString" _delta="define">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="export_path" xsi:type="AttributeString" _delta="define">
+                    <sql>export_path</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="quota_mib" xsi:type="AttributeInteger" _delta="define">
+                    <sql>quota_mib</sql>
+                    <default_value />
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1" _delta="must_exist">
+                            <items>
+                                <item id="fieldset:Storage:moreinfo" _delta="must_exist">
+                                    <items>
+                                        <item id="provider_resource_id" _delta="define">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="export_path" _delta="define">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="quota_mib" _delta="define">
+                                            <rank>80</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="provider_resource_id" _delta="define">
+                            <rank>40</rank>
+                        </item>
+                        <item id="export_path" _delta="define">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="export_path" _delta="define">
+                            <rank>25</rank>
+                        </item>
+                        <item id="quota_mib" _delta="define">
+                            <rank>35</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="CloudNAS" _delta="define">
+            <parent>NAS</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Storage\Model\_CloudNAS</name>
+                <file>src/Model/_CloudNAS.php</file>
+            </php_parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_nas</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="cloud_name" />
+                    </complementary_attributes>
+                </naming>
+                <style><icon>../../images/icons/icons8-nas.svg</icon></style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="cloud_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="cluster_id_in_cloud">
+                        <attributes>
+                            <attribute id="cloud_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="cloud_id" xsi:type="AttributeExternalKey">
+                    <sql>cloud_id</sql>
+                    <target_class>Cloud</target_class>
+                    <allow_target_creation>false</allow_target_creation>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="cloud_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>cloud_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="cloud_lan_id" xsi:type="AttributeExternalKey">
+                    <sql>cloud_lan_id</sql>
+                    <target_class>CloudLan</target_class>
+                    <allow_target_creation>false</allow_target_creation>
+                    <filter>SELECT CloudLan WHERE cloud_id = :this-&gt;cloud_id</filter>
+                    <dependencies>
+                        <attribute id="cloud_id" />
+                    </dependencies>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="capacity_gib" xsi:type="AttributeInteger">
+                    <sql>capacity_gib</sql>
+                    <default_value />
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="nfs_min_version" xsi:type="AttributeString">
+                    <sql>nfs_min_version</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="address" xsi:type="AttributeString">
+                    <sql>address</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckServiceLanCloud">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckServiceLanCloud</callback>
+                </event_listener>
+            </event_listeners>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="location_id">
+                                            <rank>50</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="cloud_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="capacity_gib">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:Cloud:Network">
+                                    <rank>5</rank>
+                                    <items>
+                                        <item id="cloud_lan_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="address">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="nfs_min_version">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="nasfilesystem_list">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>40</rank>
+                        </item>
+                        <item id="location_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>55</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>60</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>70</rank>
+                        </item>
+                        <item id="cloud_lan_id">
+                            <rank>75</rank>
+                        </item>
+                        <item id="address">
+                            <rank>80</rank>
+                        </item>
+                        <item id="nfs_min_version">
+                            <rank>85</rank>
+                        </item>
+                        <item id="capacity_gib">
+                            <rank>90</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                        <item id="cloud_lan_id">
+                            <rank>45</rank>
+                        </item>
+                        <item id="address">
+                            <rank>50</rank>
+                        </item>
+                        <item id="capacity_gib">
+                            <rank>55</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>60</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </list>
+                <summary>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </summary>
+            </presentation>
+        </class>
+    </classes>
+    <menus>
+        <menu id="ConfigManagementOverview" xsi:type="DashboardMenuNode" _delta="must_exist">
+            <definition>
+                <cells>
+                    <cell id="1" _delta="must_exist">
+                        <dashlets>
+                            <dashlet id="CloudNAS" xsi:type="DashletBadge" _delta="define">
+                                <rank>20</rank>
+                                <class>CloudNAS</class>
+                            </dashlet>
+                        </dashlets>
+                    </cell>
+                </cells>
+            </definition>
+        </menu>
+    </menus>
+</itop_design>

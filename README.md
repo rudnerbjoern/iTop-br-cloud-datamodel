@@ -9,10 +9,12 @@ See the [arc42 architecture documentation](docs/architecture/README.md) for repo
 ## Installation
 
 Extract the release ZIP and place its `br-cloud-datamodel/` bundle (including
-`extension.xml` and both module directories) under the iTop `extensions/`
+`extension.xml` and all module directories) under the iTop `extensions/`
 directory. Run iTop Setup with Virtualization Management and Container
 Management selected. Setup selects the optional bridge when TeemIP IP
-Management 3.3.1 or later is installed.
+Management 3.3.1 or later is installed. With Advanced Storage Management selected,
+Setup also selects the cloud storage module. Its TeemIP bridge requires IP Management.
+Open **Cloud NAS** in the configuration overview to view managed NFS clusters. Each cluster shows its Cloud, LAN, service address and exported file systems. With TeemIP installed, the service address links to the IPAM record.
 
 The Cloud details form includes an **IP blocks and subnets** list
 (`ip_objects_list`). Add any number of existing TeemIP blocks and subnets.

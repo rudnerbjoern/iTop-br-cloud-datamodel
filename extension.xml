@@ -9,6 +9,8 @@
     <modules type="array">
         <module><id>br-cloud-datamodel</id><version>0.4.0</version></module>
         <module><id>br-cloud-datamodel-bridge-for-teemip</id><version>0.4.0</version></module>
+        <module><id>br-cloud-datamodel-storage</id><version>0.4.0</version></module>
+        <module><id>br-cloud-datamodel-storage-bridge-for-teemip</id><version>0.4.0</version></module>
     </modules>
     <release_date>2026-11-26</release_date>
     <version_description>Provider-neutral Cloud data model and optional TeemIP integration.</version_description>

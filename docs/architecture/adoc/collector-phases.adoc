@@ -81,6 +81,8 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |54 · BRIonosAlbForwardingRuleCollector |Listener assignments |Matches the provider rule to its ALB and listener address.
 |55 · BRIonosAlbHttpRuleCollector |Forwarding rules and target groups |Imports named actions in evaluation order and references the group for a forward action.
 |56 · BRIonosAlbTargetGroupMemberCollector |Target groups; HTTP rules and IP sources on Bridge |Imports an endpoint's group, address, service port, weight and maintenance setting.
+|57 · BRIonosNfsClusterCollector |Storage module, Cloud, LAN and host address sources on Bridge |Imports managed NAS clusters and their service endpoints.
+|58 · BRIonosNfsShareCollector |NFS cluster source and a complete list for the observed cluster |Imports native file systems through a separate share source for each cluster.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
