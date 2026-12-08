@@ -75,6 +75,9 @@ $references = [
     ['CloudLan', 'cloud_id', 'Cloud', false],
     ['CloudLan', 'cross_connect_id', 'CloudPrivateCrossConnect', true],
     ['CloudNatGateway', 'cloud_id', 'Cloud', false],
+    ['CloudNetworkLoadBalancerListenerAddress', 'load_balancer_id', 'CloudManagedLoadBalancer', false],
+    ['CloudNetworkLoadBalancerBackendAddress', 'load_balancer_id', 'CloudManagedLoadBalancer', false],
+    ['CloudNetworkLoadBalancerForwardingRule', 'load_balancer_id', 'CloudNetworkLoadBalancer', false],
     ['VirtualMachine', 'virtualhost_id', 'VirtualHost', false],
     ['LogicalInterface', 'virtualmachine_id', 'VirtualMachine', false],
     ['LogicalInterface', 'cloud_lan_id', 'CloudLan', true],
@@ -137,7 +140,7 @@ $classicAddress = $hasBridge ? 'ip_address_id' : 'ip_address';
 if (MetaModel::IsValidAttCode('CloudClassicLoadBalancer', $hasBridge ? 'ip_address' : 'ip_address_id')) {
     throw new RuntimeException('Only the address representation for the installed profile may exist.');
 }
-foreach (['LogicalInterface' => ['classic_load_balancers_list'], 'Cloud' => ['classic_load_balancers_list'],
+foreach (['LogicalInterface' => ['classic_load_balancers_list'], 'Cloud' => ['cloud_network_resources_list'],
     'CloudClassicLoadBalancer' => ['logicalinterfaces_list', 'status', 'dhcp', $classicAddress]] as $class => $fields) {
     if (array_diff($fields, MetaModel::FlattenZList(MetaModel::GetZListItems($class, 'details')))) {
         throw new RuntimeException("Missing classic load balancer fields on $class.");
@@ -170,14 +173,19 @@ $endpoint = $hasBridge ? 'public_endpoint_id' : 'public_endpoint';
 $cloudCis = [
     'CloudLan' => ['public'],
     'CloudNatGateway' => [],
+    'CloudManagedLoadBalancer' => ['listener_lan_id', 'backend_lan_id'],
     'CloudNetworkLoadBalancer' => ['listener_lan_id', 'backend_lan_id'],
+    'CloudApplicationLoadBalancer' => ['listener_lan_id', 'backend_lan_id'],
     'CloudVpnGateway' => [$endpoint],
     'CloudIpsecGateway' => [$endpoint, 'ike_version'],
     'CloudWireGuardGateway' => [$endpoint, 'listen_port'],
 ];
 foreach ($cloudCis as $class => $specifics) {
-    $expectedParent = in_array($class, ['CloudIpsecGateway', 'CloudWireGuardGateway'], true)
-        ? 'CloudVpnGateway' : 'CloudNetworkResource';
+    $expectedParent = match ($class) {
+        'CloudIpsecGateway', 'CloudWireGuardGateway' => 'CloudVpnGateway',
+        'CloudNetworkLoadBalancer', 'CloudApplicationLoadBalancer' => 'CloudManagedLoadBalancer',
+        default => 'CloudNetworkResource',
+    };
     if (MetaModel::GetParentPersistentClass($class) !== $expectedParent || MetaModel::IsValidAttCode($class, 'status') !== ($class === 'CloudLan')) {
         throw new RuntimeException("Unexpected network resource parent or lifecycle on $class.");
     }
@@ -230,7 +238,13 @@ $provider->Set('name', 'Example cloud provider');
 $provider->DBInsert();
 $providerId = $provider->GetKey();
 $details = MetaModel::FlattenZList(MetaModel::GetZListItems('Cloud', 'details'));
-if (array_diff(['provider_resource_id', 'cloud_lans_list', 'cloud_nat_gateways_list'], $details)
+$networkTabs = array_filter($details, static function (string $code): bool {
+    $field = MetaModel::GetAttributeDef('Cloud', $code);
+    return $field instanceof \AttributeLinkedSet && is_a($field->GetLinkedClass(), 'CloudNetworkResource', true);
+});
+if (array_values($networkTabs) !== ['cloud_network_resources_list']
+    || array_values(MetaModel::GetZListItems('CloudNetworkResource', 'list')) !== ['finalclass']
+    || !in_array('provider_resource_id', $details, true)
     || in_array('ip_objects_list', $details, true) !== $hasBridge
     || MetaModel::IsValidAttCode('Cloud', 'ip_objects_list') !== $hasBridge
     || MetaModel::IsValidClass('lnkCloudToIPObject') !== $hasBridge) {
@@ -354,9 +368,8 @@ foreach ([$cloud, $secondCloud] as $parent) {
     $lan->DBInsert();
     $sameNumberLanIds[] = (int) $lan->GetKey();
     $parent->Reload();
-    $children = $parent->Get('cloud_lans_list');
-    if ($children->Count() !== 1 || (int) $children->Fetch()->GetKey() !== (int) $lan->GetKey()) {
-        throw new RuntimeException('The LAN tab must list exactly the LAN belonging to its Cloud.');
+    if ($parent->Get('cloud_network_resources_list')->GetColumnAsArray('finalclass') != [$lan->GetKey() => 'CloudLan']) {
+        throw new RuntimeException('The initial network resource list must contain exactly the LAN belonging to its Cloud.');
     }
     $lan->Reload();
     if ((bool) $lan->Get('public') !== ($parent === $secondCloud)) {
@@ -402,6 +415,7 @@ foreach (['production', 'obsolete', 'production'] as $status) {
         throw new RuntimeException("The native obsolescence flag must follow LAN status $status.");
     }
 }
+$gatewayIds = [];
 foreach ([$cloud, $secondCloud] as $parent) {
     $gateway = MetaModel::NewObject('CloudNatGateway');
     $gateway->Set('cloud_id', $parent->GetKey());
@@ -415,11 +429,12 @@ foreach ([$cloud, $secondCloud] as $parent) {
     $gateway->Set('name', 'Renamed gateway');
     $gateway->DBUpdate();
     $parent->Reload();
-    $children = $parent->Get('cloud_nat_gateways_list');
-    $child = $children->Fetch();
-    if ($children->Count() !== 1 || !$child || (int) $child->GetKey() !== (int) $gateway->GetKey()
-        || $child->Get('provider_resource_id') !== $sharedNetworkId || $child->Get('name') !== 'Renamed gateway') {
-        throw new RuntimeException('A renamed NAT gateway must retain its identity and remain listed on its own Cloud.');
+    $gatewayIds[$parent->GetKey()] = $gateway->GetKey();
+    $children = $parent->Get('cloud_network_resources_list');
+    $names = $children->GetColumnAsArray('name');
+    if ($children->Count() !== 2 || ($names[$gateway->GetKey()] ?? null) !== 'Renamed gateway'
+        || array_unique($children->GetColumnAsArray('provider_resource_id', false)) !== [$sharedNetworkId]) {
+        throw new RuntimeException('The Cloud resource tab must distinguish a renamed NAT gateway and a LAN with the same provider ID.');
     }
 }
 foreach ([[$cloud, 'CloudIpsecGateway'], [$secondCloud, 'CloudWireGuardGateway']] as [$parent, $vpnClass]) {
@@ -524,8 +539,7 @@ if ($duplicate->CheckToWrite()[0]) {
 }
 echo "Public NAT gateway address identity and ownership passed.\n";
 
-$cloud->Reload();
-$otherGateway = $cloud->Get('cloud_nat_gateways_list')->Fetch();
+$otherGateway = MetaModel::GetObject('CloudNatGateway', $gatewayIds[$cloud->GetKey()]);
 $otherPublic = MetaModel::NewObject('CloudNatGatewayPublicAddress');
 $otherPublic->Set('nat_gateway_id', $otherGateway->GetKey());
 $otherPublic->Set($hostField, $hasBridge ? $hostIds['192.0.2.11'] : '192.0.2.11');
@@ -812,6 +826,84 @@ if ($forward->CheckToWrite()[0] || $target->CheckToWrite()[0]) {
     throw new RuntimeException('Listener ports and target weights must stay within their supported ranges.');
 }
 echo "Load balancer forwarding rule and target identity passed.\n";
+
+// Both managed types reuse the installed address classes. Only the NLB has forwarding rules.
+if (!MetaModel::IsAbstract('CloudManagedLoadBalancer') || MetaModel::IsAbstract('CloudApplicationLoadBalancer')
+    || MetaModel::IsValidAttCode('CloudApplicationLoadBalancer', 'rules_list')
+    || MetaModel::IsValidAttCode('CloudClassicLoadBalancer', 'listener_lan_id')) {
+    throw new RuntimeException('Unexpected managed load balancer class hierarchy or rules.');
+}
+$alb = MetaModel::NewObject('CloudApplicationLoadBalancer');
+$alb->Set('name', 'Application ingress');
+$alb->Set('provider_resource_id', '319095a4-0362-43ac-a3bb-91c3c0e80102');
+foreach (['org_id', 'cloud_id', 'listener_lan_id', 'backend_lan_id'] as $field) {
+    $alb->Set($field, $balancer->Get($field));
+}
+foreach (['listener_lan_id', 'backend_lan_id'] as $field) {
+    foreach ([$alb, $balancer] as $owner) {
+        $owner->Set($field, $sameNumberLanIds[0]);
+        if ($owner->CheckToWrite()[0]) {
+            throw new RuntimeException(get_class($owner)." accepted a foreign VDC's $field.");
+        }
+        $owner->Set($field, $field === 'listener_lan_id' ? $lan->GetKey() : $backend->GetKey());
+    }
+}
+$alb->DBInsert();
+$classicBalancer = MetaModel::NewObject('CloudClassicLoadBalancer');
+$classicBalancer->Set('name', 'Classic ingress');
+$classicBalancer->Set('org_id', $providerId);
+$classicBalancer->Set('cloud_id', $secondCloud->GetKey());
+$classicBalancer->Set('provider_resource_id', 'ff9e1d82-9e2b-4c96-8f8e-eb5d3c6909e3');
+$classicBalancer->DBInsert();
+$memberNic = $lanInterfaces[$sameNumberLanIds[1]];
+$membership = MetaModel::NewObject('lnkCloudClassicLoadBalancerToLogicalInterface');
+$membership->Set('load_balancer_id', $classicBalancer->GetKey());
+$membership->Set('logicalinterface_id', $memberNic->GetKey());
+$membership->DBInsert();
+$memberNic->Reload();
+if ($memberNic->Get('classic_load_balancers_list')->GetColumnAsArray('load_balancer_id', false) != [$classicBalancer->GetKey()]) {
+    throw new RuntimeException('The NIC must retain its reverse list of classic load balancers.');
+}
+$secondCloud->Reload();
+$expectedResources = [
+    $lan->GetKey() => 'CloudLan', $backend->GetKey() => 'CloudLan', $gateway->GetKey() => 'CloudNatGateway',
+    $vpn->GetKey() => 'CloudWireGuardGateway', $balancer->GetKey() => 'CloudNetworkLoadBalancer',
+    $otherBalancer->GetKey() => 'CloudNetworkLoadBalancer', $alb->GetKey() => 'CloudApplicationLoadBalancer',
+    $classicBalancer->GetKey() => 'CloudClassicLoadBalancer',
+];
+if ($secondCloud->Get('cloud_network_resources_list')->GetColumnAsArray('finalclass') != $expectedResources) {
+    throw new RuntimeException('The Cloud must show exactly its LANs, gateways and load balancers with their concrete classes.');
+}
+assertNetworkNeighbours($alb, false, [$secondCloud, $lan, $backend]);
+foreach ([$secondCloud, $lan, $backend] as $parent) {
+    $objects = MetaModel::GetRelatedObjectsDown('impacts', [$parent], 1)->GetObjectsByClass()['CloudApplicationLoadBalancer'] ?? [];
+    if (count($objects) !== 1 || $objects[0]->GetKey() != $alb->GetKey()) {
+        throw new RuntimeException('Cloud and LAN impacts must reach their application load balancer.');
+    }
+}
+foreach (['Listener', 'Backend'] as $role) {
+    $class = 'CloudNetworkLoadBalancer'.$role.'Address';
+    $tab = strtolower($role).'_addresses_list';
+    $assignment = MetaModel::NewObject($class);
+    $assignment->Set('load_balancer_id', $alb->GetKey());
+    $assignment->Set($hostField, $publicHost);
+    $assignment->DBInsert();
+    $alb->Reload();
+    $stored = $alb->Get($tab)->Fetch();
+    if (!$stored || $alb->Get($tab)->Count() !== 1
+        || $stored->GetKey() != $assignment->GetKey() || (string) $stored->Get($hostField) !== (string) $publicHost
+        || MetaModel::IsValidAttCode($class, $hasBridge ? 'address' : 'ipaddress_id')) {
+        throw new RuntimeException("The ALB $tab must expose exactly its own assignment in the installed representation.");
+    }
+    if ($role === 'Listener') {
+        $rule = MetaModel::GetObject('CloudNetworkLoadBalancerForwardingRule', $forward->GetKey());
+        $rule->Set('listener_address_id', $assignment->GetKey());
+        if ($rule->CheckToWrite()[0]) {
+            throw new RuntimeException('A network forwarding rule accepted a listener owned by an application load balancer.');
+        }
+    }
+}
+echo "Shared managed load balancer LANs, addresses and impact relations passed.\n";
 
 $service = MetaModel::NewObject('CloudDatabaseService');
 $service->Set('name', 'Example reporting service');

@@ -8,35 +8,8 @@
                     <sql>provider_resource_id</sql>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
-                <field id="cloud_lans_list" xsi:type="AttributeLinkedSet" _delta="define">
-                    <linked_class>CloudLan</linked_class>
-                    <ext_key_to_me>cloud_id</ext_key_to_me>
-                    <edit_mode>none</edit_mode>
-                    <count_min>0</count_min>
-                    <count_max>0</count_max>
-                </field>
-                <field id="cloud_nat_gateways_list" xsi:type="AttributeLinkedSet" _delta="define">
-                    <linked_class>CloudNatGateway</linked_class>
-                    <ext_key_to_me>cloud_id</ext_key_to_me>
-                    <edit_mode>none</edit_mode>
-                    <count_min>0</count_min>
-                    <count_max>0</count_max>
-                </field>
-                <field id="cloud_vpn_gateways_list" xsi:type="AttributeLinkedSet" _delta="define">
-                    <linked_class>CloudVpnGateway</linked_class>
-                    <ext_key_to_me>cloud_id</ext_key_to_me>
-                    <edit_mode>none</edit_mode>
-                    <count_min>0</count_min>
-                    <count_max>0</count_max>
-                </field>
-                <field id="classic_load_balancers_list" xsi:type="AttributeLinkedSet" _delta="define">
-                    <linked_class>CloudClassicLoadBalancer</linked_class>
-                    <ext_key_to_me>cloud_id</ext_key_to_me>
-                    <edit_mode>none</edit_mode>
-                </field>
-                <field id="cloud_network_load_balancers_list" xsi:type="AttributeLinkedSet"
-                    _delta="define">
-                    <linked_class>CloudNetworkLoadBalancer</linked_class>
+                <field id="cloud_network_resources_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudNetworkResource</linked_class>
                     <ext_key_to_me>cloud_id</ext_key_to_me>
                     <edit_mode>none</edit_mode>
                     <count_min>0</count_min>
@@ -65,18 +38,8 @@
                                 </item>
                             </items>
                         </item>
-                        <item id="cloud_lans_list" _delta="define">
+                        <item id="cloud_network_resources_list" _delta="define">
                             <rank>45</rank>
-                        </item>
-                        <item id="cloud_nat_gateways_list" _delta="define">
-                            <rank>46</rank>
-                        </item>
-                        <item id="cloud_vpn_gateways_list" _delta="define">
-                            <rank>48</rank>
-                        </item>
-                        <item id="classic_load_balancers_list" _delta="define"><rank>51</rank></item>
-                        <item id="cloud_network_load_balancers_list" _delta="define">
-                            <rank>47</rank>
                         </item>
                         <item id="cloud_block_volumes_list" _delta="define">
                             <rank>49</rank>
@@ -367,20 +330,8 @@
                 </default_search>
                 <list>
                     <items>
-                        <item id="org_id">
+                        <item id="finalclass">
                             <rank>10</rank>
-                        </item>
-                        <item id="cloud_id">
-                            <rank>20</rank>
-                        </item>
-                        <item id="provider_resource_id">
-                            <rank>30</rank>
-                        </item>
-                        <item id="business_criticity">
-                            <rank>40</rank>
-                        </item>
-                        <item id="move2production">
-                            <rank>50</rank>
                         </item>
                     </items>
                 </list>
@@ -884,8 +835,8 @@
                             <query_down>SELECT CloudNatGateway AS g JOIN CloudNatGatewayLan AS a ON a.nat_gateway_id = g.id WHERE a.cloud_lan_id = :this->id</query_down>
                             <query_up>SELECT CloudLan AS l JOIN CloudNatGatewayLan AS a ON a.cloud_lan_id = l.id WHERE a.nat_gateway_id = :this->id</query_up>
                         </neighbour>
-                        <neighbour id="cloud_network_load_balancer">
-                            <query_down>SELECT CloudNetworkLoadBalancer WHERE listener_lan_id = :this->id OR backend_lan_id = :this->id</query_down>
+                        <neighbour id="cloud_managed_load_balancer">
+                            <query_down>SELECT CloudManagedLoadBalancer WHERE listener_lan_id = :this->id OR backend_lan_id = :this->id</query_down>
                             <query_up>SELECT CloudLan WHERE id = :this->listener_lan_id OR id = :this->backend_lan_id</query_up>
                         </neighbour>
                         <neighbour id="cloud_vpn_gateway">
@@ -1034,6 +985,25 @@
                         </item>
                     </items>
                 </details>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>40</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </list>
             </presentation>
         </class>
         <class id="CloudNatGatewayLan" _delta="define">
@@ -2248,17 +2218,17 @@
                 </list>
             </presentation>
         </class>
-        <class id="CloudNetworkLoadBalancer" _delta="define">
+        <class id="CloudManagedLoadBalancer" _delta="define">
             <parent>CloudNetworkResource</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancer</name>
-                <file>src/Model/_CloudNetworkLoadBalancer.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudManagedLoadBalancer</name>
+                <file>src/Model/_CloudManagedLoadBalancer.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
-                <abstract>false</abstract>
+                <abstract>true</abstract>
                 <key_type>autoincrement</key_type>
-                <db_table>br_cloud_network_load_balancer</db_table>
+                <db_table>br_cloud_managed_load_balancer</db_table>
                 <db_key_field>id</db_key_field>
                 <db_final_class_field />
                 <naming>
@@ -2270,21 +2240,6 @@
                     </complementary_attributes>
                 </naming>
                 <style><icon>../../images/icons/icons8-network.svg</icon></style>
-                <reconciliation>
-                    <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
-                    </attributes>
-                </reconciliation>
-                <uniqueness_rules>
-                    <rule id="load_balancer_id_in_cloud">
-                        <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
-                        </attributes>
-                        <is_blocking>true</is_blocking>
-                    </rule>
-                </uniqueness_rules>
             </properties>
             <fields>
                 <field id="listener_lan_id" xsi:type="AttributeExternalKey">
@@ -2315,11 +2270,6 @@
                     <edit_mode>actions</edit_mode>
                     <count_min>0</count_min>
                     <count_max>0</count_max>
-                </field>
-                <field id="rules_list" xsi:type="AttributeLinkedSet">
-                    <linked_class>CloudNetworkLoadBalancerForwardingRule</linked_class>
-                    <ext_key_to_me>load_balancer_id</ext_key_to_me>
-                    <edit_mode>actions</edit_mode>
                 </field>
                 <field id="backend_addresses_list" xsi:type="AttributeLinkedSet">
                     <linked_class>CloudNetworkLoadBalancerBackendAddress</linked_class>
@@ -2415,9 +2365,6 @@
                         <item id="backend_addresses_list">
                             <rank>70</rank>
                         </item>
-                        <item id="rules_list">
-                            <rank>80</rank>
-                        </item>
                     </items>
                 </details>
                 <search>
@@ -2468,11 +2415,141 @@
                         <item id="business_criticity">
                             <rank>60</rank>
                         </item>
+                        <item id="finalclass">
+                            <rank>5</rank>
+                        </item>
                         <item id="move2production">
                             <rank>70</rank>
                         </item>
                     </items>
                 </list>
+            </presentation>
+        </class>
+        <class id="CloudNetworkLoadBalancer" _delta="define">
+            <parent>CloudManagedLoadBalancer</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_network_load_balancer</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="cloud_name" />
+                    </complementary_attributes>
+                </naming>
+                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="cloud_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="load_balancer_id_in_cloud">
+                        <attributes>
+                            <attribute id="cloud_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="rules_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudNetworkLoadBalancerForwardingRule</linked_class>
+                    <ext_key_to_me>load_balancer_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                </field>
+            </fields>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="cloud_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="listener_lan_id">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="backend_lan_id">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="listener_addresses_list">
+                            <rank>60</rank>
+                        </item>
+                        <item id="backend_addresses_list">
+                            <rank>70</rank>
+                        </item>
+                        <item id="rules_list">
+                            <rank>80</rank>
+                        </item>
+                    </items>
+                </details>
             </presentation>
             <relations>
                 <relation id="impacts">
@@ -2483,6 +2560,44 @@
                     </neighbours>
                 </relation>
             </relations>
+        </class>
+        <class id="CloudApplicationLoadBalancer" _delta="define">
+            <parent>CloudManagedLoadBalancer</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_application_load_balancer</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="cloud_name" />
+                    </complementary_attributes>
+                </naming>
+                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="cloud_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="load_balancer_id_in_cloud">
+                        <attributes>
+                            <attribute id="cloud_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields />
+            <methods />
+            <presentation />
         </class>
         <class id="CloudNetworkLoadBalancerForwardingRule" _delta="define">
             <parent>cmdbAbstractObject</parent>
@@ -2928,7 +3043,7 @@
             <fields>
                 <field id="load_balancer_id" xsi:type="AttributeExternalKey">
                     <sql>load_balancer_id</sql>
-                    <target_class>CloudNetworkLoadBalancer</target_class>
+                    <target_class>CloudManagedLoadBalancer</target_class>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                 </field>
@@ -3012,7 +3127,7 @@
             <fields>
                 <field id="load_balancer_id" xsi:type="AttributeExternalKey">
                     <sql>load_balancer_id</sql>
-                    <target_class>CloudNetworkLoadBalancer</target_class>
+                    <target_class>CloudManagedLoadBalancer</target_class>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                 </field>
@@ -4115,6 +4230,11 @@
                                 _delta="define">
                                 <rank>11</rank>
                                 <class>CloudNetworkLoadBalancer</class>
+                            </dashlet>
+                            <dashlet id="CloudApplicationLoadBalancer" xsi:type="DashletBadge"
+                                _delta="define">
+                                <rank>18</rank>
+                                <class>CloudApplicationLoadBalancer</class>
                             </dashlet>
                             <dashlet id="CloudBlockVolume" xsi:type="DashletBadge" _delta="define">
                                 <rank>14</rank>

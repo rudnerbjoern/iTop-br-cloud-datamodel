@@ -1,7 +1,7 @@
 # Cloud data model for iTop
 
 This extension adds provider-neutral cloud inventory to iTop 3.3. It extends the
-native `Cloud` with block volumes, LANs, NAT gateways, IPsec and WireGuard VPN gateways, and network load balancers.
+native `Cloud` with block volumes, LANs, NAT gateways, IPsec and WireGuard VPN gateways, and classic, network and application load balancers.
 Provider extensions can depend on `br-cloud-datamodel/0.4.0` and add fields, sample data or collectors independently.
 
 See the [arc42 architecture documentation](docs/architecture/README.md) for repository responsibilities and the identity of a LAN across imports.
@@ -56,7 +56,7 @@ These views are available in both installation profiles.
 ## Clouds and their LANs
 
 Open **Configuration management > Overview > Virtualization** to browse
-all Cloud block volumes, Cloud LANs, Cloud NAT and VPN gateways, and Cloud classic and network load balancers.
+all Cloud block volumes, Cloud LANs, Cloud NAT and VPN gateways, and Cloud classic, network and application load balancers.
 
 `Cloud.provider_resource_id` is the identifier assigned by the provider.
 The field is optional for manually maintained Clouds. Collectors must resolve
@@ -67,12 +67,12 @@ The native `VirtualMachine` has an optional `hostname` for its configured host n
 **Cloud provider** section holds the VM's own ID. A manually reserved VM can
 leave this field empty until the provider assigns an ID.
 
-LANs, NAT gateways, classic and network load balancers and VPN gateways share the abstract
+LANs, NAT gateways, load balancers and VPN gateways share the abstract
 `CloudNetworkResource` class. It inherits name and organization from
 `FunctionalCI` and defines the required owning Cloud (`cloud_id`), its display
 name (`cloud_name`) and the required `provider_resource_id`.
 
-Each Cloud has a **LANs** tab listing its `CloudLan` objects.
+Each Cloud has a **Network resources** tab listing its LANs, NAT and VPN gateways, and load balancers. The linked name opens the resource. The **CI sub-class** column identifies its concrete type.
 The combination of parent and `provider_resource_id` uniquely
 identifies the LAN. The `public` flag describes the provider's classification
 of the LAN as public or private. A manually created LAN starts in
@@ -97,7 +97,7 @@ that cannot be assigned remain available in the collector's inventory report.
 
 ## NAT gateways
 
-The **NAT gateways** tab on a Cloud lists its `CloudNatGateway` objects. Each
+Select a NAT gateway in the Cloud’s **Network resources** tab. Each
 gateway is a `FunctionalCI` with a name and an organization. It belongs to one
 Cloud through `cloud_id` and has a required `provider_resource_id`. The same
 identifier can occur in different Clouds. Renaming a gateway preserves its
@@ -124,7 +124,7 @@ provide the link to the TeemIP record when the bridge is installed.
 
 ## VPN gateways
 
-Open a Cloud's **VPN gateways** tab to see both types. To create a gateway,
+Open the Cloud's **Network resources** tab to find both VPN gateway types. To create a gateway,
 select **Cloud IPsec gateway** or **Cloud WireGuard gateway** in the
 Virtualization overview. Each gateway has a public endpoint and LAN attachments
 with their host addresses. An IPsec gateway records the IKE version.
@@ -146,14 +146,14 @@ attachments describe NAT inventory separately from the VPN hierarchy.
 
 ## Classic load balancers
 
-Open the Cloud's **Classic load balancers** tab and select a balancer to see
+Select a classic load balancer under **Network resources** on its Cloud to see
 its address, DHCP setting and member network interfaces. Each member opens the
 existing VM interface and its LAN. With TeemIP, the address opens the shared
 IPAM object. The balancer remains visible when its last member leaves.
 
-## Network load balancers
+## Managed network and application load balancers
 
-Open a Cloud's **Network load balancers** tab to see its load balancers.
+Open **Network resources** on the Cloud and select a network or application load balancer.
 Each load balancer identifies its **Listener LAN** and **Backend LAN** within
 that Cloud and lists the host addresses used on each side. The Cloud and
 provider resource ID identify the load balancer across renames.
@@ -163,7 +163,7 @@ the host `10.20.0.7`. The base module stores the host literal, and the
 TeemIP bridge links to the customer organization's IP address object.
 Removing an assignment keeps the linked address in TeemIP.
 
-Open **Forwarding rules** on a load balancer to see each listener address,
+Open **Forwarding rules** on a network load balancer to see each listener address,
 port, protocol and distribution algorithm. Each rule's **Targets** tab shows
 the backend hosts, ports and weights. A weight of zero keeps the target in the
 configuration. Removing a target preserves the load balancer's backend address
