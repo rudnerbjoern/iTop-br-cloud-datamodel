@@ -74,6 +74,13 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |47 · BRIonosNlbRuleTargetCollector |Forwarding rules and applicable IP sources |Matches targets by rule, backend host and port. See <<cloud-nlb-forwarding-rules,the rule and target decision>>.
 |48 · BRIonosClassicLoadBalancerCollector |VDC and applicable IP sources |Matches the Classic Load Balancer in its Cloud and records the observed address, DHCP setting and lifecycle status.
 |49 · BRIonosClassicLoadBalancerNicCollector |Classic load balancer and NET-1 NICs |Synchronizes <<cloud-classic-load-balancer,balanced NIC memberships>> using both provider UUIDs.
+|50 · BRIonosAlbCollector |Cloud LANs |Synchronizes the managed ALB in its VDC with both LAN roles.
+|51 · BRIonosAlbListenerAddressCollector |ALB and applicable IP sources |Synchronizes listener assignments.
+|52 · BRIonosAlbBackendAddressCollector |ALB and applicable IP sources |Synchronizes backend assignments.
+|53 · BRIonosAlbTargetGroupCollector |Compute target group list |Imports independent groups, including unused groups.
+|54 · BRIonosAlbForwardingRuleCollector |Listener assignments |Matches the provider rule to its ALB and listener address.
+|55 · BRIonosAlbHttpRuleCollector |Forwarding rules and target groups |Imports named actions in evaluation order and references the group for a forward action.
+|56 · BRIonosAlbTargetGroupMemberCollector |Target groups; HTTP rules and IP sources on Bridge |Imports an endpoint's group, address, service port, weight and maintenance setting.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.

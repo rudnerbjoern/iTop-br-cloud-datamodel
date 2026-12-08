@@ -26,13 +26,14 @@ class _CloudNatGatewayRule extends cmdbAbstractObject
             }
         }
 
-        $start = (string) $this->Get('destination_port_start');
-        $end = (string) $this->Get('destination_port_end');
-        if ((int) $start > 65535 || (int) $end > 65535
-            || ($start !== '' && $end !== '' && (int) $start > (int) $end)) {
+        $start = $this->Get('destination_port_start');
+        $end = $this->Get('destination_port_end');
+        if (($start !== null && ($start < 0 || $start > 65535))
+            || ($end !== null && ($end < 0 || $end > 65535))
+            || ($start !== null && $end !== null && $start > $end)) {
             $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:InvalidPorts'));
         }
-        if ($this->Get('protocol') === 'icmp' && ($start !== '' || $end !== '')) {
+        if ($this->Get('protocol') === 'icmp' && ($start !== null || $end !== null)) {
             $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayRule/Check:IcmpPorts'));
         }
 

@@ -70,7 +70,7 @@ leave this field empty until the provider assigns an ID.
 LANs, NAT gateways, load balancers and VPN gateways share the abstract
 `CloudNetworkResource` class. It inherits name and organization from
 `FunctionalCI` and defines the required owning Cloud (`cloud_id`), its display
-name (`cloud_name`) and the required `provider_resource_id`.
+name (`cloud_name`) and the required `provider_resource_id`. Its lifecycle status defaults to **Implementation**. All network resource types support **Production** and **Obsolete**. iTop uses the latter for its standard filtering of obsolete CIs.
 
 Each Cloud has a **Network resources** tab listing its LANs, NAT and VPN gateways, and load balancers. The linked name opens the resource. The **CI sub-class** column identifies its concrete type.
 The combination of parent and `provider_resource_id` uniquely
@@ -162,6 +162,15 @@ Each row represents a single host. For example, `10.20.0.7/24` supplies
 the host `10.20.0.7`. The base module stores the host literal, and the
 TeemIP bridge links to the customer organization's IP address object.
 Removing an assignment keeps the linked address in TeemIP.
+
+On an application load balancer, open **Forwarding rules** and select an HTTP or HTTPS listener.
+Its **HTTP rules** tab lists actions in evaluation order. Select an action to inspect its match conditions,
+forwarding target group, redirect destination or static response status. Open **Used by** on a target group
+to find the HTTP rules that send traffic to it.
+
+Open **Targets** on the group to see each backend IP and port, its weight and its maintenance setting.
+A weight of zero keeps the endpoint listed. With TeemIP, open the target IP to inspect its existing interface assignments.
+Removing the target from a group preserves the IP address and its assignments.
 
 Open **Forwarding rules** on a network load balancer to see each listener address,
 port, protocol and distribution algorithm. Each rule's **Targets** tab shows

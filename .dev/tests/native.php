@@ -65,8 +65,8 @@ foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetwo
     }
 }
 $network = $base->xpath("classes/class[@id='CloudNetworkResource' and parent='FunctionalCI' and properties/abstract='true']")[0] ?? null;
-if ($network === null || $network->xpath("fields/field[@id='status'] | properties/uniqueness_rules/rule")) {
-    throw new RuntimeException('The abstract network resource must leave lifecycle and identity rules to its subclasses.');
+if ($network === null || $network->xpath('properties/uniqueness_rules/rule')) {
+    throw new RuntimeException('Each network resource type must define its own identity.');
 }
 $form = $network->presentation;
 foreach (['details', 'search', 'default_search', 'list'] as $view) {
@@ -105,7 +105,7 @@ if (!$crossConnect->xpath("fields/field[@id='lans_list' and linked_class='CloudL
     || !$crossConnect->xpath("presentation/details//item[@id='lans_list']")) {
     throw new RuntimeException('Each private cross connect must list its LANs with their respective Clouds.');
 }
-foreach ([$cloudLan, $volume, $service, $crossConnect] as $managedCi) {
+foreach ([$network, $volume, $service, $crossConnect] as $managedCi) {
     $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
     if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
         || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
@@ -113,7 +113,8 @@ foreach ([$cloudLan, $volume, $service, $crossConnect] as $managedCi) {
         || (string) $managedCi->properties->obsolescence->condition !== "status = 'obsolete'") {
         throw new RuntimeException("Unexpected native lifecycle for {$managedCi['id']}.");
     }
-    foreach (['details', 'search', 'default_search', 'list'] as $view) {
+    $views = (string) $managedCi['id'] === 'CloudNetworkResource' ? ['details', 'search', 'default_search'] : ['details', 'search', 'default_search', 'list'];
+    foreach ($views as $view) {
         if (!$managedCi->xpath("presentation/$view//item[@id='status']")) {
             throw new RuntimeException("Missing {$managedCi['id']} status in $view.");
         }
@@ -275,15 +276,9 @@ if (!$pairRule) {
 $ruleClass = $base->xpath("classes/class[@id='CloudNatGatewayRule']")[0];
 foreach (['destination_port_start', 'destination_port_end'] as $code) {
     $field = $ruleClass->xpath("fields/field[@id='$code']")[0];
-    $pattern = (string) $field->validation_pattern;
-    if ((string) $field->attributes('xsi', true)->type !== 'AttributeString'
-        || (string) $field->is_null_allowed !== 'true' || $pattern === '') {
-        throw new RuntimeException("NAT port bound $code must be optional, numeric text.");
-    }
-    foreach (['', '0', '65535', '-1', '1e3', 'https'] as $value) {
-        if ((bool) preg_match("/$pattern/", $value) !== ($value === '' || ctype_digit($value))) {
-            throw new RuntimeException("Unexpected numeric format validation for $code and '$value'.");
-        }
+    if ((string) $field->attributes('xsi', true)->type !== 'AttributeInteger'
+        || (string) $field->is_null_allowed !== 'true' || isset($field->default_value)) {
+        throw new RuntimeException("NAT port bound $code must be a nullable integer without a default.");
     }
 }
 $ruleForm = $ruleClass->presentation->details;
@@ -425,6 +420,50 @@ if (!$target->xpath("fields/field[@id='rule_id' and on_target_delete='DEL_AUTO']
     || !$targetBridge->xpath("fields/field[@id='address' and @_delta='delete']")) {
     throw new RuntimeException('Removing a rule must remove its memberships and preserve target address objects.');
 }
+$albForwardClass = 'CloudApplicationLoadBalancerForwardingRule';
+$httpRuleClass = 'CloudApplicationLoadBalancerHttpRule';
+$groupClass = 'CloudLoadBalancerTargetGroup';
+foreach ([$albForwardClass => ['load_balancer_id', 'provider_resource_id'],
+    $httpRuleClass => ['forwarding_rule_id', 'name'], $groupClass => ['org_id', 'provider_resource_id']] as $class => $key) {
+    $node = $base->xpath("classes/class[@id='$class']")[0] ?? null;
+    foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {
+        if ($node === null || array_map('strval', $node->xpath("properties/$path/attributes/attribute/@id")) !== $key) {
+            throw new RuntimeException("Unexpected application routing identity on $class.");
+        }
+    }
+}
+foreach (['CloudApplicationLoadBalancer' => ['rules_list', $albForwardClass, 'load_balancer_id'],
+    $albForwardClass => ['http_rules_list', $httpRuleClass, 'forwarding_rule_id'],
+    $groupClass => ['used_by_list', $httpRuleClass, 'target_group_id']] as $owner => [$tab, $child, $key]) {
+    $node = $base->xpath("classes/class[@id='$owner']")[0];
+    if (!$node->xpath("fields/field[@id='$tab' and linked_class='$child' and ext_key_to_me='$key']")
+        || !$node->xpath("presentation/details//item[@id='$tab']")) {
+        throw new RuntimeException("Missing $owner relationship tab $tab.");
+    }
+}
+$memberClass = 'CloudLoadBalancerTargetGroupMember';
+$group = $base->xpath("classes/class[@id='$groupClass']")[0];
+$member = $base->xpath("classes/class[@id='$memberClass']")[0] ?? null;
+$memberBridge = $model->xpath("classes/class[@id='$memberClass']")[0] ?? null;
+$maintenance = $member?->xpath("fields/field[@id='maintenance_enabled']")[0] ?? null;
+if ($maintenance === null || (string) $maintenance->attributes('xsi', true)->type !== 'AttributeEnum'
+    || (string) $maintenance->is_null_allowed !== 'true' || (string) $maintenance->default_value !== ''
+    || array_diff(['enabled', 'disabled'], array_map('strval', $maintenance->xpath('values/value/code')))
+    || count($maintenance->xpath('values/value')) !== 2) {
+    throw new RuntimeException('An unreported maintenance setting must remain distinct from enabled and disabled.');
+}
+if (!$group->xpath("fields/field[@id='targets_list' and linked_class='$memberClass' and ext_key_to_me='target_group_id']")
+    || !$group->xpath("presentation/details//item[@id='targets_list']")
+    || !$member?->xpath("fields/field[@id='target_group_id' and target_class='$groupClass' and on_target_delete='DEL_AUTO']")
+    || !$memberBridge?->xpath("fields/field[@id='address' and @_delta='delete']")
+    || !$memberBridge->xpath("fields/field[@id='ipaddress_id' and target_class='IPAddress' and on_target_delete='DEL_MANUAL']")) {
+    throw new RuntimeException('Each target group must own its target memberships and preserve the referenced IPAM addresses.');
+}
+$httpRule = $base->xpath("classes/class[@id='$httpRuleClass']")[0];
+if (array_map('strval', $httpRule->xpath("fields/field[@id='action']/values/value/code")) !== ['forward', 'redirect', 'static']
+    || (string) $httpRule->xpath("fields/field[@id='conditions']")[0]->attributes('xsi', true)->type !== 'AttributeText') {
+    throw new RuntimeException('Each HTTP rule must retain the action and its ordered condition text.');
+}
 $classic = $base->xpath("classes/class[@id='CloudClassicLoadBalancer' and parent='CloudNetworkResource']")[0];
 $linkClass = 'lnkCloudClassicLoadBalancerToLogicalInterface';
 $pair = $base->xpath("classes/class[@id='$linkClass']")[0];
@@ -442,8 +481,7 @@ foreach (['CloudClassicLoadBalancer' => ['logicalinterfaces_list', 'load_balance
         throw new RuntimeException("Missing classic load balancer membership on $class.");
     }
 }
-if (!$classic->xpath("properties/obsolescence[condition=\"status = 'obsolete'\"]")
-    || !$base->xpath("classes/class[@id='LogicalInterface']/relations/relation[@id='impacts']//neighbour[attribute='classic_load_balancers_list']")
+if (!$base->xpath("classes/class[@id='LogicalInterface']/relations/relation[@id='impacts']//neighbour[attribute='classic_load_balancers_list']")
     || !$base->xpath("menus//dashlet[class='CloudClassicLoadBalancer']")
     || !$model->xpath("classes/class[@id='CloudClassicLoadBalancer']/fields/field[@id='ip_address' and @_delta='delete']")
     || !$model->xpath("classes/class[@id='CloudClassicLoadBalancer']/fields/field[@id='ip_address_id' and target_class='IPAddress']")) {

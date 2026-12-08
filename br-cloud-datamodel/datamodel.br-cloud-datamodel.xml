@@ -207,8 +207,53 @@
                     </complementary_attributes>
                 </naming>
                 <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
             </properties>
             <fields>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                <decoration_classes/>
+              </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                <decoration_classes/>
+              </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                <decoration_classes/>
+              </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes />
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
                 <field id="cloud_id" xsi:type="AttributeExternalKey">
                     <sql>cloud_id</sql>
                     <target_class>Cloud</target_class>
@@ -239,6 +284,9 @@
                                         </item>
                                         <item id="org_id">
                                             <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
                                         </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
@@ -301,6 +349,9 @@
                         <item id="org_id">
                             <rank>20</rank>
                         </item>
+                        <item id="status">
+                            <rank>25</rank>
+                        </item>
                         <item id="business_criticity">
                             <rank>30</rank>
                         </item>
@@ -325,6 +376,9 @@
                         </item>
                         <item id="cloud_id">
                             <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
                         </item>
                     </items>
                 </default_search>
@@ -578,9 +632,6 @@
                         <attribute id="provider_resource_id" />
                     </attributes>
                 </reconciliation>
-                <obsolescence>
-                    <condition><![CDATA[status = 'obsolete']]></condition>
-                </obsolescence>
                 <uniqueness_rules>
                     <rule id="lan_id_in_cloud">
                         <attributes>
@@ -592,48 +643,6 @@
                 </uniqueness_rules>
             </properties>
             <fields>
-                <field id="status" xsi:type="AttributeEnum">
-                    <sql>status</sql>
-                    <values>
-                        <value id="implementation">
-                            <code>implementation</code>
-                            <rank>10</rank>
-                            <style>
-                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
-                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
-                <decoration_classes/>
-              </style>
-                        </value>
-                        <value id="production">
-                            <code>production</code>
-                            <rank>20</rank>
-                            <style>
-                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
-                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
-                <decoration_classes/>
-              </style>
-                        </value>
-                        <value id="obsolete">
-                            <code>obsolete</code>
-                            <rank>30</rank>
-                            <style>
-                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
-                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
-                <decoration_classes/>
-              </style>
-                        </value>
-                    </values>
-                    <default_style>
-                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
-                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
-                    </default_style>
-                    <sort_type>rank</sort_type>
-                    <default_value>implementation</default_value>
-                    <is_null_allowed>false</is_null_allowed>
-                    <display_style>list</display_style>
-                    <tracking_level>all</tracking_level>
-                </field>
                 <field id="public" xsi:type="AttributeBoolean">
                     <sql>public</sql>
                     <default_value>false</default_value>
@@ -923,6 +932,9 @@
                                         <item id="org_id">
                                             <rank>20</rank>
                                         </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
                                         </item>
@@ -995,6 +1007,9 @@
                         </item>
                         <item id="provider_resource_id">
                             <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>35</rank>
                         </item>
                         <item id="business_criticity">
                             <rank>40</rank>
@@ -1358,14 +1373,12 @@
                     <sql>destination_cidr</sql>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
-                <field id="destination_port_start" xsi:type="AttributeString">
+                <field id="destination_port_start" xsi:type="AttributeInteger">
                     <sql>destination_port_start</sql>
-                    <validation_pattern>^[0-9]{0,5}$</validation_pattern>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
-                <field id="destination_port_end" xsi:type="AttributeString">
+                <field id="destination_port_end" xsi:type="AttributeInteger">
                     <sql>destination_port_end</sql>
-                    <validation_pattern>^[0-9]{0,5}$</validation_pattern>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
                 <field id="public_address_id" xsi:type="AttributeExternalKey">
@@ -1599,6 +1612,9 @@
                                         <item id="org_id">
                                             <rank>20</rank>
                                         </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
                                         </item>
@@ -1669,6 +1685,9 @@
                         <item id="provider_resource_id">
                             <rank>30</rank>
                         </item>
+                        <item id="status">
+                            <rank>35</rank>
+                        </item>
                         <item id="finalclass">
                             <rank>40</rank>
                         </item>
@@ -1731,6 +1750,9 @@
                                         </item>
                                         <item id="org_id">
                                             <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
                                         </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
@@ -1801,6 +1823,9 @@
                         </item>
                         <item id="org_id">
                             <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>25</rank>
                         </item>
                         <item id="business_criticity">
                             <rank>30</rank>
@@ -1875,6 +1900,9 @@
                                         <item id="org_id">
                                             <rank>20</rank>
                                         </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
                                         </item>
@@ -1947,6 +1975,9 @@
                         </item>
                         <item id="org_id">
                             <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>25</rank>
                         </item>
                         <item id="business_criticity">
                             <rank>30</rank>
@@ -2302,6 +2333,9 @@
                                         <item id="org_id">
                                             <rank>20</rank>
                                         </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
                                         </item>
@@ -2375,6 +2409,9 @@
                         <item id="org_id">
                             <rank>20</rank>
                         </item>
+                        <item id="status">
+                            <rank>25</rank>
+                        </item>
                         <item id="business_criticity">
                             <rank>30</rank>
                         </item>
@@ -2405,6 +2442,9 @@
                         </item>
                         <item id="provider_resource_id">
                             <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>35</rank>
                         </item>
                         <item id="listener_lan_id">
                             <rank>40</rank>
@@ -2481,6 +2521,9 @@
                                         </item>
                                         <item id="org_id">
                                             <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
                                         </item>
                                         <item id="business_criticity">
                                             <rank>40</rank>
@@ -2595,15 +2638,330 @@
                     </rule>
                 </uniqueness_rules>
             </properties>
-            <fields />
+            <fields>
+                <field id="rules_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudApplicationLoadBalancerForwardingRule</linked_class>
+                    <ext_key_to_me>load_balancer_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                </field>
+            </fields>
             <methods />
-            <presentation />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="cloud_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="listener_lan_id">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="backend_lan_id">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="listener_addresses_list">
+                            <rank>60</rank>
+                        </item>
+                        <item id="backend_addresses_list">
+                            <rank>70</rank>
+                        </item>
+                        <item id="rules_list">
+                            <rank>80</rank>
+                        </item>
+                    </items>
+                </details>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="forwarding_rule">
+                            <attribute>rules_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="CloudApplicationLoadBalancerForwardingRule" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerForwardingRule</name>
+                <file>src/Model/_CloudLoadBalancerForwardingRule.php</file>
+            </php_parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_alb_forwarding_rule</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                </naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="load_balancer_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="rule_on_balancer">
+                        <attributes>
+                            <attribute id="load_balancer_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="name" xsi:type="AttributeString">
+                    <sql>name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="load_balancer_id" xsi:type="AttributeExternalKey">
+                    <sql>load_balancer_id</sql>
+                    <target_class>CloudApplicationLoadBalancer</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>load_balancer_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="listener_address_id" xsi:type="AttributeExternalKey">
+                    <sql>listener_address_id</sql>
+                    <target_class>CloudNetworkLoadBalancerListenerAddress</target_class>
+                    <allow_target_creation>false</allow_target_creation>
+                    <filter>SELECT CloudNetworkLoadBalancerListenerAddress WHERE load_balancer_id = :this-&gt;load_balancer_id</filter>
+                    <dependencies>
+                        <attribute id="load_balancer_id" />
+                    </dependencies>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="listener_port" xsi:type="AttributeInteger">
+                    <sql>listener_port</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="protocol" xsi:type="AttributeEnum">
+                    <sql>protocol</sql>
+                    <values>
+                        <value id="http">
+                            <code>http</code>
+                        </value>
+                        <value id="https">
+                            <code>https</code>
+                        </value>
+                    </values>
+                    <default_value>http</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="http_rules_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudApplicationLoadBalancerHttpRule</linked_class>
+                    <ext_key_to_me>forwarding_rule_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckForwardingRule">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckForwardingRule</callback>
+                </event_listener>
+            </event_listeners>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="load_balancer_id">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Cloud:Provider">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_resource_id">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudApplicationLoadBalancerForwardingRule:Listener">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="listener_address_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="listener_port">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="protocol">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="http_rules_list">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="load_balancer_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="listener_address_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="listener_port">
+                            <rank>60</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="load_balancer_id">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="load_balancer_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="listener_address_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="listener_port">
+                            <rank>30</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="http_rule">
+                            <attribute>http_rules_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
         </class>
         <class id="CloudNetworkLoadBalancerForwardingRule" _delta="define">
             <parent>cmdbAbstractObject</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerForwardingRule</name>
-                <file>src/Model/_CloudNetworkLoadBalancerForwardingRule.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerForwardingRule</name>
+                <file>src/Model/_CloudLoadBalancerForwardingRule.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
@@ -2844,8 +3202,8 @@
         <class id="CloudNetworkLoadBalancerRuleTarget" _delta="define">
             <parent>cmdbAbstractObject</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerRuleTarget</name>
-                <file>src/Model/_CloudNetworkLoadBalancerRuleTarget.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerTarget</name>
+                <file>src/Model/_CloudLoadBalancerTarget.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
@@ -3880,9 +4238,6 @@
                         <attribute id="provider_resource_id" />
                     </attributes>
                 </reconciliation>
-                <obsolescence>
-                    <condition><![CDATA[status = 'obsolete']]></condition>
-                </obsolescence>
                 <uniqueness_rules>
                     <rule id="classic_balancer_id_in_cloud">
                         <attributes>
@@ -3894,48 +4249,6 @@
                 </uniqueness_rules>
             </properties>
             <fields>
-                <field id="status" xsi:type="AttributeEnum">
-                    <sql>status</sql>
-                    <values>
-                        <value id="implementation">
-                            <code>implementation</code>
-                            <rank>10</rank>
-                            <style>
-                              <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
-                              <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
-                              <decoration_classes/>
-                            </style>
-                        </value>
-                        <value id="production">
-                            <code>production</code>
-                            <rank>20</rank>
-                            <style>
-                              <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
-                              <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
-                              <decoration_classes/>
-                            </style>
-                        </value>
-                        <value id="obsolete">
-                            <code>obsolete</code>
-                            <rank>30</rank>
-                            <style>
-                              <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
-                              <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
-                              <decoration_classes/>
-                            </style>
-                        </value>
-                    </values>
-                    <default_style>
-                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
-                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
-                    </default_style>
-                    <sort_type>rank</sort_type>
-                    <default_value>implementation</default_value>
-                    <is_null_allowed>false</is_null_allowed>
-                    <display_style>list</display_style>
-                    <tracking_level>all</tracking_level>
-                </field>
                 <field id="ip_address" xsi:type="AttributeIPAddress">
                     <sql>ip_address</sql>
                     <is_null_allowed>true</is_null_allowed>
@@ -4202,6 +4515,613 @@
                 </list>
             </presentation>
         </class>
+        <class id="CloudLoadBalancerTargetGroup" _delta="define">
+            <parent>FunctionalCI</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_lb_target_group</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="name" />
+                    </attributes>
+                </naming>
+                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="org_id" />
+                        <attribute id="provider_resource_id" />
+                    </attributes>
+                </reconciliation>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
+                <uniqueness_rules>
+                    <rule id="target_group_in_org">
+                        <attributes>
+                            <attribute id="org_id" />
+                            <attribute id="provider_resource_id" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes />
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
+                <field id="algorithm" xsi:type="AttributeEnum">
+                    <sql>algorithm</sql>
+                    <values>
+                        <value id="round_robin">
+                            <code>round_robin</code>
+                        </value>
+                        <value id="least_connection">
+                            <code>least_connection</code>
+                        </value>
+                        <value id="random">
+                            <code>random</code>
+                        </value>
+                        <value id="source_ip">
+                            <code>source_ip</code>
+                        </value>
+                    </values>
+                    <default_value>round_robin</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="protocol" xsi:type="AttributeString">
+                    <sql>protocol</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="protocol_version" xsi:type="AttributeString">
+                    <sql>protocol_version</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="used_by_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudApplicationLoadBalancerHttpRule</linked_class>
+                    <ext_key_to_me>target_group_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                </field>
+                <field id="targets_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudLoadBalancerTargetGroupMember</linked_class>
+                    <ext_key_to_me>target_group_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                </field>
+            </fields>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="algorithm"><rank>30</rank></item>
+                                        <item id="protocol"><rank>40</rank></item>
+                                        <item id="protocol_version"><rank>50</rank></item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="used_by_list">
+                            <rank>60</rank>
+                        </item>
+                        <item id="targets_list">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>40</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>50</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>70</rank>
+                        </item>
+                        <item id="algorithm"><rank>80</rank></item>
+                        <item id="protocol"><rank>90</rank></item>
+                        <item id="protocol_version"><rank>100</rank></item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>60</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>70</rank>
+                        </item>
+                        <item id="algorithm"><rank>80</rank></item>
+                        <item id="protocol"><rank>90</rank></item>
+                        <item id="protocol_version"><rank>100</rank></item>
+                    </items>
+                </list>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="http_rule">
+                            <attribute>used_by_list</attribute>
+                        </neighbour>
+                        <neighbour id="group_member">
+                            <attribute>targets_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="CloudLoadBalancerTargetGroupMember" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerTarget</name>
+                <file>src/Model/_CloudLoadBalancerTarget.php</file>
+            </php_parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_lb_group_member</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming>
+                    <attributes>
+                        <attribute id="address" />
+                        <attribute id="port" />
+                    </attributes>
+                </naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="target_group_id" />
+                        <attribute id="address" />
+                        <attribute id="port" />
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="endpoint_in_group">
+                        <attributes>
+                            <attribute id="target_group_id" />
+                            <attribute id="address" />
+                            <attribute id="port" />
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="target_group_id" xsi:type="AttributeExternalKey">
+                    <sql>target_group_id</sql>
+                    <target_class>CloudLoadBalancerTargetGroup</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>target_group_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="address" xsi:type="AttributeString">
+                    <sql>address</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="port" xsi:type="AttributeInteger">
+                    <sql>port</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="weight" xsi:type="AttributeInteger">
+                    <sql>weight</sql>
+                    <default_value>1</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="maintenance_enabled" xsi:type="AttributeEnum">
+                    <sql>maintenance_enabled</sql>
+                    <values>
+                        <value id="enabled"><code>enabled</code></value>
+                        <value id="disabled"><code>disabled</code></value>
+                    </values>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckTargetEndpoint">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckTargetEndpoint</callback>
+                </event_listener>
+                <event_listener id="CheckTargetLiteral">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckTargetLiteral</callback>
+                </event_listener>
+            </event_listeners>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="org_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="target_group_id">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudLoadBalancerTargetGroupMember:Endpoint">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="address">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="port">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="weight">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="maintenance_enabled">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="target_group_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="address">
+                            <rank>30</rank>
+                        </item>
+                        <item id="port">
+                            <rank>40</rank>
+                        </item>
+                        <item id="weight">
+                            <rank>50</rank>
+                        </item>
+                        <item id="maintenance_enabled">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="target_group_id">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="target_group_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="address">
+                            <rank>20</rank>
+                        </item>
+                        <item id="port">
+                            <rank>30</rank>
+                        </item>
+                        <item id="weight">
+                            <rank>40</rank>
+                        </item>
+                        <item id="maintenance_enabled">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="CloudApplicationLoadBalancerHttpRule" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudApplicationLoadBalancerHttpRule</name>
+                <file>src/Model/_CloudApplicationLoadBalancerHttpRule.php</file>
+            </php_parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_alb_http_rule</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field />
+                <naming><attributes><attribute id="name" /></attributes></naming>
+                <order>
+                    <columns>
+                        <column id="position" ascending="true" />
+                        <column id="name" ascending="true" />
+                    </columns>
+                </order>
+                <reconciliation>
+                    <attributes><attribute id="forwarding_rule_id" /><attribute id="name" /></attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="name_on_forwarding_rule">
+                        <attributes><attribute id="forwarding_rule_id" /><attribute id="name" /></attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="name" xsi:type="AttributeString">
+                    <sql>name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="forwarding_rule_id" xsi:type="AttributeExternalKey">
+                    <sql>forwarding_rule_id</sql>
+                    <target_class>CloudApplicationLoadBalancerForwardingRule</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="org_id" xsi:type="AttributeExternalField">
+                    <extkey_attcode>forwarding_rule_id</extkey_attcode>
+                    <target_attcode>org_id</target_attcode>
+                </field>
+                <field id="position" xsi:type="AttributeInteger">
+                    <sql>position</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="action" xsi:type="AttributeEnum">
+                    <sql>action</sql>
+                    <values>
+                        <value id="forward"><code>forward</code></value>
+                        <value id="redirect"><code>redirect</code></value>
+                        <value id="static"><code>static</code></value>
+                    </values>
+                    <default_value>forward</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="conditions" xsi:type="AttributeText">
+                    <sql>conditions</sql>
+                    <format>text</format>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="target_group_id" xsi:type="AttributeExternalKey">
+                    <sql>target_group_id</sql>
+                    <target_class>CloudLoadBalancerTargetGroup</target_class>
+                    <allow_target_creation>false</allow_target_creation>
+                    <is_null_allowed>true</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="redirect_location" xsi:type="AttributeText">
+                    <sql>redirect_location</sql>
+                    <format>text</format>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="status_code" xsi:type="AttributeInteger">
+                    <sql>status_code</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckHttpRule">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckHttpRule</callback>
+                </event_listener>
+            </event_listeners>
+            <methods />
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name"><rank>10</rank></item>
+                                        <item id="org_id"><rank>20</rank></item>
+                                        <item id="forwarding_rule_id"><rank>30</rank></item>
+                                        <item id="position"><rank>40</rank></item>
+                                        <item id="conditions"><rank>50</rank></item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudApplicationLoadBalancerHttpRule:Action">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="action"><rank>10</rank></item>
+                                        <item id="target_group_id"><rank>20</rank></item>
+                                        <item id="redirect_location"><rank>30</rank></item>
+                                        <item id="status_code"><rank>40</rank></item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name"><rank>10</rank></item>
+                        <item id="org_id"><rank>20</rank></item>
+                        <item id="forwarding_rule_id"><rank>30</rank></item>
+                        <item id="position"><rank>40</rank></item>
+                        <item id="action"><rank>50</rank></item>
+                        <item id="target_group_id"><rank>60</rank></item>
+                        <item id="status_code"><rank>70</rank></item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname"><rank>10</rank></item>
+                        <item id="forwarding_rule_id"><rank>20</rank></item>
+                        <item id="action"><rank>30</rank></item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="position"><rank>10</rank></item>
+                        <item id="name"><rank>20</rank></item>
+                        <item id="action"><rank>30</rank></item>
+                        <item id="conditions"><rank>40</rank></item>
+                        <item id="target_group_id"><rank>50</rank></item>
+                        <item id="redirect_location"><rank>60</rank></item>
+                        <item id="status_code"><rank>70</rank></item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
     </classes>
     <menus>
         <menu id="ConfigManagementOverview" xsi:type="DashboardMenuNode" _delta="must_exist">
@@ -4235,6 +5155,11 @@
                                 _delta="define">
                                 <rank>18</rank>
                                 <class>CloudApplicationLoadBalancer</class>
+                            </dashlet>
+                            <dashlet id="CloudLoadBalancerTargetGroup" xsi:type="DashletBadge"
+                                _delta="define">
+                                <rank>19</rank>
+                                <class>CloudLoadBalancerTargetGroup</class>
                             </dashlet>
                             <dashlet id="CloudBlockVolume" xsi:type="DashletBadge" _delta="define">
                                 <rank>14</rank>

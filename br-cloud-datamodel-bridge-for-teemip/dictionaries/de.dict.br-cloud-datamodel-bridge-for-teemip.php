@@ -33,4 +33,5 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudDatabaseService/Attribute:ipaddress_id' => 'Hostadresse',
     'Class:CloudDatabaseService/Attribute:ipaddress_id+' => 'IPv4- oder IPv6-Adresse des Datenbankdienstes.',
     'Class:CloudClassicLoadBalancer/Attribute:ip_address_id' => 'IP-Adresse',
+    'Class:CloudLoadBalancerTargetGroupMember/Attribute:ipaddress_id' => 'Zieladresse',
 ]);

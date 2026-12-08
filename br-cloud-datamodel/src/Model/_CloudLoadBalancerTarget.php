@@ -6,8 +6,8 @@ use Combodo\iTop\Service\Events\EventData;
 use cmdbAbstractObject;
 use Dict;
 
-/** Validate the endpoint of a forwarding rule target. */
-class _CloudNetworkLoadBalancerRuleTarget extends cmdbAbstractObject
+/** Validate the endpoint and configured weight of a load balancer target. */
+class _CloudLoadBalancerTarget extends cmdbAbstractObject
 {
     /** Validate the target port and traffic weight. */
     public function CheckTargetEndpoint(EventData $event)
@@ -15,7 +15,7 @@ class _CloudNetworkLoadBalancerRuleTarget extends cmdbAbstractObject
         $port = (int) $this->Get('port');
         $weight = (int) $this->Get('weight');
         if ($port < 1 || $port > 65535 || $weight < 0 || $weight > 256) {
-            $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerRuleTarget/Check:InvalidEndpoint'));
+            $this->AddCheckIssue(Dict::S('Class:' . get_class($this) . '/Check:InvalidEndpoint'));
         }
     }
 
@@ -24,7 +24,7 @@ class _CloudNetworkLoadBalancerRuleTarget extends cmdbAbstractObject
     {
         $address = (string) $this->Get('address');
         if (filter_var($address, FILTER_VALIDATE_IP) === false || inet_ntop(inet_pton($address)) !== $address) {
-            $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerRuleTarget/Check:InvalidAddress'));
+            $this->AddCheckIssue(Dict::S('Class:' . get_class($this) . '/Check:InvalidAddress'));
         }
     }
 }

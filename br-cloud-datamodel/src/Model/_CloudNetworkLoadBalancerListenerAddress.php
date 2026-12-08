@@ -17,11 +17,14 @@ class _CloudNetworkLoadBalancerListenerAddress extends cmdbAbstractObject
         if ($this->IsNew() || (int) $this->Get('load_balancer_id') === (int) $this->GetOriginal('load_balancer_id')) {
             return;
         }
-        $search = DBObjectSearch::FromOQL('SELECT CloudNetworkLoadBalancerForwardingRule WHERE listener_address_id = :id');
-        $search->AllowAllData();
-        $rules = new DBObjectSet($search, [], ['id' => $this->GetKey()]);
-        if ($rules->Count() > 0) {
-            $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerListenerAddress/Check:ListenerInUse'));
+        foreach (['CloudNetworkLoadBalancerForwardingRule', 'CloudApplicationLoadBalancerForwardingRule'] as $class) {
+            $search = DBObjectSearch::FromOQL("SELECT $class WHERE listener_address_id = :id");
+            $search->AllowAllData();
+            $rules = new DBObjectSet($search, [], ['id' => $this->GetKey()]);
+            if ($rules->Count() > 0) {
+                $this->AddCheckIssue(Dict::S('Class:CloudNetworkLoadBalancerListenerAddress/Check:ListenerInUse'));
+                return;
+            }
         }
     }
 }

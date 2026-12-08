@@ -16,7 +16,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/snapshots` |Volume snapshots |Report only
 |`/backupunits` |Backup units |Report only
 |`/templates` |Hardware templates (reference) |Report only
-|`/targetgroups` |Forwarding target groups |Report only
+|`/targetgroups` |Forwarding target groups |Target group CIs and endpoint memberships, including unused groups
 |`/pccs` |Private Cross Connects |CloudPrivateCrossConnect
 |`/k8s` |Kubernetes clusters |Report only
 |`/images` |Public catalog and private images (mixed) |Boot image evidence for VM OS initialization
@@ -27,7 +27,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters/{datacenterId}/loadbalancers` |Classic load balancers |Classic Load Balancer CIs and optional IPAM hosts
 |`/datacenters/{datacenterId}/natgateways` |NAT gateway topology |NAT topology and optional IPAM hosts
 |`/datacenters/{datacenterId}/networkloadbalancers` |Network load balancer topology |NLB topology and optional IPAM hosts
-|`/datacenters/{datacenterId}/applicationloadbalancers` |Application load balancers |Report only
+|`/datacenters/{datacenterId}/applicationloadbalancers` |Application load balancers |Managed ALB CIs, listener and backend address assignments
 |`/datacenters/{datacenterId}/securitygroups` |Security groups |Report only
 |`/k8s/{k8sClusterId}/nodepools/{nodepoolId}/nodes` |Nodes in one node pool |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/volumes` |Server-to-volume attachments |Native VM and block volume links
@@ -39,7 +39,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/flowlogs` |NAT flow logs |Report only
 |`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/forwardingrules` |Network balancer forwarding rules |Native forwarding rule and target membership sources
 |`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/flowlogs` |Network balancer flow logs |Report only
-|`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/forwardingrules` |Application balancer forwarding rules |Report only
+|`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/forwardingrules` |Application balancer forwarding rules |HTTP and HTTPS listeners, ordered actions, match conditions and target group references
 |`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/flowlogs` |Application balancer flow logs |Report only
 |`/datacenters/{datacenterId}/securitygroups/{securityGroupId}/rules` |Security group rules |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/nics/{nicId}/firewallrules` |NIC firewall rules |Report only
