@@ -57,7 +57,7 @@ if ($bridgeMetadata['dependencies'] !== ["$name/$version", 'teemip-ip-mgmt/3.3.1
     throw new RuntimeException('Unexpected optional bridge registration.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
-foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {
+foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudApplicationLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {
     $badges = $base->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']"
         . "/dashlets/dashlet[class='$class']");
     if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
@@ -143,12 +143,14 @@ if ($resourceId === null || (string) $resourceId->attributes('xsi', true)->type 
 }
 $gateway = $base->xpath("classes/class[@id='CloudNatGateway' and parent='CloudNetworkResource']")[0] ?? null;
 $cloud = $base->xpath("classes/class[@id='Cloud']")[0];
-$gateways = $cloud->xpath("fields/field[@id='cloud_nat_gateways_list']")[0] ?? null;
-if ($gateway === null || $gateways === null
-    || (string) $gateways->attributes('xsi', true)->type !== 'AttributeLinkedSet'
-    || (string) $gateways->linked_class !== 'CloudNatGateway' || (string) $gateways->ext_key_to_me !== 'cloud_id'
-    || !$cloud->xpath("presentation/details/items/item[@id='cloud_nat_gateways_list']")) {
-    throw new RuntimeException('The Cloud details must list its NAT gateways through their Cloud reference.');
+$resources = $cloud->xpath("fields/field[@id='cloud_network_resources_list']")[0] ?? null;
+if ($gateway === null || $resources === null
+    || (string) $resources->attributes('xsi', true)->type !== 'AttributeLinkedSet'
+    || (string) $resources->linked_class !== 'CloudNetworkResource' || (string) $resources->ext_key_to_me !== 'cloud_id'
+    || (string) $resources->edit_mode !== 'none'
+    || !$cloud->xpath("presentation/details/items/item[@id='cloud_network_resources_list']")
+    || array_map('strval', $network->xpath('presentation/list/items/item/@id')) !== ['finalclass']) {
+    throw new RuntimeException('The read-only Cloud resource tab must show the linked name and concrete resource class.');
 }
 $parent = $network->xpath("fields/field[@id='cloud_id' and target_class='Cloud' and is_null_allowed='false']")[0] ?? null;
 $id = $network->xpath("fields/field[@id='provider_resource_id' and is_null_allowed='false']")[0] ?? null;
@@ -352,27 +354,35 @@ foreach ([$assignment, $publicAddress] as $class) {
     }
 }
 $nlbClass = 'CloudNetworkLoadBalancer';
-$nlb = $base->xpath("classes/class[@id='$nlbClass' and parent='CloudNetworkResource']")[0] ?? null;
-$nlbList = $cloud->xpath("fields/field[@id='cloud_network_load_balancers_list']")[0] ?? null;
-if ($nlb === null || (string) $nlbList?->linked_class !== $nlbClass || (string) $nlbList?->ext_key_to_me !== 'cloud_id'
-    || !$cloud->xpath("presentation/details/items/item[@id='cloud_network_load_balancers_list']")) {
-    throw new RuntimeException('Each Cloud must list its network load balancers.');
+$managed = $base->xpath("classes/class[@id='CloudManagedLoadBalancer' and parent='CloudNetworkResource' and properties/abstract='true']")[0] ?? null;
+$nlb = $base->xpath("classes/class[@id='$nlbClass']")[0];
+if ($managed === null || $managed->xpath("fields/field[@id='rules_list']")) {
+    throw new RuntimeException('The managed balancer parent must share only the network configuration.');
 }
-foreach (['reconciliation', 'uniqueness_rules/rule[is_blocking="true"]'] as $path) {
-    if (array_map('strval', $nlb->xpath("properties/$path/attributes/attribute/@id")) !== ['cloud_id', 'provider_resource_id']) {
-        throw new RuntimeException('The load balancer ID must be scoped to its Cloud.');
+foreach ([$nlbClass, 'CloudApplicationLoadBalancer'] as $class) {
+    $subclass = $base->xpath("classes/class[@id='$class' and parent='CloudManagedLoadBalancer']")[0] ?? null;
+    if ($subclass === null) {
+        throw new RuntimeException("$class must inherit from the managed load balancer.");
+    }
+    foreach (['reconciliation', 'uniqueness_rules/rule[is_blocking="true"]'] as $path) {
+        if (array_map('strval', $subclass->xpath("properties/$path/attributes/attribute/@id")) !== ['cloud_id', 'provider_resource_id']) {
+            throw new RuntimeException("The $class ID must be scoped to its Cloud.");
+        }
     }
 }
 foreach (['listener', 'backend'] as $role) {
     $class = $nlbClass . ucfirst($role) . 'Address';
-    $lan = $nlb->xpath("fields/field[@id='{$role}_lan_id' and target_class='CloudLan' and is_null_allowed='false']")[0] ?? null;
-    $list = $nlb->xpath("fields/field[@id='{$role}_addresses_list']")[0] ?? null;
+    $lan = $managed->xpath("fields/field[@id='{$role}_lan_id' and target_class='CloudLan' and is_null_allowed='false']")[0] ?? null;
+    $list = $managed->xpath("fields/field[@id='{$role}_addresses_list']")[0] ?? null;
     if ((string) $lan?->filter !== 'SELECT CloudLan WHERE cloud_id = :this->cloud_id'
         || (string) $list?->linked_class !== $class || (string) $list?->ext_key_to_me !== 'load_balancer_id'
-        || !$nlb->xpath("presentation/details/items/item[@id='{$role}_addresses_list']")) {
+        || !$managed->xpath("presentation/details/items/item[@id='{$role}_addresses_list']")) {
         throw new RuntimeException("Invalid load balancer LAN or address list for $role.");
     }
     $assignment = $base->xpath("classes/class[@id='$class']")[0];
+    if (!$assignment->xpath("fields/field[@id='load_balancer_id' and target_class='CloudManagedLoadBalancer']")) {
+        throw new RuntimeException("$class must accept either concrete managed balancer.");
+    }
     $ipam = $model->xpath("classes/class[@id='$class']")[0];
     foreach (['reconciliation', 'uniqueness_rules/rule'] as $path) {
         if (array_map('strval', $assignment->xpath("properties/$path/attributes/attribute/@id")) !== ['load_balancer_id', 'address']
@@ -386,6 +396,9 @@ foreach (['listener', 'backend'] as $role) {
     }
 }
 $forward = $base->xpath("classes/class[@id='CloudNetworkLoadBalancerForwardingRule']")[0];
+if (!$forward->xpath("fields/field[@id='load_balancer_id' and target_class='CloudNetworkLoadBalancer']")) {
+    throw new RuntimeException('Existing forwarding rules must accept only a network load balancer as owner.');
+}
 $protocol = $forward->xpath("fields/field[@id='protocol']")[0];
 if (array_map('strval', $protocol->xpath('values/value/code')) !== ['tcp', 'http'] || (string) $protocol->default_value !== 'tcp') {
     throw new RuntimeException('Forwarding rules must support TCP and HTTP with TCP as the default.');

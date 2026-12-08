@@ -54,6 +54,13 @@ The collector reads the rule lists for the gateways in the shared inventory. Aft
 
 Expose the rules on `CloudNatGateway.rules_list` as an `AttributeLinkedSet` via `nat_gateway_id`. The NAT rules tab shows name, type, protocol, source and destination CIDRs, destination port range and public translation address. https://docs.ionos.com/ansible/api/nat-gateway/modules/nat_gateway_rule[IONOS NAT gateway rule fields]
 
+[[cloud-managed-load-balancer]]
+=== Network attachments for managed load balancers (ALB-1)
+
+`CloudManagedLoadBalancer` extends `CloudNetworkResource`. Its two concrete children, `CloudNetworkLoadBalancer` and `CloudApplicationLoadBalancer`, share the required listener and backend LAN references. Both LANs belong to the owning Cloud. The same constraint applies when changing the balancer's Cloud or moving a LAN. Both roles participate in the native impact graph. Both types appear in the Cloud’s Network resources tab alongside its LANs, gateways and classic load balancers.
+
+The existing `CloudNetworkLoadBalancerListenerAddress` and `CloudNetworkLoadBalancerBackendAddress` records reference the managed parent through `load_balancer_id`. Each assignment remains visible on its owning balancer. Bare stores the host literal and the optional TeemIP bridge substitutes an address reference. NLB forwarding rules continue to reference the concrete NLB and a listener assignment on that NLB. The Classic Load Balancer inherits directly from `CloudNetworkResource` and uses <<cloud-classic-load-balancer,balanced NIC memberships>>.
+
 [[cloud-nlb-forwarding-rules]]
 === Network load balancer forwarding rules and targets (NLB-1)
 

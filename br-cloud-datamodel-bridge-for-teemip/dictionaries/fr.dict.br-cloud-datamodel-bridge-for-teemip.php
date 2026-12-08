@@ -27,6 +27,8 @@ Dict::Add('FR FR', 'French', 'Français', [
 
     'Class:CloudDatabaseService/Attribute:ipaddress_id' => 'Adresse hôte',
     'Class:CloudDatabaseService/Attribute:ipaddress_id+' => 'Adresse IPv4 ou IPv6 du service de base de données.',
+    'Class:CloudNetworkLoadBalancerListenerAddress/Attribute:ipaddress_id' => 'Adresse hôte',
+    'Class:CloudNetworkLoadBalancerBackendAddress/Attribute:ipaddress_id' => 'Adresse hôte',
     'Class:CloudNetworkLoadBalancerRuleTarget/Attribute:ipaddress_id' => 'Adresse cible',
     'Class:CloudClassicLoadBalancer/Attribute:ip_address_id' => 'Adresse IP',
 ]);

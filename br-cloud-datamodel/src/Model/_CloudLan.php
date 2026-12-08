@@ -18,7 +18,7 @@ class _CloudLan extends CloudNetworkResource
             return;
         }
         $search = DBObjectSearch::FromOQL(
-            'SELECT CloudNetworkLoadBalancer WHERE cloud_id != :cloud AND (listener_lan_id = :lan OR backend_lan_id = :lan)'
+            'SELECT CloudManagedLoadBalancer WHERE cloud_id != :cloud AND (listener_lan_id = :lan OR backend_lan_id = :lan)'
         );
         $search->AllowAllData();
         $balancers = new DBObjectSet($search, [], ['cloud' => $this->Get('cloud_id'), 'lan' => $this->GetKey()]);
