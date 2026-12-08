@@ -1,9 +1,13 @@
 <?php
+
 /**
  * Verify the Cloud data model's native iTop and TeemIP contracts in the disposable installation.
  *
- * The environment dispatcher starts this file in a separate PHP process.
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
+
+// The environment dispatcher starts this file in a separate PHP process.
 
 declare(strict_types=1);
 
@@ -18,9 +22,13 @@ use MetaModel;
 use RuntimeException;
 
 /**
- * Ensure both the runner and the installed iTop configuration target the reserved test database.
+ * Guard integration fixtures against running outside the disposable iTop database.
  *
- * @throws RuntimeException When the connection belongs to another environment.
+ * @param string $host Database hostname from the runner or the installed iTop configuration.
+ * @param string $name Database name to check against the reserved test database.
+ * @param string $user Database account to check against the reserved test user.
+ * @return void
+ * @throws RuntimeException If test mode is disabled or any connection value differs from the test configuration.
  */
 function requireTestDatabase(string $host, string $name, string $user): void
 {
@@ -266,10 +274,19 @@ $provider->Set('name', 'Example cloud provider');
 $provider->DBInsert();
 $providerId = $provider->GetKey();
 $details = MetaModel::FlattenZList(MetaModel::GetZListItems('Cloud', 'details'));
-$networkTabs = array_filter($details, static function (string $code): bool {
-    $field = MetaModel::GetAttributeDef('Cloud', $code);
-    return $field instanceof \AttributeLinkedSet && is_a($field->GetLinkedClass(), 'CloudNetworkResource', true);
-});
+$networkTabs = array_filter(
+    $details,
+    /**
+     * Select Cloud detail tabs that link to CloudNetworkResource or one of its subclasses.
+     *
+     * @param string $code Cloud attribute code from the flattened details presentation.
+     * @return bool True when the attribute is a linked set targeting the network resource hierarchy.
+     */
+    static function (string $code): bool {
+        $field = MetaModel::GetAttributeDef('Cloud', $code);
+        return $field instanceof \AttributeLinkedSet && is_a($field->GetLinkedClass(), 'CloudNetworkResource', true);
+    }
+);
 if (array_values($networkTabs) !== ['cloud_network_resources_list']
     || array_values(MetaModel::GetZListItems('CloudNetworkResource', 'list')) !== ['finalclass']
     || !in_array('provider_resource_id', $details, true)
@@ -567,7 +584,14 @@ $otherPublic->Set('nat_gateway_id', $otherGateway->GetKey());
 $otherPublic->Set($hostField, $hasBridge ? $hostIds['192.0.2.11'] : '192.0.2.11');
 $otherPublic->DBInsert();
 
-/** Build a detached test object for the specified NAT gateway and translation address. */
+/**
+ * Build an unsaved outbound TCP rule for NAT validation tests.
+ *
+ * @param int $gatewayId ID of the NAT gateway to assign to the rule.
+ * @param int $addressId ID of the public address assignment to validate against that gateway.
+ * @return \DBObject Unsaved CloudNatGatewayRule, ready for validation or insertion.
+ * @throws \CoreException If iTop cannot instantiate the rule or set a fixture attribute.
+ */
 function newNatRule(int $gatewayId, int $addressId): \DBObject
 {
     $rule = MetaModel::NewObject('CloudNatGatewayRule');
@@ -651,7 +675,15 @@ echo "NAT rules, scoped translation addresses, network filters and ports passed.
 require_once $root . 'core/simplegraph.class.inc.php';
 require_once $root . 'core/relationgraph.class.inc.php';
 
-/** Compare the direct Cloud and network CI neighbours returned by the iTop graph. */
+/**
+ * Compare the one-hop Cloud and CloudNetworkResource neighbours of a fixture by ID.
+ *
+ * @param \DBObject $source Object from which to traverse the native impacts relation.
+ * @param bool $down True to follow downstream impacts, false to follow upstream dependencies.
+ * @param list<\DBObject> $expected Expected neighbours in that direction, in any order.
+ * @return void
+ * @throws RuntimeException If the actual and expected sets of neighbour IDs differ.
+ */
 function assertNetworkNeighbours(\DBObject $source, bool $down, array $expected): void
 {
     $graph = $down ? MetaModel::GetRelatedObjectsDown('impacts', [$source], 1)
@@ -665,7 +697,16 @@ function assertNetworkNeighbours(\DBObject $source, bool $down, array $expected)
             }
         }
     }
-    $ids = array_map(static fn ($object): int => (int) $object->GetKey(), $expected);
+    $ids = array_map(
+        /**
+         * Extract the integer ID of an expected Cloud neighbour.
+         *
+         * @param \DBObject $object Expected object in the one-hop impacts graph.
+         * @return int Persistent iTop object ID.
+         */
+        static fn ($object): int => (int) $object->GetKey(),
+        $expected
+    );
     sort($actual);
     sort($ids);
     if ($ids !== $actual) {
@@ -700,7 +741,16 @@ if ($hasBridge) {
         $subnet->Reload();
         $lanIds = $subnet->Get('cloud_lans_list')->GetColumnAsArray('cloudlan_id', false);
         $up = MetaModel::GetRelatedObjectsUp('impacts', [$subnet], 1)->GetObjectsByClass()['CloudLan'] ?? [];
-        $parentIds = array_map(static fn ($parent) => $parent->GetKey(), $up);
+        $parentIds = array_map(
+            /**
+             * Read the key of a Cloud LAN in the subnet's upstream impacts graph.
+             *
+             * @param \CloudLan $parent LAN linked to the subnet.
+             * @return int|string Persistent LAN key as returned by iTop.
+             */
+            static fn ($parent) => $parent->GetKey(),
+            $up
+        );
         if (count($lanIds) !== 2 || count($parentIds) !== 2 || array_diff($sameNumberLanIds, $lanIds)
             || array_diff($sameNumberLanIds, $parentIds)) {
             throw new RuntimeException('Both linked LANs must appear in the subnet tab and its upstream graph.');
@@ -1013,7 +1063,18 @@ if (!$lanAttribute->IsNull($secondService->Get('cloud_lan_id'))
 }
 
 // Both VDCs use the same provider LAN number. Follow the selected CloudLan CI.
-[$firstLan, $secondLan] = array_map(static fn (int $id) => MetaModel::GetObject('CloudLan', $id), $sameNumberLanIds);
+[$firstLan, $secondLan] = array_map(
+    /**
+     * Load one of the LAN fixtures used to verify VDC-scoped database service placement.
+     *
+     * @param int $id Persistent CloudLan ID from the fixture set.
+     * @return \CloudLan The requested LAN.
+     * @throws \CoreException If the required LAN cannot be found.
+     * @throws \ArchivedObjectException If the LAN is archived and archive mode is disabled.
+     */
+    static fn (int $id) => MetaModel::GetObject('CloudLan', $id),
+    $sameNumberLanIds
+);
 $service->Set('cloud_lan_id', $firstLan->GetKey());
 $service->DBUpdate();
 $secondService->Set('cloud_lan_id', $secondLan->GetKey());

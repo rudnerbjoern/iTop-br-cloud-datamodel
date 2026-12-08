@@ -1,5 +1,11 @@
 <?php
-/** Register the optional provider-neutral storage model. */
+
+/**
+ * Register the optional provider-neutral storage model.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 SetupWebPage::AddModule(__FILE__, 'br-cloud-datamodel-storage/0.4.0', [
     'label' => 'Cloud integration with Storage Management',

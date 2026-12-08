@@ -1,5 +1,11 @@
 <?php
-/** French labels for managed cloud file storage. */
+
+/**
+ * French labels for managed cloud file storage.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 Dict::Add('FR FR', 'French', 'Français', [
     'Class:CloudNAS' => 'NAS cloud',

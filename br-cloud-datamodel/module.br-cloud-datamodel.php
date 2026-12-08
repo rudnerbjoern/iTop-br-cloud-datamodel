@@ -1,5 +1,11 @@
 <?php
-/** Register the provider-neutral Cloud inventory module for the native iTop model. */
+
+/**
+ * Register the provider-neutral Cloud inventory module for the native iTop model.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 SetupWebPage::AddModule(__FILE__, 'br-cloud-datamodel/0.4.0', [
     'label' => 'Cloud data model',

@@ -1,5 +1,11 @@
 <?php
-/** French labels for provider-neutral Cloud inventory. */
+
+/**
+ * French labels for provider-neutral Cloud inventory.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 Dict::Add('FR FR', 'French', 'Français', [
     'Cloud:Provider' => 'Fournisseur du nuage',

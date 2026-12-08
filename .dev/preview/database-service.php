@@ -1,8 +1,14 @@
 <?php
 
+/**
+ * Seed the managed database example in the dedicated local acceptance instance.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 declare(strict_types=1);
 
-/** Seed the managed database example in the dedicated local acceptance instance. */
 require '/var/www/html/approot.inc.php';
 require_once APPROOT.'application/startup.inc.php';
 
@@ -12,10 +18,17 @@ if (PHP_SAPI !== 'cli' || MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud
 }
 
 /**
- * Return the unique example or insert it with its initial values.
+ * Find a preview object by its key or insert it using the supplied defaults.
  *
- * @param array<string, int|string> $key
- * @param array<string, int|string> $defaults
+ * An existing MariaDB demo server with a recognized name is refreshed with the supplied
+ * name and software. Its status is initialized only if the stored status is empty.
+ *
+ * @param string $class iTop class of the preview object.
+ * @param array<string, int|string> $key Attribute values that together identify the object.
+ * @param array<string, int|string> $defaults Initial values. Key attributes take precedence on insertion.
+ * @return int Persistent ID of the existing or newly inserted object.
+ * @throws RuntimeException If more than one object matches the key.
+ * @throws CoreCannotSaveObjectException If iTop rejects insertion or update of the fixture.
  */
 function databaseExample(string $class, array $key, array $defaults): int
 {

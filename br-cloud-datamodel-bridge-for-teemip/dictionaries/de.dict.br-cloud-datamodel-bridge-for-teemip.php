@@ -1,5 +1,11 @@
 <?php
-/** German labels for Cloud network inventory links to TeemIP objects. */
+
+/**
+ * German labels for Cloud network inventory links to TeemIP objects.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:Cloud/Attribute:ip_objects_list' => 'IP-Blöcke und Subnetze',

@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Validate gateway changes for addresses used by NAT rules.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -8,10 +15,26 @@ use DBObjectSearch;
 use DBObjectSet;
 use Dict;
 
-/** Validate gateway changes for addresses used by NAT rules. */
+/**
+ * Gateway reassignment checks for public NAT addresses.
+ *
+ * Responsibilities:
+ *  - Check for rules that still reference a public address before it moves to another gateway.
+ *
+ * Notes:
+ *  - The lookup runs only when an existing address changes gateway.
+ */
 class _CloudNatGatewayPublicAddress extends cmdbAbstractObject
 {
-    /** Keep a translated address on its owning gateway while a NAT rule refers to it. */
+    /**
+     * Prevent a public address from moving to another NAT gateway while a rule still refers to it.
+     *
+     * New addresses and edits that keep the current gateway skip the rule lookup.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     * @throws \OQLException If iTop cannot parse the dependent-object query.
+     */
     public function CheckNatRuleGatewayOnMove(EventData $event)
     {
         if ($this->IsNew() || (int) $this->Get('nat_gateway_id') === (int) $this->GetOriginal('nat_gateway_id')) {

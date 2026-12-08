@@ -1,5 +1,11 @@
 <?php
-/** Exercise release preparation and the bridge dependency pin in memory. */
+
+/**
+ * Exercise release preparation and the bridge dependency pin in memory.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 
