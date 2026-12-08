@@ -1,5 +1,11 @@
 <?php
-/** Installed model checks for application listeners, HTTP routing and shared target groups. */
+
+/**
+ * Installed model checks for application listeners, HTTP routing and shared target groups.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 
@@ -10,9 +16,12 @@ use MetaModel;
 use RuntimeException;
 
 /**
- * Prepare an ALB fixture without persisting it so that invalid combinations can also be exercised.
+ * Build an unsaved routing fixture for validation or later insertion.
  *
- * @param array<string,mixed> $fields Attribute values in the installed model.
+ * @param string $class Instantiable iTop class of the fixture.
+ * @param array<string,mixed> $fields Attribute codes and values to assign to the new object.
+ * @return DBObject Unsaved object with the supplied values.
+ * @throws \CoreException If iTop cannot instantiate the class or assign an attribute.
  */
 function routingObject(string $class, array $fields): DBObject
 {
@@ -24,15 +33,27 @@ function routingObject(string $class, array $fields): DBObject
 }
 
 /**
- * Compare the exact direct neighbours of one class using iTop's installed impact graph.
+ * Compare the one-hop impacts graph with the expected objects of a single class.
  *
- * @param list<DBObject> $expected Expected neighbours in this direction.
+ * @param DBObject $source Object from which to traverse the impacts relation.
+ * @param bool $down True for downstream impacts, false for upstream dependencies.
+ * @param string $class Class whose objects are compared in the resulting graph.
+ * @param list<DBObject> $expected Expected neighbours of that class, in any order.
+ * @return void
+ * @throws RuntimeException If the actual and expected sets of neighbour IDs differ.
  */
 function assertRoutingNeighbours(DBObject $source, bool $down, string $class, array $expected): void
 {
     $graph = $down ? MetaModel::GetRelatedObjectsDown('impacts', [$source], 1)
         : MetaModel::GetRelatedObjectsUp('impacts', [$source], 1);
-    $ids = static fn (DBObject $object): int => (int) $object->GetKey();
+    $ids =
+        /**
+         * Extract an object's integer ID for the graph comparison.
+         *
+         * @param DBObject $object Expected or observed neighbour of the routing fixture.
+         * @return int Persistent iTop object ID.
+         */
+        static fn (DBObject $object): int => (int) $object->GetKey();
     $actualIds = array_map($ids, $graph->GetObjectsByClass()[$class] ?? []);
     $expectedIds = array_map($ids, $expected);
     sort($actualIds);
@@ -42,7 +63,16 @@ function assertRoutingNeighbours(DBObject $source, bool $down, string $class, ar
     }
 }
 
-/** Exercise endpoint identity, configuration, impact relations and independent IP ownership. */
+/**
+ * Exercise member identity, weight, maintenance, impact relations and deletion in the test database.
+ *
+ * @param DBObject $group Persisted target group used for the membership checks.
+ * @param string $hostField Installed endpoint field, either address or ipaddress_id.
+ * @param int|string $host IPv4 literal for address, or a TeemIP address object ID for ipaddress_id.
+ * @param int|string|null $ipv6Host IPv6 endpoint in the same representation, or null to skip the IPv6 case.
+ * @return void
+ * @throws RuntimeException If the model or the observed membership behaviour fails a test assertion.
+ */
 function verifyTargetGroupMembers(DBObject $group, string $hostField, int|string $host, int|string|null $ipv6Host): void
 {
     $class = 'CloudLoadBalancerTargetGroupMember';
@@ -141,7 +171,17 @@ function verifyTargetGroupMembers(DBObject $group, string $hostField, int|string
     echo "Target group member identity, IP address ownership, maintenance, weights and impact relations passed.\n";
 }
 
-/** Verify scoped ownership, stable routing identities, ordering and impact paths for both installed address models. */
+/**
+ * Exercise listener ownership, HTTP rule ordering, target groups and one-hop impacts in the installed model.
+ *
+ * @param DBObject $alb Persisted application load balancer used as the primary routing fixture.
+ * @param int $foreignLanId ID of a LAN in another Cloud used to check isolation between balancers.
+ * @param string $hostField Installed endpoint field, either address or ipaddress_id.
+ * @param int|string $host IPv4 literal for address, or a TeemIP address object ID for ipaddress_id.
+ * @param int|string|null $ipv6Host IPv6 endpoint in the same representation, or null to skip the IPv6 case.
+ * @return void
+ * @throws RuntimeException If a routing or target group assertion fails.
+ */
 function verifyApplicationRouting(DBObject $alb, int $foreignLanId, string $hostField, int|string $host, int|string|null $ipv6Host): void
 {
     $listenerClass = 'CloudApplicationLoadBalancerForwardingRule';

@@ -1,15 +1,38 @@
 <?php
 
+/**
+ * Validate the endpoint and configured weight of a load balancer target.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
 use cmdbAbstractObject;
 use Dict;
 
-/** Validate the endpoint and configured weight of a load balancer target. */
+/**
+ * Endpoint validation for managed load balancer targets.
+ *
+ * Responsibilities:
+ *  - Check the target port and traffic weight.
+ *  - Require a canonical IPv4 or IPv6 literal when the target uses a literal address.
+ *
+ * Notes:
+ *  - Ports start at 1. Weights include zero and can reach 256.
+ */
 class _CloudLoadBalancerTarget extends cmdbAbstractObject
 {
-    /** Validate the target port and traffic weight. */
+    /**
+     * Check that the target port is 1 through 65535 and the traffic weight is 0 through 256.
+     *
+     * Record an invalid value as a write-check issue on this target.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     */
     public function CheckTargetEndpoint(EventData $event)
     {
         $port = (int) $this->Get('port');
@@ -19,7 +42,14 @@ class _CloudLoadBalancerTarget extends cmdbAbstractObject
         }
     }
 
-    /** Require one canonical host address for each literal target identity. */
+    /**
+     * Check that the target address is a valid IPv4 or IPv6 host in canonical form.
+     *
+     * The TeemIP bridge uses an address reference and removes this literal-address check.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     */
     public function CheckTargetLiteral(EventData $event)
     {
         $address = (string) $this->Get('address');

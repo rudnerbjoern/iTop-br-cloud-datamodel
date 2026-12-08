@@ -1,15 +1,39 @@
 <?php
 
+/**
+ * Validate the configuration of an ordered application load balancer HTTP rule.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Model;
 
 use cmdbAbstractObject;
 use Combodo\iTop\Service\Events\EventData;
 use Dict;
 
-/** Validate the configuration of an ordered application load balancer HTTP rule. */
+/**
+ * Validation of ordered HTTP routing actions.
+ *
+ * Responsibilities:
+ *  - Require a positive rule position.
+ *  - Validate target group, redirect location and status code against the selected action.
+ *
+ * Notes:
+ *  - A redirect needs a location and a supported redirect code. A forward action needs a target group.
+ */
 class _CloudApplicationLoadBalancerHttpRule extends cmdbAbstractObject
 {
-    /** Ensure the rule has a positive position and the fields required by its action. */
+    /**
+     * Validate the rule position and the fields allowed for its HTTP action.
+     *
+     * Forwarding requires a target group. A redirect requires a location and redirect code.
+     * A static response requires a status code from 200 through 599.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     */
     public function CheckHttpRule(EventData $event): void
     {
         if ((int) $this->Get('position') < 1) {

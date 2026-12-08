@@ -1,5 +1,11 @@
 <?php
-/** German labels for provider-neutral Cloud inventory. */
+
+/**
+ * German labels for provider-neutral Cloud inventory.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Cloud:Provider' => 'Cloud-Anbieter',

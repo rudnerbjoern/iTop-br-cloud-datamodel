@@ -42,6 +42,23 @@ endif::arc42help[]
 * *Choose the address representation at Setup.* The base literal makes a gateway usable on a site without IPAM. The bridge substitutes an external key so operators can navigate to one shared host. Each installation has one authoritative endpoint field. Cloud address assignments store the host portion of an observed CIDR. Network masks belong to the native TeemIP blocks and subnets. <<vpn-deployment,Endpoint by installation>>
 * *Validate regional VPN lists independently.* A rejected list contributes no new rows. Other complete lists still supply inventory. A run with a rejected list reports the error, and missing observations retain their CIs. See <<vpn-partial,the partial import>>.
 
+[[sync-source-first-use]]
+=== Create native synchronization sources on first use (SYNC-1)
+
+An enabled IONOS collector may contribute rows when the selected products and installed iTop modules allow it. The launch sequence determines dependency order. Apply the following decision to every concrete source for CIs, catalogs, addresses and links. Shared sources combine their eligible consumers. For sources scoped to a parent, evaluate each parent separately.
+
+[cols="2,2,3",options="header"]
+|===
+|Evidence for the source in this run |Source absent in iTop |Source present in iTop
+|Importable rows in the source's verified scope |The Base creates the definition and synchronizes the rows. |Reuse the source and its replicas.
+|Authoritative empty inventory |Skip source creation. |Keep the source. Continue complete empty synchronizations under its existing withdrawal policy, including later runs after the full-load interval.
+|Incomplete, inaccessible or unresolved scope |Defer creation for the affected scope and report the reason. |Preserve the replicas for the affected scope. Independent scopes can continue under their documented coverage rules.
+|===
+
+Use the current synchronization snapshot and iTop's source definitions in the configured organization, provider, optional contract and applicable parent scope. A configuration-only run refreshes existing eligible definitions through the Base. It needs no IONOS inventory and creates no missing sources. A disabled collector or an unavailable target module leaves its sources untouched.
+
+The collector never deletes a source. An operator can delete an empty source in iTop. This removes its synchronization history and leaves the CIs in the CMDB. Subsequent empty or configuration-only runs leave the source absent. The next regular run with importable rows recreates it through the Base. Reconciliation and withdrawal continue to follow the <<collector-import-lifecycle,native import lifecycle>>.
+
 [[cloud-nat-gateway-rule]]
 === NAT gateway rules (NAT-1)
 
@@ -126,7 +143,7 @@ The model identifies a cluster by owning Cloud and provider resource ID. Native 
 
 The collector reads all pages of the selected regional cluster and share lists into the run's inventory. The cluster source uses the cluster UUID and reconciles the mandatory LAN in its owning VDC. On Bridge the shared host sources stage observed endpoint addresses before the NAS source. iTop reconciles an unambiguous host by friendly name. The storage bridge restricts addresses to the NAS organization. A different configured IPAM organization, unavailable IPv6 management or an unresolved address preserves the last confirmed assignment and allows the other cluster fields to synchronize. A complete cluster inventory places observed clusters in production and lets iTop mark an expired missing cluster obsolete. An incomplete cluster inventory preserves the last confirmed state.
 
-Each observed cluster has its own native share source. The share UUID identifies the replica and the destination. iTop resolves the observed cluster UUID submitted as `nas_id` through the native `NAS.provider_resource_id`. A rename therefore preserves the share. A complete share list, including an empty one, lets iTop expire withdrawn shares from that source. A failed page skips that cluster's share synchronization. When a cluster disappears, its share source stays idle and its shares inherit its obsolescence. A returning cluster UUID restores the original NAS to production. See link:{collector-src}/tests/nfs-import.php[installed synchronization scenarios].
+The first importable share creates a native share source scoped to its cluster. The share UUID identifies the replica and the destination. iTop resolves the observed cluster UUID submitted as `nas_id` through the native `NAS.provider_resource_id`. A rename therefore preserves the share. A complete share list, including an empty one, lets iTop expire withdrawn shares from that source. A failed page skips that cluster's share synchronization. When a cluster disappears, its share source stays idle and its shares inherit its obsolescence. A returning cluster UUID restores the original NAS to production. See link:{collector-src}/tests/nfs-import.php[installed synchronization scenarios].
 
 [[managed-database-service]]
 === Managed database services (DB-1)

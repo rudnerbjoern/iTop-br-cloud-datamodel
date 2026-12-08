@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Validate the managed file storage cluster's network connection.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Storage\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -7,10 +14,25 @@ use Dict;
 use MetaModel;
 use NAS;
 
-/** Validate the managed file storage cluster's network connection. */
+/**
+ * Cloud LAN validation for a managed file storage cluster.
+ *
+ * Responsibilities:
+ *  - Compare the service LAN's owning Cloud with the file storage cluster's Cloud.
+ *
+ * Notes:
+ *  - The LAN is optional. Validation runs when a LAN is selected.
+ */
 class _CloudNAS extends NAS
 {
-    /** Require the connected LAN to belong to the cluster's Cloud. */
+    /**
+     * Check that the selected service LAN belongs to the NAS cluster's Cloud.
+     *
+     * An unset LAN is valid. A LAN in a different Cloud adds a write-check issue.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     */
     public function CheckServiceLanCloud(EventData $event)
     {
         $lanId = (int) $this->Get('cloud_lan_id');

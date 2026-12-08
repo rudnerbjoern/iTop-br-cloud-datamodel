@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Validate LAN ownership when its Cloud changes.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -8,10 +15,26 @@ use DBObjectSearch;
 use DBObjectSet;
 use Dict;
 
-/** Validate LAN ownership when its Cloud changes. */
+/**
+ * Cloud reassignment checks for a LAN used by managed load balancers.
+ *
+ * Responsibilities:
+ *  - Check whether a Cloud reassignment would separate a LAN from a balancer using it.
+ *
+ * Notes:
+ *  - Both listener and backend LAN references participate in the check.
+ */
 class _CloudLan extends CloudNetworkResource
 {
-    /** Keep LANs in the same Cloud as the load balancers that use them. */
+    /**
+     * Check whether moving this LAN would separate a managed load balancer from its listener or backend LAN.
+     *
+     * Only an existing LAN whose Cloud changes needs the reference lookup.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     * @throws \OQLException If iTop cannot parse the dependent-object query.
+     */
     public function CheckLoadBalancerCloud(EventData $event)
     {
         if ($this->GetKey() <= 0 || (int) $this->GetOriginal('cloud_id') === (int) $this->Get('cloud_id')) {

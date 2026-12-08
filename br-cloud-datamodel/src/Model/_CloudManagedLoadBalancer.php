@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Validate the load balancer's LAN assignments.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -7,10 +14,25 @@ use CloudNetworkResource;
 use Dict;
 use MetaModel;
 
-/** Validate the load balancer's LAN assignments. */
+/**
+ * LAN ownership checks shared by managed load balancers.
+ *
+ * Responsibilities:
+ *  - Validate both the listener LAN and the backend LAN against the owning Cloud.
+ *
+ * Notes:
+ *  - Each populated LAN reference is checked independently.
+ */
 class _CloudManagedLoadBalancer extends CloudNetworkResource
 {
-    /** Require listener and backend LANs to belong to the load balancer's Cloud. */
+    /**
+     * Check that the selected listener and backend LANs belong to the balancer's Cloud.
+     *
+     * Report the first cross-Cloud assignment as a write-check issue.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     */
     public function CheckLoadBalancerLans(EventData $event)
     {
         $cloudId = (int) $this->Get('cloud_id');

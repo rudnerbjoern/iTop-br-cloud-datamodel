@@ -1,5 +1,11 @@
 <?php
-/** Validate the bundle descriptor, module registration and iTop data model schemas. */
+
+/**
+ * Validate the bundle descriptor, module registration and iTop data model schemas.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
 
 declare(strict_types=1);
 
@@ -33,9 +39,12 @@ final class RegistrationCapture
     public static array $metadata = [];
 
     /**
-     * Save the metadata for the registered module.
+     * Capture the latest module registration so the native test can inspect its setup metadata.
      *
-     * @param array<string,mixed> $metadata Setup parameters for the module.
+     * @param string $file Path supplied by the module registration. Accepted for setup API compatibility.
+     * @param string $id Module identifier and version. Accepted for setup API compatibility.
+     * @param array<string,mixed> $metadata Registration properties saved for the test assertions.
+     * @return void
      */
     public static function AddModule(string $file, string $id, array $metadata): void
     {
@@ -63,7 +72,16 @@ foreach ([CLOUD_STORAGE_MODULE => ['br-cloud-datamodel', 'itop-storage-mgmt'],
     CLOUD_STORAGE_TEEMIP_BRIDGE => ['br-cloud-datamodel', 'itop-storage-mgmt', 'teemip-ip-mgmt']] as $module => $prerequisites) {
     require "$root/$module/module.$module.php";
     $registration = RegistrationCapture::$metadata;
-    $selection = array_map(static fn (string $id): string => 'SetupInfo::ModuleIsSelected("' . $id . '")', $prerequisites);
+    $selection = array_map(
+        /**
+         * Build the installer predicate for a prerequisite module.
+         *
+         * @param string $id Module identifier to include in the selection expression.
+         * @return string PHP expression used in the expected auto_select setting.
+         */
+        static fn (string $id): string => 'SetupInfo::ModuleIsSelected("' . $id . '")',
+        $prerequisites
+    );
     $external = $module === CLOUD_STORAGE_MODULE ? 'itop-storage-mgmt/3.3.0' : 'teemip-ip-mgmt/3.3.1';
     [$externalId] = explode('/', $external);
     $parent = CLOUD_BUNDLED_DEPENDENCIES[$module][0];

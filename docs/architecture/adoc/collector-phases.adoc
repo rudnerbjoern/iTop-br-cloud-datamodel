@@ -8,7 +8,7 @@ The collector stages inventory through the <<collector-sync-interface,native iTo
 |Invocation |What happens
 |`php scripts/inventory.php` |Loads distributed IONOS parameters, then local overrides. Reads the selected inventory and saves both reports. Exit 0 means complete, 2 means a saved partial report, 1 means configuration, execution or persistence failed.
 |`php exec.php --collect_only` |Registers the shared inventory reader with Combodo Base. Saves the same two files and reports whether all selected scopes completed.
-|`php exec.php --configure_only` |Checks the target modules, organizations and connection; creates or updates the native synchronization sources and their attribute policies. Skips the provider fetch and inventory writes.
+|`php exec.php --configure_only` |Checks the target modules, organizations and connection and refreshes existing eligible definitions. See <<sync-source-first-use,source creation on first use>>.
 |`php exec.php` |Locks the shared staging directory, reads a fresh in-memory synchronization snapshot, validates required Compute scopes, stages the enabled native sources and runs the phases below. This mode uses the restricted synchronization plan.
 |`--dump_config_only`; `--synchro_only` |Configuration dumping returns before collector registration. Synchronization from previously staged data and combining collect-only with configure-only are rejected.
 |===
@@ -30,7 +30,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |1 · BRIonosVdcCollector |Configured customer and provider |VdcSync maps the VDC UUID, name, exact provider location and configured organizations for the native Cloud source. Maps `secAuthProtection` true/false to `ionos_sec_auth_protection` yes/no, omitted or null to unknown.
 |2 · BRIonosPrivateCrossConnectCollector |Configured customer |Synchronizes connections by provider UUID, including those with no LANs.
 |3 · BRIonosLanCollector |VDC and Private Cross Connect |LanSync maps each VDC-local LAN ID, name and public flag and supplies a production status for every observed LAN. The source submits the PCC UUID for native reconciliation of the optional cross connect and resolves the parent Cloud key; a blank name becomes `LAN <ID>`.
-|4 · BRIonosVdcIpv6AllocationCollector |VDC and IPv6 block sources, bridge and IPv6 Management |Registers a native source for each VDC observed during synchronization. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
+|4 · BRIonosVdcIpv6AllocationCollector |VDC and IPv6 block sources, bridge and IPv6 Management |Uses a source scoped to the VDC of the allocation. Stages the Cloud and IPv6 block as a `lnkCloudToIPObject` pair. See <<allocation-flow,the allocation flow>>.
 |5 · BRIonosOSFamilyCollector |Mapped VM image evidence |Synchronizes distinct native OS families by name.
 |6 · BRIonosOSVersionCollector |OS family |Synchronizes native versions by family and version name. See <<vm-boot-image-os,OS ownership and reconciliation>>.
 |7 · BRIonosVmCollector |VDC and enabled OS catalogs |Stages VDC UUID/server UUID rows under their resolved Cloud. New replicas match on name, customer and host. See <<vm-reservation-flow,the adoption sequence>>.
@@ -82,7 +82,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |55 · BRIonosAlbHttpRuleCollector |Forwarding rules and target groups |Imports named actions in evaluation order and references the group for a forward action.
 |56 · BRIonosAlbTargetGroupMemberCollector |Target groups; HTTP rules and IP sources on Bridge |Imports an endpoint's group, address, service port, weight and maintenance setting.
 |57 · BRIonosNfsClusterCollector |Storage module, Cloud, LAN and host address sources on Bridge |Imports managed NAS clusters and their service endpoints.
-|58 · BRIonosNfsShareCollector |NFS cluster source and a complete list for the observed cluster |Imports native file systems through a separate share source for each cluster.
+|58 · BRIonosNfsShareCollector |NFS cluster source and a complete list for the observed cluster |Imports native file systems through a share source scoped to their cluster.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.

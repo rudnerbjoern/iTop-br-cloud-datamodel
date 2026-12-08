@@ -1,8 +1,14 @@
 <?php
 
+/**
+ * Connect the Frankfurt transit LAN to its existing synthetic TeemIP subnet on the local preview.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 declare(strict_types=1);
 
-/** Connect the Frankfurt transit LAN to its existing synthetic TeemIP subnet on the local preview. */
 require '/var/www/html/approot.inc.php';
 require_once APPROOT.'application/startup.inc.php';
 
@@ -11,7 +17,14 @@ if (PHP_SAPI !== 'cli' || MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud
     throw new RuntimeException('Unexpected preview installation.');
 }
 
-/** Fetch one existing fixture and reject missing or ambiguous sample data. */
+/**
+ * Fetch the single existing preview fixture selected by an OQL query.
+ *
+ * @param string $query OQL selecting the expected fixture.
+ * @return DBObject The matching persistent object.
+ * @throws RuntimeException If the query selects zero or multiple objects.
+ * @throws OQLException If iTop cannot parse the query.
+ */
 function subnetPreviewObject(string $query): DBObject
 {
     $set = new DBObjectSet(DBObjectSearch::FromOQL($query));

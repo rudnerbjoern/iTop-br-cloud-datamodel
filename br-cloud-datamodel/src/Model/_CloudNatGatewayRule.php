@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Validate NAT rule configuration and address ownership.
+ *
+ * @copyright   Copyright (C) 2026 Björn Rudner
+ * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
+ */
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -7,10 +14,27 @@ use cmdbAbstractObject;
 use Dict;
 use MetaModel;
 
-/** Validate NAT rule configuration and address ownership. */
+/**
+ * Validation of NAT translation rules.
+ *
+ * Responsibilities:
+ *  - Validate the address family and prefix length of each network filter.
+ *  - Check port bounds and verify that the public address belongs to the rule's gateway.
+ *
+ * Notes:
+ *  - ICMP rules must leave both destination port bounds unset.
+ */
 class _CloudNatGatewayRule extends cmdbAbstractObject
 {
-    /** Validate network filters, port bounds and the owner of the selected address. */
+    /**
+     * Validate the NAT rule's optional CIDRs, destination port bounds and public address assignment.
+     *
+     * ICMP disallows port bounds. For other protocols, either bound may be omitted.
+     * When both are set, the start must be less than or equal to the end.
+     *
+     * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
+     * @return void
+     */
     public function CheckNatRule(EventData $event)
     {
         foreach (['source_cidr', 'destination_cidr'] as $field) {
