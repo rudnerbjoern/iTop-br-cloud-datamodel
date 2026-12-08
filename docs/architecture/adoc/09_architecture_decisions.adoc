@@ -65,6 +65,15 @@ The native `impacts` graph follows `CloudNetworkLoadBalancer.rules_list` to each
 
 Select the existing per-balancer forwarding rule endpoint in the synchronization inventory. Schedule the native rule source after the balancer and listener assignments, and synchronize targets after their rules and required address records. Use native deletion after the configured full-load interval for rules and target memberships confirmed absent. A complete `targets: []` confirms that the rule has no targets. Missing or malformed target data cannot establish withdrawal. A failed or partial rule list cannot establish loss of either a rule or its targets. Withhold affected sources from expiry on incomplete coverage and continue independent imports as specified in <<collector-sync-interface,the synchronization constraints>>. Deleting a rule or a membership preserves the underlying listener, backend and IPAM address records.
 
+[[cloud-classic-load-balancer]]
+=== Classic load balancers and balanced NICs (LB-1)
+
+Model a Classic Load Balancer as a concrete `CloudClassicLoadBalancer` under its VDC. The neutral `CloudNetworkResource` parent provides the Cloud and provider resource ID and inherits the standard FunctionalCI fields. Use the Cloud LAN lifecycle for the balancer. Match the Cloud and balancer UUID across renames. Synchronize its name, organization, Cloud, provider ID, reported IP address and DHCP setting with `master_locked`. IONOS reports an IPv4 address. Bare displays the literal. Bridge replaces it with an `IPAddress` reference to the matching `IPv4Address` in the configured address organization. When IONOS leaves the name empty, use `Classic load balancer <UUID>` as the display name. https://docs.ionos.com/cli-ionosctl/subcommands/compute-engine/loadbalancer/create[IONOS Classic Load Balancer settings]
+
+Select both paginated Compute paths in the same inventory: the VDC's `loadbalancers` list and each balancer's `balancednics` list. Synchronize the CIs before their memberships. Each `lnkCloudClassicLoadBalancerToLogicalInterface` links to an existing NET-1 NIC. Use balancer UUID plus NIC UUID as the membership replica key. Submit those UUIDs directly for native endpoint reconciliation on `provider_resource_id`. Each reported pair is unique. The NIC's own VM and LAN relationships provide further navigation. A Cloud and each member NIC impact the balancer.
+
+An observed balancer is in `production` even with zero members. Complete balancer coverage and replica expiry set a missing CI to `obsolete`. Its return restores the same CI. A complete membership refresh and replica expiry delete a withdrawn source-created link. A failed membership page preserves previous assignments. The failed source reports its scope while independent sources continue. See <<collector-sync-interface,the synchronization contract>>.
+
 [[cloud-private-cross-connect]]
 === Private Cross Connect (NET-3)
 
@@ -114,7 +123,7 @@ The IONOS module stores the reported version in `ionos_database_version` and the
 
 Operators must be able to find a Cloud CI's business context in the same place as on a native iTop CI.
 Every class defined by the neutral model that derives directly or indirectly from `FunctionalCI` must use the native iTop 3.3 presentation conventions.
-`CloudNetworkResource` supplies the common details, search, default search and list views for LANs, NAT gateways, network load balancers and VPN gateways. Each class adds its own fields and relationships where needed. The Cloud reference and provider resource ID belong to the shared parent. Reconciliation and uniqueness apply within each resource family, so a LAN and a NAT gateway in the same Cloud can use the same provider ID. Only `CloudLan` adds a lifecycle status.
+`CloudNetworkResource` supplies the common details, search, default search and list views for LANs, NAT gateways, network load balancers and VPN gateways. Each class adds its own fields and relationships where needed. The Cloud reference and provider resource ID belong to the shared parent. Reconciliation and uniqueness apply within each resource family, so a LAN and a NAT gateway in the same Cloud can use the same provider ID. `CloudLan` and `CloudClassicLoadBalancer` each define a lifecycle status.
 Use the native `Cloud` form as the layout reference and reuse the attributes and link classes inherited from `FunctionalCI`. Association and address records derived from `cmdbAbstractObject` keep their relationship-specific forms.
 
 [cols="1,3",options="header"]

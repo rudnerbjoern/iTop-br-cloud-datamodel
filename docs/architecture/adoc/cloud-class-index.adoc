@@ -30,6 +30,8 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudVpnGatewayLan |cmdbAbstractObject |VPN connection to a LAN. The source matches `vpn_gateway_id` + `cloud_lan_id`. All connections must resolve in one observed VDC.
 |CloudVpnGatewayLanAddress |cmdbAbstractObject |VPN LAN-side IPv4 or IPv6 host. The source matches `attachment_id` + host.
 |CloudVpnGatewayInterfaceAddress |cmdbAbstractObject |WireGuard interface host with a required `CloudWireGuardGateway` parent. The source matches `vpn_gateway_id` + host.
+|CloudClassicLoadBalancer |CloudNetworkResource |One Classic Load Balancer under a Cloud, including balancers with zero members. Holds the reported address and DHCP setting.
+|lnkCloudClassicLoadBalancerToLogicalInterface |cmdbAbstractObject |A balanced NIC on one balancer. Both endpoints expose the relationship. See <<cloud-classic-load-balancer,Classic Load Balancer membership>>.
 |CloudNetworkLoadBalancer |CloudNetworkResource |iTop matches the Cloud, customer and provider resource ID. The source updates the name, `listener_lan_id` and `backend_lan_id`. Both LANs belong to the same Cloud.
 |CloudNetworkLoadBalancerListenerAddress |cmdbAbstractObject |Listener assignment matched by its native source on `load_balancer_id` + host. The listener LAN's visibility determines the IPAM lookup scope.
 |CloudNetworkLoadBalancerBackendAddress |cmdbAbstractObject |Backend assignment matched by its native source on `load_balancer_id` + host. Targets are listed separately under the forwarding rule.

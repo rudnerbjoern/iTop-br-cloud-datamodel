@@ -56,7 +56,7 @@ These views are available in both installation profiles.
 ## Clouds and their LANs
 
 Open **Configuration management > Overview > Virtualization** to browse
-all Cloud block volumes, Cloud LANs, Cloud NAT and VPN gateways, and Cloud network load balancers.
+all Cloud block volumes, Cloud LANs, Cloud NAT and VPN gateways, and Cloud classic and network load balancers.
 
 `Cloud.provider_resource_id` is the identifier assigned by the provider.
 The field is optional for manually maintained Clouds. Collectors must resolve
@@ -67,7 +67,7 @@ The native `VirtualMachine` has an optional `hostname` for its configured host n
 **Cloud provider** section holds the VM's own ID. A manually reserved VM can
 leave this field empty until the provider assigns an ID.
 
-LANs, NAT gateways, network load balancers and VPN gateways share the abstract
+LANs, NAT gateways, classic and network load balancers and VPN gateways share the abstract
 `CloudNetworkResource` class. It inherits name and organization from
 `FunctionalCI` and defines the required owning Cloud (`cloud_id`), its display
 name (`cloud_name`) and the required `provider_resource_id`.
@@ -143,6 +143,13 @@ associate imported gateways with their synchronization sources.
 
 A NAT gateway also belongs to a Cloud. Its public addresses and its LAN
 attachments describe NAT inventory separately from the VPN hierarchy.
+
+## Classic load balancers
+
+Open the Cloud's **Classic load balancers** tab and select a balancer to see
+its address, DHCP setting and member network interfaces. Each member opens the
+existing VM interface and its LAN. With TeemIP, the address opens the shared
+IPAM object. The balancer remains visible when its last member leaves.
 
 ## Network load balancers
 

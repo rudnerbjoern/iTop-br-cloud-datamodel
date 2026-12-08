@@ -72,6 +72,8 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |45 · BRIonosValkeyServerCollector |Valkey service |Synchronizes one logical DBServer hosted by the cluster and assigns its observed catalog version.
 |46 · BRIonosNlbForwardingRuleCollector |Load balancer and listener assignments |Matches each rule by balancer and provider UUID and references a listener assignment on that balancer.
 |47 · BRIonosNlbRuleTargetCollector |Forwarding rules and applicable IP sources |Matches targets by rule, backend host and port. See <<cloud-nlb-forwarding-rules,the rule and target decision>>.
+|48 · BRIonosClassicLoadBalancerCollector |VDC and applicable IP sources |Matches the Classic Load Balancer in its Cloud and records the observed address, DHCP setting and lifecycle status.
+|49 · BRIonosClassicLoadBalancerNicCollector |Classic load balancer and NET-1 NICs |Synchronizes <<cloud-classic-load-balancer,balanced NIC memberships>> using both provider UUIDs.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.
