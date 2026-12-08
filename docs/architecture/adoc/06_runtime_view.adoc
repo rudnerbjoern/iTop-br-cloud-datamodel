@@ -1,4 +1,5 @@
 ifndef::imagesdir[:imagesdir: ../images]
+ifndef::concepts-chapter[:concepts-chapter: 08_concepts.adoc]
 
 [[section-runtime-view]]
 == Runtime View
@@ -71,7 +72,7 @@ The <<vm-reservation-adoption,VM reservation decision in chapter 9>> explains th
 . An administrator reserves a native `VirtualMachine` in the customer's Cloud. A logical interface already references that CI. A second Cloud can have the same display name and a VM of the same name.
 . For each complete VDC server list, the collector emits a row with the stable VDC UUID/server UUID key. After Cloud synchronization it supplies the customer's organization and the hosting Cloud's iTop key.
 . For a new replica iTop reconciles on `name`, `org_id` and `virtualhost_id`. One matching reservation receives the provider inventory. Zero matches create a native VM. Multiple target matches are reported as a reconciliation error.
-. Open the Cloud's *Virtual machines* list. The VM's Cloud provider section shows the server UUID in `provider_resource_id`. Its IONOS section shows the server type. Its linked Cloud shows the VDC UUID. The native fields show the reported CPU and RAM. For an omitted metric, the Base sends its null marker. iTop preserves the current value on an existing VM and leaves the field empty on a new VM. A provider rename addresses the same replica, updates the original CI and preserves its logical interface.
+. Open the Cloud's *Virtual machines* list. The VM's Cloud provider section shows the server UUID in `provider_resource_id`. Its IONOS section shows the server type. Its linked Cloud shows the VDC UUID. The native fields show the reported CPU and RAM. See link:{concepts-chapter}#synchro-nullable-values[synchronization of omitted VM measurements]. A provider rename addresses the same replica, updates the original CI and preserves its logical interface.
 
 A failed page or two observed server names that collide within the same VDC prevent the entire VM source from running. This keeps incomplete input away from iTop's source-wide synchronization step. Multiple matching CIs on the target are a row-level reconciliation error. Each reported VM receives `status=production`. The native source locks this field. On a complete synchronization, iTop keeps VMs missing past the configured full load interval (seven days by default) and sets their status to `obsolete`. When a server reappears under the same external key, the same CI returns to `production` with its existing relationships.
 

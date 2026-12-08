@@ -1,6 +1,7 @@
 = iTop cloud inventory architecture
 include::adoc/config.adoc[]
 :toclevels: 2
+:concepts-chapter:
 :cloud-model-src: https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main
 :ionos-model-src: https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel/blob/main
 :collector-src: https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector/blob/main

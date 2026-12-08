@@ -692,6 +692,66 @@
         </list>
       </presentation>
     </class>
+    <class id="CloudLoadBalancerTargetGroupMember" _delta="must_exist">
+      <properties>
+        <naming _delta="redefine">
+          <attributes><attribute id="ipaddress_id_friendlyname"/><attribute id="port"/></attributes>
+        </naming>
+        <reconciliation>
+          <attributes>
+            <attribute id="address" _delta="delete"/>
+            <attribute id="ipaddress_id" _delta="define"/>
+          </attributes>
+        </reconciliation>
+        <uniqueness_rules>
+          <rule id="endpoint_in_group" _delta="redefine">
+            <attributes><attribute id="target_group_id"/><attribute id="ipaddress_id"/><attribute id="port"/></attributes>
+            <is_blocking>true</is_blocking>
+          </rule>
+        </uniqueness_rules>
+      </properties>
+      <fields>
+        <field id="address" xsi:type="AttributeString" _delta="delete"/>
+        <field id="ipaddress_id" xsi:type="AttributeExternalKey" _delta="define">
+          <sql>ipaddress_id</sql>
+          <target_class>IPAddress</target_class>
+          <allow_target_creation>false</allow_target_creation>
+          <is_null_allowed>false</is_null_allowed>
+          <on_target_delete>DEL_MANUAL</on_target_delete>
+        </field>
+      </fields>
+      <event_listeners>
+        <event_listener id="CheckTargetLiteral" _delta="delete"/>
+      </event_listeners>
+      <presentation>
+        <details>
+          <items>
+            <item id="col:col2">
+              <items>
+                <item id="fieldset:CloudLoadBalancerTargetGroupMember:Endpoint">
+                  <items>
+                    <item id="address" _delta="delete"/>
+                    <item id="ipaddress_id" _delta="define"><rank>10</rank></item>
+                  </items>
+                </item>
+              </items>
+            </item>
+          </items>
+        </details>
+        <search>
+          <items>
+            <item id="address" _delta="delete"/>
+            <item id="ipaddress_id" _delta="define"><rank>30</rank></item>
+          </items>
+        </search>
+        <list>
+          <items>
+            <item id="address" _delta="delete"/>
+            <item id="ipaddress_id" _delta="define"><rank>20</rank></item>
+          </items>
+        </list>
+      </presentation>
+    </class>
     <class id="CloudClassicLoadBalancer" _delta="must_exist">
       <fields>
         <field id="ip_address" xsi:type="AttributeIPAddress" _delta="delete"/>

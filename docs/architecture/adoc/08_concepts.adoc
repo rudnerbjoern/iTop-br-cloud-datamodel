@@ -67,6 +67,21 @@ Two native sources bind IPsec and WireGuard gateways to their respective concret
 IONOS supplies the public endpoint. Both gateway sources use `master_locked` for its address or TeemIP reference. After import, the endpoint is read-only in iTop and follows changes reported by IONOS. When a shared endpoint changes, the TeemIP release policy can also detach references on other gateways. See <<section-technical-risks,shared endpoint risk>>.
 The IPv6 allocation source matches the Cloud and IP object pair. Its native replica records whether iTop created the association or matched an existing one. See <<allocation-flow,the allocation flow>>.
 
+[[synchro-nullable-values]]
+=== Clearing previously reported values in native synchronization
+
+In iTop 3.3, the CSV marker `<NULL>` tells native synchronization to skip the attribute for that row. A new object's field takes its model default, which can be unset. An existing object keeps its stored value. A reported value, including zero, can still be set or changed. Clearing a stored value requires an empty string in the synchronization table. Under strict SQL mode, integer, decimal and enum columns reject that string even when the CMDB attribute allows null. https://www.itophub.io/wiki/page?id=3_3_0:advancedtopics:synchro_exec#processing_fields[iTop 3.3 synchronization semantics] · https://sourceforge.net/p/itop/tickets/1918/[SourceForge ticket 1918, Combodo bug 776]
+
+[cols="1,2"]
+|===
+|Configuration change |Effect on the existing object
+|IONOS removes one or both NAT destination port bounds. |Each omitted bound retains its previous value. A subsequent change to ICMP can therefore fail validation because ICMP requires both bounds to be unset.
+|An ALB HTTP rule keeps its name and changes from `REDIRECT` or `STATIC` to `FORWARD`. |The previous `status_code` cannot be cleared, so the rule cannot satisfy forward-action validation. A new forward action can start with an unset code.
+|IONOS omits `maintenanceEnabled` for an ALB target group member. |The last reported setting is retained. A new member starts with the field unset. Explicit changes between enabled and disabled still synchronize.
+|===
+
+The project accepts these limitations. Revisit the decision if a deployment requires one of these resets.
+
 [[inventory-coverage]]
 === Completeness
 

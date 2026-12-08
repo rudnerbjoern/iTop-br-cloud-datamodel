@@ -63,6 +63,7 @@ $classes = [
 ];
 $references = [
     ['CloudDatabaseService', 'cloud_lan_id', 'CloudLan', true],
+    ['CloudLoadBalancerTargetGroupMember', 'target_group_id', 'CloudLoadBalancerTargetGroup', false],
     ['lnkCloudClassicLoadBalancerToLogicalInterface', 'load_balancer_id', 'CloudClassicLoadBalancer', false],
     ['lnkCloudClassicLoadBalancerToLogicalInterface', 'logicalinterface_id', 'LogicalInterface', false],
     ['CloudDatabaseService', 'provider_id', 'Organization', false],
@@ -98,6 +99,7 @@ if ($hasIpv6) {
 if ($hasBridge) {
     $references[] = ['CloudClassicLoadBalancer', 'ip_address_id', 'IPAddress', true];
     $references[] = ['CloudDatabaseService', 'ipaddress_id', 'IPAddress', true];
+    $references[] = ['CloudLoadBalancerTargetGroupMember', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['CloudNatGatewayLanAddress', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['CloudNatGatewayPublicAddress', 'ipaddress_id', 'IPAddress', false];
     $references[] = ['lnkCloudToIPObject', 'cloud_id', 'Cloud', false];
@@ -172,6 +174,7 @@ if (!MetaModel::IsAbstract('CloudNetworkResource') || MetaModel::GetParentPersis
 $endpoint = $hasBridge ? 'public_endpoint_id' : 'public_endpoint';
 $cloudCis = [
     'CloudLan' => ['public'],
+    'CloudClassicLoadBalancer' => [],
     'CloudNatGateway' => [],
     'CloudManagedLoadBalancer' => ['listener_lan_id', 'backend_lan_id'],
     'CloudNetworkLoadBalancer' => ['listener_lan_id', 'backend_lan_id'],
@@ -186,12 +189,22 @@ foreach ($cloudCis as $class => $specifics) {
         'CloudNetworkLoadBalancer', 'CloudApplicationLoadBalancer' => 'CloudManagedLoadBalancer',
         default => 'CloudNetworkResource',
     };
-    if (MetaModel::GetParentPersistentClass($class) !== $expectedParent || MetaModel::IsValidAttCode($class, 'status') !== ($class === 'CloudLan')) {
+    if (MetaModel::GetParentPersistentClass($class) !== $expectedParent || !MetaModel::IsObsoletable($class)) {
         throw new RuntimeException("Unexpected network resource parent or lifecycle on $class.");
     }
-    foreach (['cloud_id', 'cloud_name', 'provider_resource_id'] as $field) {
+    foreach (['cloud_id', 'cloud_name', 'provider_resource_id', 'status'] as $field) {
         if (MetaModel::GetAttributeOrigin($class, $field) !== 'CloudNetworkResource') {
             throw new RuntimeException("$class must inherit $field from CloudNetworkResource.");
+        }
+    }
+    if (!MetaModel::IsAbstract($class)) {
+        $state = MetaModel::GetAttributeDef($class, 'status');
+        $states = array_keys($state->GetAllowedValues());
+        sort($states);
+        if (!($state instanceof \AttributeEnum) || $state->IsNullAllowed()
+            || $states !== ['implementation', 'obsolete', 'production']
+            || MetaModel::NewObject($class)->Get('status') !== 'implementation') {
+            throw new RuntimeException("Unexpected required status enum or default for $class.");
         }
     }
     $form = MetaModel::GetZListItems($class, 'details');
@@ -199,7 +212,7 @@ foreach ($cloudCis as $class => $specifics) {
     $moreInfo = $form['col:col1']['fieldset:Virtualization:moreinfo'] ?? [];
     $dates = $form['col:col2']['fieldset:ConfigMgmt:dates'] ?? [];
     $otherInfo = $form['col:col2']['fieldset:ConfigMgmt:otherinfo'] ?? [];
-    if (array_diff(['name', 'org_id', 'business_criticity'], $baseInfo)
+    if (array_diff(['name', 'org_id', 'status', 'business_criticity'], $baseInfo)
         || array_diff(['cloud_id', 'provider_resource_id', ...$specifics], $moreInfo)
         || !in_array('move2production', $dates, true) || array_diff(['description', 'groups_list'], $otherInfo)
         || array_diff(['contacts_list', 'documents_list', 'applicationsolution_list'], array_filter($form, 'is_string'))) {
@@ -208,8 +221,8 @@ foreach ($cloudCis as $class => $specifics) {
     $search = MetaModel::GetZListItems($class, 'standard_search');
     $defaultSearch = MetaModel::GetZListItems($class, 'default_search');
     $list = MetaModel::GetZListItems($class, 'list');
-    $common = ['org_id', 'business_criticity', 'move2production', 'cloud_id', 'provider_resource_id'];
-    if (array_diff(['name', ...$common], $search) || array_diff(['friendlyname', 'org_id', 'cloud_id'], $defaultSearch)
+    $common = ['org_id', 'business_criticity', 'move2production', 'cloud_id', 'provider_resource_id', 'status'];
+    if (array_diff(['name', ...$common], $search) || array_diff(['friendlyname', 'org_id', 'cloud_id', 'status'], $defaultSearch)
         || array_diff($common, $list)) {
         throw new RuntimeException("Incomplete compiled search or list layout for $class.");
     }
@@ -407,14 +420,6 @@ foreach ([[$cloud, [$sameNumberLanIds[0]]], [$secondCloud, [$sameNumberLanIds[1]
 if ($nic->Get('cloud_lan_id') != 0 || (string) $nic->Get('provider_resource_id') !== '') {
     throw new RuntimeException('A manual interface on a non-Cloud host must be able to leave Cloud fields empty.');
 }
-foreach (['production', 'obsolete', 'production'] as $status) {
-    $lan->Set('status', $status);
-    $lan->DBUpdate();
-    $lan->Reload();
-    if ($lan->Get('status') !== $status || $lan->IsObsolete() !== ($status === 'obsolete')) {
-        throw new RuntimeException("The native obsolescence flag must follow LAN status $status.");
-    }
-}
 $gatewayIds = [];
 foreach ([$cloud, $secondCloud] as $parent) {
     $gateway = MetaModel::NewObject('CloudNatGateway');
@@ -437,6 +442,7 @@ foreach ([$cloud, $secondCloud] as $parent) {
         throw new RuntimeException('The Cloud resource tab must distinguish a renamed NAT gateway and a LAN with the same provider ID.');
     }
 }
+$vpnGateways = [];
 foreach ([[$cloud, 'CloudIpsecGateway'], [$secondCloud, 'CloudWireGuardGateway']] as [$parent, $vpnClass]) {
     $vpn = MetaModel::NewObject($vpnClass);
     $vpn->Set('cloud_id', $parent->GetKey());
@@ -444,6 +450,7 @@ foreach ([[$cloud, 'CloudIpsecGateway'], [$secondCloud, 'CloudWireGuardGateway']
     $vpn->Set('name', 'VPN identity fixture');
     $vpn->Set('provider_resource_id', 'vpn-1');
     $vpn->DBInsert();
+    $vpnGateways[] = $vpn;
 }
 foreach (['CloudIpsecGateway', 'CloudWireGuardGateway'] as $vpnClass) {
     $duplicateVpn = MetaModel::NewObject($vpnClass);
@@ -581,7 +588,15 @@ if ($public->CheckToWrite()[0]) {
     throw new RuntimeException('A referenced translation address must stay on the gateway of its NAT rule.');
 }
 $public->Reload();
-foreach ([['', ''], ['0', ''], ['', '0'], ['0', '65535'], ['443', '443'], ['', '']] as [$start, $end]) {
+foreach (['destination_port_start', 'destination_port_end'] as $field) {
+    $pattern = MetaModel::GetAttributeDef('CloudNatGatewayRule', $field)->GetValidationPattern();
+    foreach (['https', '1.5', '1e3'] as $input) {
+        if (preg_match('/'.$pattern.'/', $input)) {
+            throw new RuntimeException("Invalid integer input accepted by the NAT port field $field.");
+        }
+    }
+}
+foreach ([[null, null], [0, null], [null, 0], [0, 65535], [443, 443], [null, null]] as [$start, $end]) {
     $rule->Set('destination_port_start', $start);
     $rule->Set('destination_port_end', $end);
     $rule->DBUpdate();
@@ -598,9 +613,7 @@ foreach ([
     [['public_address_id' => $otherPublic->GetKey()], false],
     [['destination_port_start' => 65536], false],
     [['destination_port_end' => '-1'], false],
-    [['destination_port_start' => 'https'], false],
-    [['destination_port_end' => '1.5'], false],
-    [['destination_port_start' => '1e3'], false],
+    [['destination_port_start' => -1], false],
     [['destination_port_end' => '65536'], false],
     [['destination_port_start' => 443, 'destination_port_end' => 80], false],
     [['destination_port_start' => 0], true],
@@ -827,9 +840,10 @@ if ($forward->CheckToWrite()[0] || $target->CheckToWrite()[0]) {
 }
 echo "Load balancer forwarding rule and target identity passed.\n";
 
-// Both managed types reuse the installed address classes. Only the NLB has forwarding rules.
+// Both managed types reuse the installed address classes and expose distinct rule types.
 if (!MetaModel::IsAbstract('CloudManagedLoadBalancer') || MetaModel::IsAbstract('CloudApplicationLoadBalancer')
-    || MetaModel::IsValidAttCode('CloudApplicationLoadBalancer', 'rules_list')
+    || MetaModel::GetAttributeDef('CloudApplicationLoadBalancer', 'rules_list')->GetLinkedClass() !== 'CloudApplicationLoadBalancerForwardingRule'
+    || MetaModel::GetAttributeDef('CloudNetworkLoadBalancer', 'rules_list')->GetLinkedClass() !== 'CloudNetworkLoadBalancerForwardingRule'
     || MetaModel::IsValidAttCode('CloudClassicLoadBalancer', 'listener_lan_id')) {
     throw new RuntimeException('Unexpected managed load balancer class hierarchy or rules.');
 }
@@ -855,6 +869,16 @@ $classicBalancer->Set('org_id', $providerId);
 $classicBalancer->Set('cloud_id', $secondCloud->GetKey());
 $classicBalancer->Set('provider_resource_id', 'ff9e1d82-9e2b-4c96-8f8e-eb5d3c6909e3');
 $classicBalancer->DBInsert();
+foreach ([$lan, $gateway, $classicBalancer, $balancer, $alb, ...$vpnGateways] as $resource) {
+    foreach (['production', 'obsolete', 'production'] as $status) {
+        $resource->Set('status', $status);
+        $resource->DBUpdate();
+        $resource->Reload();
+        if ($resource->Get('status') !== $status || $resource->IsObsolete() !== ($status === 'obsolete')) {
+            throw new RuntimeException('The native obsolescence flag must follow ' . get_class($resource) . " status $status.");
+        }
+    }
+}
 $memberNic = $lanInterfaces[$sameNumberLanIds[1]];
 $membership = MetaModel::NewObject('lnkCloudClassicLoadBalancerToLogicalInterface');
 $membership->Set('load_balancer_id', $classicBalancer->GetKey());
@@ -904,6 +928,10 @@ foreach (['Listener', 'Backend'] as $role) {
     }
 }
 echo "Shared managed load balancer LANs, addresses and impact relations passed.\n";
+
+require_once __DIR__ . '/alb-routing.php';
+$ipv6Target = $hasBridge ? ($hostIds['2001:db8:abcd:1200::11'] ?? null) : '2001:db8::27';
+verifyApplicationRouting($alb, $sameNumberLanIds[0], $hostField, $publicHost, $ipv6Target);
 
 $service = MetaModel::NewObject('CloudDatabaseService');
 $service->Set('name', 'Example reporting service');

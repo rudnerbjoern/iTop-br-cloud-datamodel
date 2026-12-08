@@ -31,4 +31,5 @@ Dict::Add('FR FR', 'French', 'Français', [
     'Class:CloudNetworkLoadBalancerBackendAddress/Attribute:ipaddress_id' => 'Adresse hôte',
     'Class:CloudNetworkLoadBalancerRuleTarget/Attribute:ipaddress_id' => 'Adresse cible',
     'Class:CloudClassicLoadBalancer/Attribute:ip_address_id' => 'Adresse IP',
+    'Class:CloudLoadBalancerTargetGroupMember/Attribute:ipaddress_id' => 'Adresse cible',
 ]);
