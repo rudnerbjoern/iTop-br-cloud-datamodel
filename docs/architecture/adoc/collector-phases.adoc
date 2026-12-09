@@ -73,7 +73,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |46 · BRIonosNlbForwardingRuleCollector |Load balancer and listener assignments |Matches each rule by balancer and provider UUID and references a listener assignment on that balancer.
 |47 · BRIonosNlbRuleTargetCollector |Forwarding rules and applicable IP sources |Matches targets by rule, backend host and port. See <<cloud-nlb-forwarding-rules,the rule and target decision>>.
 |48 · BRIonosClassicLoadBalancerCollector |VDC and applicable IP sources |Matches the Classic Load Balancer in its Cloud and records the observed address, DHCP setting and lifecycle status.
-|49 · BRIonosClassicLoadBalancerNicCollector |Classic load balancer and NET-1 NICs |Synchronizes <<cloud-classic-load-balancer,balanced NIC memberships>> using both provider UUIDs.
+|49 · BRIonosClassicLoadBalancerNicCollector |Classic load balancer and VM interfaces |Synchronizes <<cloud-classic-load-balancer,balanced NIC memberships>> using both provider UUIDs.
 |50 · BRIonosAlbCollector |Cloud LANs |Synchronizes the managed ALB in its VDC with both LAN roles.
 |51 · BRIonosAlbListenerAddressCollector |ALB and applicable IP sources |Synchronizes listener assignments.
 |52 · BRIonosAlbBackendAddressCollector |ALB and applicable IP sources |Synchronizes backend assignments.

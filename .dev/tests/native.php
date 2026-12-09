@@ -158,6 +158,14 @@ if ($dns === null || (string) $dns->attributes('xsi', true)->type !== 'Attribute
     || !$service->xpath("presentation/list//item[@id='dns_name']")) {
     throw new RuntimeException('The managed database service must expose its optional DNS name.');
 }
+foreach (['backup_location' => 'AttributeString', 'backup_retention_days' => 'AttributeInteger', 'snapshot_hours_utc' => 'AttributeString'] as $field => $type) {
+    $definition = $service->xpath("fields/field[@id='$field' and is_null_allowed='true' and not(default_value)]")[0] ?? null;
+    if ($definition === null || (string) $definition->attributes('xsi', true)->type !== $type
+        || !$service->xpath("presentation/details//item[@id='fieldset:Cloud:Backup']/items/item[@id='$field']")
+        || !$service->xpath("presentation/search/items/item[@id='$field']")) {
+        throw new RuntimeException("Unexpected managed database backup field: $field.");
+    }
+}
 $crossConnect = $base->xpath("classes/class[@id='CloudPrivateCrossConnect' and parent='FunctionalCI']")[0];
 if (!$crossConnect->xpath("fields/field[@id='lans_list' and linked_class='CloudLan' and ext_key_to_me='cross_connect_id']")
     || !$cloudLan->xpath("fields/field[@id='cross_connect_id' and target_class='CloudPrivateCrossConnect' and is_null_allowed='true']")
