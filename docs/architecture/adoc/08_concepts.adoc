@@ -78,6 +78,7 @@ In iTop 3.3, the CSV marker `<NULL>` tells native synchronization to skip the at
 |IONOS removes one or both NAT destination port bounds. |Each omitted bound retains its previous value. A subsequent change to ICMP can therefore fail validation because ICMP requires both bounds to be unset.
 |An ALB HTTP rule keeps its name and changes from `REDIRECT` or `STATIC` to `FORWARD`. |The previous `status_code` cannot be cleared, so the rule cannot satisfy forward-action validation. A new forward action can start with an unset code.
 |IONOS omits `maintenanceEnabled` for an ALB target group member. |The last reported setting is retained. A new member starts with the field unset. Explicit changes between enabled and disabled still synchronize.
+|IONOS removes the optional endpoint from a WireGuard peer. |Native synchronization retains the previous `endpoint_port`. A peer first observed without an endpoint starts with the port unset.
 |===
 
 The project accepts these limitations. Revisit the decision if a deployment requires one of these resets.

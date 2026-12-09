@@ -29,6 +29,9 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudVpnGateway |CloudNetworkResource |Abstract parent for both gateway types. The Cloud and provider resource ID form the shared reconciliation key and blocking uniqueness rule. The linked Cloud supplies the location. The IONOS add-on contributes the VPN service tier. The bridge replaces `public_endpoint` with a TeemIP IPv4Address reference in `public_endpoint_id`.
 |CloudIpsecGateway |CloudVpnGateway |Concrete IPsec gateway with its IKE version.
 |CloudWireGuardGateway |CloudVpnGateway |Concrete WireGuard gateway with its listen port and interface addresses.
+|CloudVpnConnection |cmdbAbstractObject |Abstract parent for a gateway's protocol-specific connections, with identity, description, remote host and prefixes. See <<cloud-vpn-connections,connection identity and ownership>>.
+|CloudWireGuardPeer |CloudVpnConnection |WireGuard peer with allowed IPs and optional remote endpoint port.
+|CloudIpsecTunnel |CloudVpnConnection |IPsec tunnel with local and remote traffic selectors.
 |CloudVpnGatewayLan |cmdbAbstractObject |VPN connection to a LAN. The source matches `vpn_gateway_id` + `cloud_lan_id`. All connections must resolve in one observed VDC.
 |CloudVpnGatewayLanAddress |cmdbAbstractObject |VPN LAN-side IPv4 or IPv6 host. The source matches `attachment_id` + host.
 |CloudVpnGatewayInterfaceAddress |cmdbAbstractObject |WireGuard interface host with a required `CloudWireGuardGateway` parent. The source matches `vpn_gateway_id` + host.

@@ -59,6 +59,17 @@ Use the current synchronization snapshot and iTop's source definitions in the co
 
 The collector never deletes a source. An operator can delete an empty source in iTop. This removes its synchronization history and leaves the CIs in the CMDB. Subsequent empty or configuration-only runs leave the source absent. The next regular run with importable rows recreates it through the Base. Reconciliation and withdrawal continue to follow the <<collector-import-lifecycle,native import lifecycle>>.
 
+[[cloud-vpn-connections]]
+=== WireGuard peers and IPsec tunnels
+
+Both protocols expose configuration objects owned by one gateway. The abstract `CloudVpnConnection` holds the required gateway, provider resource ID, name, description, remote endpoint host and remote network prefixes. Its concrete classes restrict the parent to the corresponding gateway type. A gateway impacts its connections and exposes them through the inherited `connections_list`. The two sides of the relation use iTop's native impact graph.
+
+For WireGuard, store `endpoint.host`, optional `endpoint.port` and `allowedIPs`. For IPsec, store `remoteHost` and keep `peerNetworkCIDRs` (remote traffic selectors) distinct from `cloudNetworkCIDRs` (local traffic selectors). Canonicalize, deduplicate and sort each CIDR list for stable replay. These configured routes and selectors can overlap across gateways. They do not allocate TeemIP addresses or subnets. Keep key material, configuration exports and runtime state outside the connection projection.
+
+Use the gateway and child provider UUIDs as the replica key and reconcile on both attributes. Supply the gateway UUID for iTop to resolve through `vpn_gateway_id` with `reconciliation_attcode=provider_resource_id`. Lock provider-owned attributes with `master_locked` and initialize the description with `write_if_empty`. The nullable WireGuard endpoint port follows link:{concepts-chapter}#synchro-nullable-values[the native synchronization rules for omitted values].
+
+Each protocol runs after its gateway source. Apply <<sync-source-first-use,first-use activation>> separately to each gateway. Only a complete, validated child list for an eligible gateway authorizes a full load for that source. Confirmed withdrawal uses native `delete_policy=delete` after the configured full-load interval. Preserve its source on a confirmed empty list. A failed page, missing list or unavailable parent supplies no full load for that gateway. Other eligible gateways continue.
+
 [[cloud-nat-gateway-rule]]
 === NAT gateway rules (NAT-1)
 

@@ -501,6 +501,41 @@ if (!MetaModel::IsAbstract('CloudVpnGateway') || MetaModel::IsValidAttCode('Clou
     throw new RuntimeException('Unexpected VPN subtype fields or WireGuard interface target.');
 }
 
+foreach (['CloudIpsecTunnel', 'CloudWireGuardPeer'] as $index => $connectionClass) {
+    $owningGateway = $vpnGateways[$index];
+    $otherVpnGateway = $vpnGateways[1 - $index];
+    $connection = MetaModel::NewObject($connectionClass);
+    $connection->Set('name', 'Branch office');
+    $connection->Set('provider_resource_id', '551be47c-6e8d-4c79-8b16-0672160fcc7b');
+    $connection->Set('remote_cidrs', '198.51.100.0/24');
+    $connection->Set('vpn_gateway_id', $otherVpnGateway->GetKey());
+    if ($connection->CheckToWrite()[0]) {
+        throw new RuntimeException("$connectionClass accepted a gateway of the wrong protocol.");
+    }
+
+    $connection->Set('vpn_gateway_id', $owningGateway->GetKey());
+    if ($connectionClass === 'CloudIpsecTunnel') {
+        $connection->Set('local_cidrs', '192.0.2.0/24');
+    } else {
+        $connection->Set('endpoint_port', 65536);
+        if ($connection->CheckToWrite()[0]) {
+            throw new RuntimeException('WireGuard peer accepted an out-of-range endpoint port.');
+        }
+        $connection->Set('endpoint_port', null);
+    }
+    $connection->DBInsert();
+    $owningGateway->Reload();
+    if ($owningGateway->Get('connections_list')->GetColumnAsArray('id', false) != [$connection->GetKey()]) {
+        throw new RuntimeException("Unexpected connections on the $connectionClass gateway.");
+    }
+    $down = MetaModel::GetRelatedObjectsDown('impacts', [$owningGateway], 1)->GetObjectsByClass()[$connectionClass] ?? [];
+    $up = MetaModel::GetRelatedObjectsUp('impacts', [$connection], 1)->GetObjectsByClass()[get_class($owningGateway)] ?? [];
+    if (count($down) !== 1 || $down[0]->GetKey() != $connection->GetKey()
+        || count($up) !== 1 || $up[0]->GetKey() != $owningGateway->GetKey()) {
+        throw new RuntimeException("Missing gateway impact or dependency for $connectionClass.");
+    }
+}
+
 $duplicateGateway = MetaModel::NewObject('CloudNatGateway');
 $duplicateGateway->Set('name', 'Different gateway name');
 $duplicateGateway->Set('org_id', $providerId);
