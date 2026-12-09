@@ -85,6 +85,11 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |58 · BRIonosNfsShareCollector |NFS cluster source and a complete list for the observed cluster |Imports native file systems through a share source scoped to their cluster.
 |59 · BRIonosVpnWireGuardPeerCollector |WireGuard gateway and its complete peer list |Imports peers under their gateway.
 |60 · BRIonosVpnIpsecTunnelCollector |IPsec gateway and its complete tunnel list |Imports tunnels under their gateway.
+|61 · BRIonosSecurityGroupCollector |VDC |Imports groups, including empty groups.
+|62 · BRIonosSecurityGroupRuleCollector |Security groups |Imports rules owned by a group.
+|63 · BRIonosNicFirewallRuleCollector |Interfaces |Imports rules owned by a NIC.
+|64 · BRIonosSecurityGroupVmCollector |Groups and VMs |Links each VM to its explicitly reported groups.
+|65 · BRIonosSecurityGroupNicCollector |Groups and interfaces |Links each NIC to its explicitly reported groups. See <<cloud-security-groups,membership ownership>>.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.

@@ -123,6 +123,17 @@ The native `impacts` graph follows `CloudNetworkLoadBalancer.rules_list` to each
 
 Select the existing per-balancer forwarding rule endpoint in the synchronization inventory. Schedule the native rule source after the balancer and listener assignments, and synchronize targets after their rules and required address records. Use native deletion after the configured full-load interval for rules and target memberships confirmed absent. A complete `targets: []` confirms that the rule has no targets. Missing or malformed target data cannot establish withdrawal. A failed or partial rule list cannot establish loss of either a rule or its targets. Withhold affected sources from expiry on incomplete coverage and continue independent imports as specified in <<collector-sync-interface,the synchronization constraints>>. Deleting a rule or a membership preserves the underlying listener, backend and IPAM address records.
 
+[[cloud-security-groups]]
+=== Security groups, memberships and firewall rules (SEC-1)
+
+A `CloudSecurityGroup` belongs to the VDC through `CloudNetworkResource`. A group can exist with no members or rules. Record the VM and NIC membership lists independently. The Compute API exposes explicit group IDs on each server and NIC. An assignment on a VM makes the group's rules effective for its interfaces. It supplies no evidence that the group was assigned directly to any individual NIC. When both levels report the same group, keep both relationships. https://docs.ionos.com/cloud/security/network-security-groups/nsg-faqs[IONOS security group inheritance]
+
+Use native link synchronization with the group and member provider UUIDs. The membership sources target `VirtualMachine` and `LogicalInterface` separately. A security group and its explicitly assigned machines or interfaces expose the membership from both ends. Test with one synthetic VM and two NICs: group A on the VM, group B on the first NIC and no group on the second. Adding A explicitly on the first NIC retains the existing VM assignment.
+
+A `CloudFirewallRule` has exactly one owner: the group whose rules endpoint returned it, or the interface whose firewall rules endpoint returned it. Store packet selectors, including external host addresses and prefixes, as configuration on the rule. They are independent of TeemIP allocations. Preserve optional bounds and ICMP values including zero. See <<synchro-nullable-values,native synchronization of nullable values>> and <<collector-sync-interface,the synchronization contract>>.
+
+Only complete inventory can establish withdrawal. A missing embedded membership list, malformed entry or interrupted page preserves the affected source's previous assignments. An explicitly empty, complete list permits expiry under the native full-load interval. Native expiry removes withdrawn source-created rules and memberships. It sets an absent group to `obsolete`. Observing that group again restores `production` on the same CI.
+
 [[cloud-classic-load-balancer]]
 === Classic load balancers and balanced NICs (LB-1)
 

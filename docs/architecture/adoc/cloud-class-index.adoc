@@ -35,6 +35,10 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudVpnGatewayLan |cmdbAbstractObject |VPN connection to a LAN. The source matches `vpn_gateway_id` + `cloud_lan_id`. All connections must resolve in one observed VDC.
 |CloudVpnGatewayLanAddress |cmdbAbstractObject |VPN LAN-side IPv4 or IPv6 host. The source matches `attachment_id` + host.
 |CloudVpnGatewayInterfaceAddress |cmdbAbstractObject |WireGuard interface host with a required `CloudWireGuardGateway` parent. The source matches `vpn_gateway_id` + host.
+|CloudSecurityGroup |CloudNetworkResource |VDC security group with explicit VM and NIC memberships.
+|lnkCloudSecurityGroupToVirtualMachine |cmdbAbstractObject |Direct group assignment to a virtual machine.
+|lnkCloudSecurityGroupToLogicalInterface |cmdbAbstractObject |Direct group assignment to a logical interface.
+|CloudFirewallRule |cmdbAbstractObject |Packet filter owned by one security group or one logical interface. See <<cloud-security-groups,security group ownership>>.
 |CloudClassicLoadBalancer |CloudNetworkResource |One Classic Load Balancer under a Cloud, including balancers with zero members. Holds the reported address and DHCP setting.
 |lnkCloudClassicLoadBalancerToLogicalInterface |cmdbAbstractObject |A balanced NIC on one balancer. Both endpoints expose the relationship. See <<cloud-classic-load-balancer,Classic Load Balancer membership>>.
 |CloudManagedLoadBalancer |CloudNetworkResource |Abstract parent for managed balancers. It owns the listener and backend LAN references and both address assignment lists. See <<cloud-managed-load-balancer,managed network attachments>>.

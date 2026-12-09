@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<itop_design version="3.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd">
+<itop_design
+    version="3.3"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd"
+>
     <classes>
         <class id="Cloud" _delta="must_exist">
             <fields>
@@ -104,7 +107,7 @@
                 </field>
                 <field id="quota_mib" xsi:type="AttributeInteger" _delta="define">
                     <sql>quota_mib</sql>
-                    <default_value />
+                    <default_value/>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
             </fields>
@@ -164,27 +167,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nas</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-nas.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-nas.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="cluster_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -208,14 +213,14 @@
                     <allow_target_creation>false</allow_target_creation>
                     <filter>SELECT CloudLan WHERE cloud_id = :this-&gt;cloud_id</filter>
                     <dependencies>
-                        <attribute id="cloud_id" />
+                        <attribute id="cloud_id"/>
                     </dependencies>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                 </field>
                 <field id="capacity_gib" xsi:type="AttributeInteger">
                     <sql>capacity_gib</sql>
-                    <default_value />
+                    <default_value/>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
                 <field id="nfs_min_version" xsi:type="AttributeString">
@@ -234,7 +239,7 @@
                     <callback>CheckServiceLanCloud</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
