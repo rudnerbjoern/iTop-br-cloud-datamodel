@@ -117,7 +117,7 @@ if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !
     throw new RuntimeException('The virtualization dashboard must expose one CloudNAS badge.');
 }
 $base = simplexml_load_file("$root/$name/datamodel.$name.xml", SimpleXMLElement::class, LIBXML_NONET);
-foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudApplicationLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudDatabaseService'] as $class) {
+foreach (['CloudPrivateCrossConnect', 'CloudLan', 'CloudNatGateway', 'CloudNetworkLoadBalancer', 'CloudApplicationLoadBalancer', 'CloudIpsecGateway', 'CloudWireGuardGateway', 'CloudBlockVolume', 'CloudBackupUnit', 'CloudDatabaseService'] as $class) {
     $badges = $base->xpath("menus/menu[@id='ConfigManagementOverview']/definition/cells/cell[@id='1']"
         . "/dashlets/dashlet[class='$class']");
     if (count($badges) !== 1 || (string) $badges[0]->attributes('xsi', true)->type !== 'DashletBadge') {
@@ -173,7 +173,16 @@ if (!$crossConnect->xpath("fields/field[@id='lans_list' and linked_class='CloudL
     || !$crossConnect->xpath("presentation/details//item[@id='lans_list']")) {
     throw new RuntimeException('Each private cross connect must list its LANs with their respective Clouds.');
 }
-foreach ([$network, $volume, $service, $crossConnect] as $managedCi) {
+$backupUnit = $base->xpath("classes/class[@id='CloudBackupUnit' and parent='FunctionalCI']")[0];
+$email = $backupUnit->xpath("fields/field[@id='email' and is_null_allowed='true']")[0] ?? null;
+if ($email === null || (string) $email->attributes('xsi', true)->type !== 'AttributeEmailAddress'
+    || !$backupUnit->xpath("fields/field[@id='volumes_list' and linked_class='CloudBlockVolume' and ext_key_to_me='backup_unit_id']")
+    || !$volume->xpath("fields/field[@id='backup_unit_id' and target_class='CloudBackupUnit' and is_null_allowed='true']")
+    || !$backupUnit->xpath("presentation/details//item[@id='volumes_list']")
+    || !$volume->xpath("presentation/details//item[@id='backup_unit_id']")) {
+    throw new RuntimeException('Each backup unit must expose its optional registered email and volumes assigned at provisioning.');
+}
+foreach ([$network, $volume, $service, $crossConnect, $backupUnit] as $managedCi) {
     $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
     if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
         || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
@@ -188,7 +197,7 @@ foreach ([$network, $volume, $service, $crossConnect] as $managedCi) {
         }
     }
 }
-foreach (['CloudPrivateCrossConnect' => ['provider_resource_id'], 'CloudBlockVolume' => ['cloud_id', 'provider_resource_id'],
+foreach (['CloudBackupUnit' => ['provider_resource_id'], 'CloudPrivateCrossConnect' => ['provider_resource_id'], 'CloudBlockVolume' => ['cloud_id', 'provider_resource_id'],
     'lnkCloudBlockVolumeToVirtualMachine' => ['volume_id', 'virtualmachine_id']] as $class => $keys) {
     $properties = $base->xpath("classes/class[@id='$class']/properties")[0];
     foreach (['reconciliation', "uniqueness_rules/rule[is_blocking='true']"] as $path) {

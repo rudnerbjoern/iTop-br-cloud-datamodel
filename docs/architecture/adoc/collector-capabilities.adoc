@@ -14,7 +14,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters` |Customer virtual data centers |Cloud and, with the bridge and IPv6 Management, native /56 block and Cloud-to-block link
 |`/ipblocks` |Reservation UUID, location, members and consumer evidence |TeemIP IPv4 addresses and <<reserved-public-ipv4,reservation occupancy>>
 |`/snapshots` |Volume snapshots |Report only
-|`/backupunits` |Backup units |Report only
+|`/backupunits` |Backup units |Customer-owned backup units and their provisioning references on volumes. See <<cloud-backup-unit,the backup unit decision>>.
 |`/templates` |Hardware templates (reference) |Report only
 |`/targetgroups` |Forwarding target groups |Target group CIs and endpoint memberships, including unused groups
 |`/pccs` |Private Cross Connects |CloudPrivateCrossConnect

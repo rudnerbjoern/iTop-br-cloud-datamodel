@@ -254,6 +254,17 @@ Following the vSphere sequence, synchronize the CIs before their relationships. 
 
 The attachment source submits the volume UUID and server UUID as its two external keys. Native synchronization resolves both through `provider_resource_id`. The pair also identifies the replica. On a move or detach, the old assignment expires under native `delete_policy=delete` and the volume retains its identity. A failed VDC volume page preserves both the volume inventory and its assignments. Earlier phases can still synchronize VMs. An incomplete server or attachment list, or conflicting claims from two servers, withhold the attachment refresh and preserve existing assignments. See <<sync-phases,the source sequence>> and https://github.com/Combodo/itop-data-collector-vsphere/blob/master/params.distrib.xml[the vSphere reference].
 
+[[cloud-backup-unit]]
+==== Backup units and volume provisioning
+
+A `CloudBackupUnit` is a contract-wide CI owned by the customer organization. It can exist without any volumes or VDC. The unit exposes the email registered with the provider when available. Operators own its description and standard CI relationships. The contract inventory reads `GET /backupunits` once per run and projects the UUID, name and email. Passwords and provider provisioning states are excluded.
+
+The native source reconciles units by provider UUID and locks that UUID, organization and name. An observed unit enters `production`. Only a complete inventory can retire a missing unit after its replica expires. Its status then becomes `obsolete`; a returning UUID restores the same CI to `production`. See <<sync-source-first-use,source creation on first use>>.
+
+The volume source submits the UUID from `properties.backupunitId` when the current complete inventory confirms it and the unit source is available. iTop resolves `CloudBlockVolume.backup_unit_id` through `provider_resource_id`. An absent reference preserves the previous assignment. An unknown reference produces a warning with both resource UUIDs. A failed unit read preserves the units and assignments while independent volume updates continue. The unit lists all volumes referencing it.
+
+The field describes the choice made at volume provisioning. Evidence of a current backup plan, protected workload or successful recovery point comes from the backup service. The existing volume attachment leads to the VM. https://docs.ionos.com/cloud/api-reference/cloud-api-v6/backup-service/list-backup-units[IONOS backup units] · https://docs.ionos.com/cloud/api-reference/cloud-api-v6/volumes/list-volumes[IONOS volume properties]
+
 [[vm-boot-image-os]]
 === Initial VM operating system from an IONOS boot image
 
