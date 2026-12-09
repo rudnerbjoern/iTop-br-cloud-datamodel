@@ -72,10 +72,10 @@ The neutral bundle supplies the required core and optional integrations. The ION
 
 For managed file storage, Setup selects `br-cloud-datamodel-storage` with the core and native Advanced Storage Management. With IP Management also selected, Setup adds `br-cloud-datamodel-storage-bridge-for-teemip`. The storage module adds `CloudNAS` and extends native file systems. Its bridge replaces the service address with a TeemIP reference. See <<managed-file-storage,the managed file storage decision>>.
 
-The neutral model declares fields, relations and event listeners in XML. A class with PHP behavior names its implementation class and module-relative file in `<php_parent>`. The implementation lives in `src/Model/_<Class>.php` under `BR\Cloud\Datamodel\Model` and extends the iTop class named in `<parent>`. The TeemIP bridge removes the literal-address listener when it replaces that field with an IP address reference.
+The neutral model declares fields, relations and event listeners in XML. A class with PHP behavior names its implementation class and module-relative file in `<php_parent>`. Implementations live under each module’s `src/Model/` and extend the iTop parent. The core uses `BR\Cloud\Datamodel\Model`; the storage module uses `BR\Cloud\Datamodel\Storage\Model` for `CloudNAS`. The TeemIP bridge removes the literal-address listener when it replaces that field with an IP address reference.
 
 .Which components must be present for synchronization?
-image::cloud-inventory-modules.svg[The external collector requires the IONOS add-on and the neutral core. The optional bridge depends on the core and TeemIP IP Management.]
+image::cloud-inventory-modules.svg[Collector and core dependencies with the optional IPAM, storage and storage IPAM modules.]
 
 ifdef::arc42help[]
 [role="arc42help"]
@@ -119,15 +119,27 @@ endif::arc42help[]
 
 The runtime modules contribute different parts of one installed model. The class index combines their declarations so that the key, writer and optional fields for a class can be read together.
 
+Configuration Management exposes the neutral *Cloud infrastructure* dashboard directly after *Overview*. Its Cloud badge opens the native VDC list. Network, VPN and security, load balancing, storage and backup, and databases each have a separate section. The optional storage module inserts Cloud NAS between block volumes and backup units. Rules and assignments remain accessible through their owning objects. The native Virtualization overview retains its Cloud and VM entries.
+
 include::cloud-class-index.adoc[]
 
 ==== IONOS model
 
-The neutral model adds an optional provider resource ID to the native VM. The IONOS add-on supplies its server type and the optional provider and location samples. See the <<cloud-class-index,class index>> for the VM fields and <<cloud-dependencies,native dependencies>> for sample resolution.
+The IONOS add-on extends four parts of the neutral inventory. It records additional access protection on `Cloud`, the server type on `VirtualMachine`, the service tier on `CloudVpnGateway`, and the reported database version and instance count on `CloudDatabaseService`. The neutral model owns the provider resource IDs used across providers. Optional setup data supplies the IONOS organization and its public locations. See the <<cloud-class-index,class index>> and link:{ionos-model-src}/br-ionos-cloud-datamodel/datamodel.br-ionos-cloud-datamodel.xml[provider fields].
 
 ==== IONOS collector
 
-Start with the operation you intend to run, then look up its configured phase or API path.
+The PHP collector has three responsibilities:
+
+[cols="1,3",options="header"]
+|===
+|Component |Responsibility
+|link:{collector-src}/collectors/src/Run.php[Run] and link:{collector-src}/collectors/src/Inventory.php[Inventory] |Select the API paths, follow pages and parent collections, and project responses into a snapshot with coverage information. The same reader supports a standalone report and native synchronization.
+|link:{collector-src}/collectors/src/IonosCollectionPlan.php[Collection plan] and the domain mappers |Select eligible collectors from the configured sequence and installed capabilities. Validate and map observations for each source. A source can consume several paths, and several sources can share one observation.
+|link:{collector-src}/collectors/src/InventorySyncCollector.php[Native source adapter] and link:{collector-src}/collectors/src/SourceFailures.php[source failure handling] |Use the Base to configure eligible sources and submit their rows, applying the <<sync-source-first-use,first-use decision>>. Record failed prerequisites and let independent sources complete.
+|===
+
+The phase table identifies destinations and dependencies. The capability index distinguishes synchronized resources from observations available in reports.
 
 include::collector-phases.adoc[]
 
@@ -181,4 +193,4 @@ Specifies the internal structure of _building block x.1_.
 ****
 endif::arc42help[]
 
-With IPv6 Management and the bridge installed, the collector submits each VDC /56 to the native TeemIP block source. The VDC allocation source then stages the individual Cloud-to-block links. The NAT, load balancer and VPN sources share TeemIP hosts and use linked subnets and blocks to locate private addresses. Follow <<allocation-flow,the allocation flow>> and <<cloud-class-index,the link identity>>.
+With IPv6 Management and the bridge installed, the collector submits each VDC /56 to the native TeemIP block source. The VDC allocation source then stages the individual Cloud-to-block links. The address sources share TeemIP hosts across NICs, gateways, load balancers and managed service endpoints. The Cloud’s linked subnets and blocks guide placement of private addresses in the configured address organization. See <<ip-address-organization,address ownership and host placement>>. Follow <<allocation-flow,the allocation flow>> and <<cloud-class-index,the link identity>>.

@@ -1,9 +1,9 @@
 [[collector-capabilities]]
 ==== Collector capability index
 
-The index covers *20 product keys and 82 configured product/path pairs*. Each product heading is the literal selection key. Within a product, each GET path names the collection and any parent IDs. Regional bases instantiate the same template independently. The four `dbaas/` products use v2. MariaDB also has a separate product key for its v1 API. For a reproducible comparison, enumerate the plan with `jq -r 'to_entries[] as $p | $p.value.resources | keys[] | [$p.key, .] | @tsv' collectors/resources.json`. link:{collector-src}/collectors/resources.json[Executable plan and regional bases]
+The index covers *20 product keys and 82 configured product/path pairs*. Each product heading is the literal selection key. Within a product, each GET path names the collection and any parent IDs. Regional bases instantiate the same template independently. The four `dbaas/` products use v2. Their cluster responses supply <<database-backup-settings,backup configuration>>. Backup and snapshot listings describe individual recovery points and are report only. MariaDB also has a separate product key for its v1 API. For a reproducible comparison, enumerate the plan with `jq -r 'to_entries[] as $p | $p.value.resources | keys[] | [$p.key, .] | @tsv' collectors/resources.json`. link:{collector-src}/collectors/resources.json[Executable plan and regional bases]
 
-Every selected path contributes a coverage record and any projected rows to the local inventory. *Reference* marks provider offerings or supported values. The image list can mix provider and customer images. A row marked *Report only* has no iTop writer. For the paths used by synchronization, the last column names the result; <<sync-phases,the phase table>> identifies the mapper and conditions. A database backup, a server's volume membership and a provider's available storage region therefore have different meanings even though all three produce report rows. link:{collector-src}/docs/resource-catalog.md[Product scopes and public API references]
+The report records coverage and projected rows for the scopes it evaluates. A child collection requires a discovered parent. Native synchronization selects a narrower read plan for the enabled phases. *Reference* marks provider offerings or supported values. The image list can mix provider and customer images. A row marked *Report only* has no iTop writer. For the paths used by synchronization, the last column names the result; <<sync-phases,the phase table>> identifies the mapper and conditions. A database backup, a server's volume membership and a provider's available storage region therefore have different meanings even though all three produce report rows. link:{collector-src}/docs/resource-catalog.md[Product scopes and public API references]
 
 
 .compute (Cloud API v6)
@@ -14,7 +14,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters` |Customer virtual data centers |Cloud and, with the bridge and IPv6 Management, native /56 block and Cloud-to-block link
 |`/ipblocks` |Reservation UUID, location, members and consumer evidence |TeemIP IPv4 addresses and <<reserved-public-ipv4,reservation occupancy>>
 |`/snapshots` |Volume snapshots |Report only
-|`/backupunits` |Backup units |Customer-owned backup units and their provisioning references on volumes. See <<cloud-backup-unit,the backup unit decision>>.
+|`/backupunits` |Backup units |Customer-owned backup unit CIs. The provisioning reference comes from the volume inventory. See <<cloud-backup-unit,the backup unit decision>>.
 |`/templates` |Hardware templates (reference) |Report only
 |`/targetgroups` |Forwarding target groups |Target group CIs and endpoint memberships, including unused groups
 |`/pccs` |Private Cross Connects |CloudPrivateCrossConnect
@@ -22,7 +22,7 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/images` |Public catalog and private images (mixed) |Boot image evidence for VM OS initialization
 |`/k8s/{k8sClusterId}/nodepools` |Node pools in the cluster |Report only
 |`/datacenters/{datacenterId}/servers` |Servers in the VDC |Native VirtualMachine under its verified Cloud (<<vm-reservation-flow,reservation adoption>>) and reported VM security group memberships
-|`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Block volume CIs and boot volume to source image lookup for VM OS initialization
+|`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Block volume CIs, their provisioning backup unit and boot volume to source image lookup for VM OS initialization
 |`/datacenters/{datacenterId}/lans` |LANs in the VDC and their reported IPv4 and IPv6 prefixes |CloudLan with its Private Cross Connect membership. With the bridge, <<lan-ipv4-subnet-placement,IPv4Subnet under a linked block>> and <<lan-ip-subnet-membership,LAN-to-subnet links>>.
 |`/datacenters/{datacenterId}/loadbalancers` |Classic load balancers |Classic Load Balancer CIs and optional IPAM hosts
 |`/datacenters/{datacenterId}/natgateways` |NAT gateway topology |NAT topology and optional IPAM hosts

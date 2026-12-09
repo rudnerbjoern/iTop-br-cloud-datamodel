@@ -60,23 +60,23 @@ For multiple environments or alternative deployments please copy and adapt this 
 ****
 endif::arc42help[]
 
-The collector host runs PHP and Combodo Base outside the web root. It reads IONOS over HTTPS and reaches the iTop target over HTTPS.
+The collector host runs PHP 8.3 with cURL, JSON and SimpleXML. Install the IONOS collector in Combodo Data Collector Base 1.5.1 outside the web root. The host needs outbound HTTPS access to the selected IONOS endpoints and the iTop target. The standalone inventory command needs only the provider connection.
 Both model bundles live under the target's `extensions/` directory. iTop Setup builds their classes and forms into that installation. link:{cloud-model-src}/README.md#installation[Model installation] · link:{collector-src}/README.md#combodo-data-collector-base[Collector deployment]
 
 [[vpn-deployment]]
 ==== Where to find the endpoint in each installation
 
-On either target, open the parent Cloud's *VPN gateways* tab and select <<vpn-context,Fixture IPsec>> (`6b3f6803-be6e-4247-8431-1031ff09f688`).
+On either target, open the parent Cloud's *Network resources* tab and select <<vpn-context,Fixture IPsec>> (`6b3f6803-be6e-4247-8431-1031ff09f688`).
 The <<vpn-blocks,model mapping>> determines what the <<vpn-runtime,initial import>> puts on the detail form.
 
 [cols="1,2,3",options="header"]
 |===
 |Target |Installed modules |Public endpoint on Fixture IPsec
 |Bare |Neutral core and IONOS add-on |`public_endpoint` holds the literal `203.0.113.10`. Operators can read it directly on the gateway.
-|Bridge |Same modules plus TeemIP IP Management and the auto-selected neutral bridge |`public_endpoint_id` links to the customer's `IPv4Address` for `203.0.113.10`. Opening the reference shows the shared address object.
+|Bridge |Same modules plus TeemIP IP Management and the auto-selected neutral bridge |`public_endpoint_id` links to the `IPv4Address` in the configured address organization for `203.0.113.10`. Opening the reference shows the shared address object.
 |===
 
-The integration fixture exercises these placements against disposable iTop targets. For private LAN and interface hosts, an eligible subnet is linked to the Cloud directly or through its parent block. IPv4 hosts can also be imported into an empty address space. IPv6 hosts also require IPv6 Management. link:{collector-src}/tests/vpn-import.php[Fixture network preparation] · link:{collector-src}/tests/README.md#collector-checks[Installed-target checks]
+A target with the IPAM bridge can add TeemIP IPv6 Management to import IPv6 blocks, hosts and assignments. IPv4 addresses can be imported before subnets exist. To import reported LAN IPv4 subnets, create the covering IPv4 blocks in the configured address organization and link them to the owning Cloud. A missing block leaves the LAN import active and produces a subnet warning. See <<lan-ipv4-subnet-placement,subnet placement>>. The optional storage module adds managed NFS on either target. Its own TeemIP bridge links an address when the configured IPAM organization matches the NAS organization. A different organization preserves the last confirmed assignment. See <<managed-file-storage,storage module dependencies>>. link:{collector-src}/tests/Integration/Vpn/vpn-import.php[Fixture network preparation] · link:{collector-src}/tests/README.md#collector-checks[Installed-target checks]
 
 === Infrastructure Level 2
 
@@ -92,6 +92,8 @@ endif::arc42help[]
 ==== Collector runtime
 
 The collector loads its native synchronization source definitions from `collectors/json/` and its IONOS inventory plan from `collectors/resources.json`.
-Configure the source token and selected products/regions on the collector host. Its inventory-only mode needs no iTop credentials.
-For synchronization, supply the configured organization IDs and a service account for the native synchronization interface. The account needs the reads used by Base module checks and reference lookups. Direct REST writes to inventory violate the <<collector-sync-interface,architecture constraint>>.
-Keep local parameters, staging CSVs and inventory reports private. See <<collector-modes,the entry points>> for configuration, report-only and synchronization modes. link:{collector-src}/README.md#itop-target-and-synchronization[Parameters and launch sequence]
+Store the IONOS bearer token in `ionos_token` in the private `conf/params.local.xml`, alongside the iTop credentials. Both standalone inventory and native synchronization use the XML setting. Only the local development preview reads the checkout’s ignored `.env` and passes its values through temporary Base parameters. The configuration selects products and API bases. An optional contract number scopes Compute requests. Regional services use the token’s visibility.
+
+For synchronization, configure the existing target customer (`ionos_org_id`), provider (`ionos_provider_id`) and optional address organization (`ionos_ip_org_id`, defaults to the customer). The iTop account needs access to the relevant organizations, native sources and the reads allowed by the <<collector-sync-interface,synchronization interface>>. Configure `itop_token` or the account login and password. When assigning a synchronization user with token authentication, set `synchro_user` to its login. A first regular import registers the sources its data requires. `--configure_only` refreshes existing eligible sources without contacting IONOS.
+
+Give each independent deployment its own writable Base `data_path`. A nonblocking lock there prevents overlapping executions that share staging files. Restrict access to staging CSVs, inventory reports, configuration and debug logs. Base 1.5.1 can print XML credentials at console log level 7 or with `--dump_config_only`. See <<collector-modes,the entry points>> for configuration, report-only and synchronization modes. link:{collector-src}/README.md#itop-target-and-synchronization[Parameters and launch sequence]

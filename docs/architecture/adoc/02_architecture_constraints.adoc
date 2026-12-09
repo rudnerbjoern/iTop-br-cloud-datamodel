@@ -32,13 +32,13 @@ endif::arc42help[]
 === Mandatory iTop synchronization interface
 
 Every collector MUST submit inventory objects and relationships through native iTop synchronization sources. The synchronization engine owns matching, creation, updates and removal. Direct inventory writes through REST, SQL or a custom endpoint are prohibited.
-During row preparation, use the Base's read-only facilities as demonstrated by vSphere: `Utils::CheckModuleInstallation()` for module checks and `LookupTable` for resolving referenced objects to iTop keys. These helpers use REST internally. The Base also manages the synchronization source definitions.
+Follow the vSphere reference for read-only module checks with `Utils::CheckModuleInstallation()` and documented parent lookups with the Base's `LookupTable`. The IONOS collector validates the current module installation, checks configured organizations and reads source metadata to decide which sources apply. Documented parent lookups supply the keys required by specific mappings. The Base manages the native source definitions. Where the source declares a `reconciliation_attcode`, submit the specified external value and let iTop resolve it.
 Collector code MUST NOT implement a parallel REST or database workflow for reconciliation or use a callback to bypass synchronization. Reading the provider API supplies the source inventory.
 https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereCollectionPlan.class.inc.php#L26-L54[vSphere module checks] · https://github.com/Combodo/itop-data-collector-vsphere/blob/e4b35f5970f1a4a71f45919339780a7de1c5fa8a/src/vSphereLogicalInterfaceCollector.class.inc.php#L103-L109[Lookup of a parent VM] · https://github.com/Combodo/itop-data-collector-base/blob/8a79f3bd30d37d376c768516fda741be334ed432/core/lookuptable.class.inc.php#L49-L71[Base lookup implementation]
 
 ==== Subsystem failures during a synchronization run
 
-Keep the native Base launch sequence and the prerequisites registered in the active plan. A source that fails preparation, configuration, collection or synchronization must report its scope and withhold further work for that source and its dependants. Independent sources continue with the same run's inventory. A partial response cannot establish disappearance. Sources that accept partial coverage may submit verified scopes under their documented retention policy. The final CLI status must indicate failure even when subsequent sources succeed. Shared prerequisites such as valid target credentials and a valid launch plan are required for the run.
+Keep the native Base launch sequence and the prerequisites registered in the active plan. A source that fails preparation, configuration, collection or synchronization must report its scope and withhold further work for that source and its dependants. Independent sources continue with the same run's inventory. A partial response cannot establish disappearance. Sources that accept partial coverage may submit verified scopes under their documented retention policy. A failed source makes the final CLI status nonzero even when subsequent sources succeed. A documented warning for optional evidence can allow a source to complete. Shared prerequisites such as valid target credentials and a valid launch plan are required for the run.
 
 [[native-nic-link-reconciliation]]
 ==== Mandatory vSphere link reconciliation
@@ -63,9 +63,11 @@ Follow the <<collector-import-lifecycle,required collector import lifecycle>> fo
 |===
 |Constraint |Consequence
 |iTop 3.3 |Reuse native `Cloud`, organizations and locations. Install Virtualization Management and Container Management with the neutral extension. IONOS synchronization requires version 0.4.0 or later of both `br-cloud-datamodel` and `br-ionos-cloud-datamodel`.
+|Configuration access |Cloud inventory classes use the native iTop `Configuration` rights group. CIs inherit its grants through `FunctionalCI`. Each module adds its independent rule, address, membership and link class roots to the group it extends. Subclasses inherit the grants of their registered parent. Native profile actions, organization restrictions and link endpoint checks continue to apply.
 |Optional IP address management |The neutral bundle can run on its own. Setup selects its bridge with TeemIP IP Management 3.3.1 or later. IPv6 IPAM operations additionally require IPv6 Management.
+|Optional file storage |Setup selects the cloud storage module with native Storage Management. The collector can then import NFS clusters as `CloudNAS` and their shares as `NASFileSystem`. With TeemIP, the separate storage bridge supplies the IPAM reference for the NAS service address. <<managed-file-storage,Storage mapping>>
 |External collector |Run PHP 8.3 with cURL, JSON and SimpleXML. Combodo Data Collector Base 1.5.1 supplies synchronization. Standalone inventory needs only the source connection.
-|Customer boundary |Configure existing customer and provider organizations and provider locations using exact API codes. Use one configuration per customer with a matching IONOS credential or contract.
+|Customer boundary |Configure existing customer and provider organizations and provider locations using exact API codes. Use one configuration per customer with a matching IONOS credential or contract. Set `ionos_ip_org_id` when TeemIP address objects belong to another organization. The optional contract number scopes the Compute API; regional services use the access granted to the token.
 |Alpha compatibility |All three projects are in alpha. Compatibility with earlier project versions and upgrade paths between project versions are outside the alpha commitment.
 |===
 

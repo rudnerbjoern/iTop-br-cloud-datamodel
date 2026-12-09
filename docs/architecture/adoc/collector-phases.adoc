@@ -15,12 +15,14 @@ The collector stages inventory through the <<collector-sync-interface,native iTo
 
 The two inventory modes write a private `.tmp/inventory/<run>/` directory.
 `inventory.json` records the collection interval, selected products/bases, Compute contract context, plan hash and completeness. Each scope has its product, base, template, concrete parent path, status, page count and projected rows. Each row has its provider ID, allowlisted attributes and derived IP facts (source field, canonical address, family and optional prefix). `coverage.md` groups observation counts and status frequencies by product/template. A volume listed in a VDC and again in a server attachment contributes to both counts.
-link:{collector-src}/scripts/inventory.php[Standalone command] · link:{collector-src}/collectors/src/Run.php[Selection and persistence] · link:{collector-src}/collectors/src/Summary.php[Coverage aggregation] · link:{collector-src}/tests/base-integration.php[Base collection fixture] · link:{collector-src}/tests/vdc-sync.php[Configuration and synchronization fixture]
+link:{collector-src}/scripts/inventory.php[Standalone command] · link:{collector-src}/collectors/src/Run.php[Selection and persistence] · link:{collector-src}/collectors/src/Summary.php[Coverage aggregation] · link:{collector-src}/tests/Integration/Base/base-integration.php[Base collection fixture] · link:{collector-src}/tests/vdc-sync.php[Configuration and synchronization fixture]
 
 [[sync-phases]]
 ==== Synchronization phases
 
-`collectors_launch_sequence` supplies the name, enable flag and rank. The table follows the distributed configuration. Disabled or inapplicable phases perform no writes. The plan rejects duplicate registrations and enabled phases ordered before a required predecessor. Required core and IONOS modules must both be present; the optional capabilities are read from the latest installation's module records.
+`collectors_launch_sequence` supplies the name, enable flag and rank. The table follows the distributed configuration. Prerequisites include required inputs and optional context. On first use, observed rows activate an eligible source. A complete empty refresh retains an existing source and follows its withdrawal policy. See <<sync-source-first-use,first use and subsequent runs>>. Disabled or inapplicable phases perform no writes. The plan rejects duplicate registrations and enabled phases ordered before a required predecessor. Required core and IONOS modules must both be present; the optional capabilities are read from the latest installation's module records.
+The four managed database service phases also stage the supported regional v2 backup settings. Valkey includes the reported UTC snapshot hours. See <<database-backup-settings,backup setting ownership and omissions>>.
+
 The deployed collector's `collectors/params.distrib.xml` supplies the defaults. The local parameters can override them.
 
 [cols="2,2,4",options="header"]
@@ -41,7 +43,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |12 · BRIonosNicIpv4LinkCollector |NIC and IPv4 hosts |Submits the observed MAC and IPv4 address for <<native-nic-link-reconciliation,native endpoint resolution>>.
 |13 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits the observed MAC and compressed IPv6 address for the same native resolution when IPv6 Management is available.
 |14 · BRIonosBackupUnitCollector |Configured customer |Synchronizes the units returned by the contract inventory. See <<cloud-backup-unit,backup unit lifecycle and volume reconciliation>>.
-|15 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
+|15 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. A reported backup unit is resolved separately from ordinary volume updates. Complete volume coverage permits native obsolescence.
 |16 · BRIonosLanIpv4SubnetLinkCollector |LAN and IPv4 subnet placement |Synchronizes the <<lan-ip-subnet-membership,LAN memberships>> for reported IPv4 prefixes.
 |17 · BRIonosLanIpv6SubnetLinkCollector |LAN, bridge and IPv6 Management |Links existing IPv6 subnets to their LANs using the reported /64.
 |18 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.

@@ -177,7 +177,7 @@
                     </complementary_attributes>
                 </naming>
                 <style>
-                    <icon>../../images/icons/icons8-nas.svg</icon>
+                    <icon>images/cloud-nas.svg</icon>
                 </style>
                 <reconciliation>
                     <attributes>
@@ -398,9 +398,6 @@
                         <item id="cloud_id">
                             <rank>20</rank>
                         </item>
-                        <item id="provider_resource_id">
-                            <rank>30</rank>
-                        </item>
                         <item id="status">
                             <rank>40</rank>
                         </item>
@@ -413,24 +410,21 @@
                         <item id="capacity_gib">
                             <rank>55</rank>
                         </item>
-                        <item id="business_criticity">
-                            <rank>60</rank>
-                        </item>
-                        <item id="move2production">
-                            <rank>70</rank>
-                        </item>
                     </items>
                 </list>
                 <summary>
                     <items>
-                        <item id="org_id">
+                        <item id="cloud_id">
                             <rank>10</rank>
                         </item>
-                        <item id="cloud_id">
+                        <item id="status">
                             <rank>20</rank>
                         </item>
-                        <item id="status">
+                        <item id="capacity_gib">
                             <rank>30</rank>
+                        </item>
+                        <item id="cloud_lan_id">
+                            <rank>40</rank>
                         </item>
                     </items>
                 </summary>
@@ -438,10 +432,10 @@
         </class>
     </classes>
     <menus>
-        <menu id="ConfigManagementOverview" xsi:type="DashboardMenuNode" _delta="must_exist">
+        <menu id="CloudInfrastructure" xsi:type="DashboardMenuNode" _delta="must_exist">
             <definition>
                 <cells>
-                    <cell id="1" _delta="must_exist">
+                    <cell id="4" _delta="must_exist">
                         <dashlets>
                             <dashlet id="CloudNAS" xsi:type="DashletBadge" _delta="define">
                                 <rank>20</rank>

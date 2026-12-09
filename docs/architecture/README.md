@@ -8,7 +8,7 @@ The chapters use the [English arc42 source](https://github.com/arc42/arc42-templ
 
 For links into the three cloud projects, use the repository attributes in the main document and a path on `main`. Prefer named Markdown headings or whole files to line numbers.
 
-The [mandatory synchronization interface](adoc/02_architecture_constraints.adoc) defines which values a collector may submit for a NIC/IP link. The [quality scenarios](adoc/10_quality_requirements.adoc) specify how to verify who resolved each endpoint.
+Use the [class index](adoc/cloud-class-index.adoc) to find where a CI or relationship is modeled, the [capability index](adoc/collector-capabilities.adoc) to distinguish API inventory from CMDB imports, and the [phase table](adoc/collector-phases.adoc) to follow execution order and prerequisites. The [synchronization constraints](adoc/02_architecture_constraints.adoc) define the native write interface. The [quality scenarios](adoc/10_quality_requirements.adoc) describe observable results for successful, partial and repeated imports.
 
 ## HTML editions
 

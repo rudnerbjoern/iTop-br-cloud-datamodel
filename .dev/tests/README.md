@@ -2,6 +2,24 @@
 
 Run `php .dev/tests/run.php` with PHP 8.3, DOM and SimpleXML. Set `ITOP_SCHEMA_DIR` to a directory containing `extension.xsd` and the standalone `3.3/itop_design.xsd` from the [iTop schemas](https://rudnerbjoern.github.io/iTop-schema/). CI downloads these into `.tmp/schemas/`. The checks validate the descriptor and all module XML files and exercise release preparation in memory.
 
+## Test layout
+
+- `native.php` validates the released XML and module registrations offline. `Native/` contains domain checks and shared assertions for identity and dashboard badges.
+- `unit.php` exercises release preparation and dependency pins in memory.
+- `integration.php` runs the domain scenarios under `Integration/` against the compiled model and disposable iTop database.
+
+The integration entry point checks the database guard before creating any records. It supplies the shared Cloud, LAN and address fixtures to each scenario. `Integration/ImpactAssertions.php` checks the native dependency graph in both directions. Bare and TeemIP exercise the same ownership scenarios with the address representation for the installed profile.
+
+## Local presentation merge test
+
+Run this suite with the local iTop 3.3 web root and the unpacked TeemIP bundle. It uses iTop’s XML merger in memory and needs the PHP extensions required by that iTop distribution.
+
+```sh
+php .dev/tests/run.php Presentation ../itop-development-3-3/itop/web ../itop-development-3-3/extensions/teemip-core-ip-mgmt
+```
+
+The test checks the Cloud LAN on the NIC form and the endpoint on the IPsec and WireGuard summary cards. It exercises Bare and both load orders of the neutral model and the TeemIP virtualization adaptor. The bridge loads after both dependencies.
+
 ## Compiled model integration test
 
 From the sibling iTop development environment, run the base installation first
@@ -53,7 +71,7 @@ synthetic examples with the existing script:
 .\.dev\preview\Start-CloudPreview.ps1
 ```
 
-Open **Cloud NAS** in the configuration overview and compare the file systems
+Open **Cloud NAS** under **Cloud infrastructure > Storage and backup** and compare the file systems
 of the two Frankfurt clusters. Each owns a share named `orders-archive`.
 The compiled-model integration tests above also check the required LAN in the
 owning Cloud, service addresses on Bare and Bridge, independent share renames,
