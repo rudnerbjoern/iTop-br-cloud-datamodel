@@ -147,6 +147,7 @@ foreach ($references as [$class, $field, $target, $nullable]) {
 }
 foreach ([
     'CloudDatabaseService' => ['provider_id', 'provider_resource_id', 'engine', 'dns_name', 'location_id', 'softwares_list', 'cloud_lan_id', $hasBridge ? 'ipaddress_id' : 'address',
+        'backup_location', 'backup_retention_days', 'snapshot_hours_utc',
         'business_criticity', 'move2production', 'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
     'Cloud' => ['cloud_block_volumes_list'],
     'CloudBlockVolume' => ['cloud_id', 'provider_resource_id', 'capacity_gb', 'storage_class', 'virtualmachines_list'],

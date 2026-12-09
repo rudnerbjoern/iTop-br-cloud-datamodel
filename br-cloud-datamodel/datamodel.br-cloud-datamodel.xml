@@ -4051,6 +4051,18 @@
                     <sql>dns_name</sql>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
+                <field id="backup_location" xsi:type="AttributeString">
+                    <sql>backup_location</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="backup_retention_days" xsi:type="AttributeInteger">
+                    <sql>backup_retention_days</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="snapshot_hours_utc" xsi:type="AttributeString">
+                    <sql>snapshot_hours_utc</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
                 <field id="status" xsi:type="AttributeEnum">
                     <sql>status</sql>
                     <values>
@@ -4164,6 +4176,20 @@
                                         </item>
                                     </items>
                                 </item>
+                                <item id="fieldset:Cloud:Backup">
+                                    <rank>8</rank>
+                                    <items>
+                                        <item id="backup_location">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="backup_retention_days">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="snapshot_hours_utc">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
                                 <item id="fieldset:ConfigMgmt:dates">
                                     <rank>10</rank>
                                     <items>
@@ -4236,6 +4262,15 @@
                         </item>
                         <item id="address">
                             <rank>87</rank>
+                        </item>
+                        <item id="backup_location">
+                            <rank>110</rank>
+                        </item>
+                        <item id="backup_retention_days">
+                            <rank>120</rank>
+                        </item>
+                        <item id="snapshot_hours_utc">
+                            <rank>130</rank>
                         </item>
                     </items>
                 </search>
