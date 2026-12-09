@@ -40,8 +40,8 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |11 · BRIonosNatIpv6Collector |VDC, bridge, IPv6 Management and the NIC source when enabled |Stages TeemIP IPv6 hosts from the same observations.
 |12 · BRIonosNicIpv4LinkCollector |NIC and IPv4 hosts |Submits the observed MAC and IPv4 address for <<native-nic-link-reconciliation,native endpoint resolution>>.
 |13 · BRIonosNicIpv6LinkCollector |NIC and IPv6 hosts |Submits the observed MAC and compressed IPv6 address for the same native resolution when IPv6 Management is available.
-|14 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
-|15 · BRIonosVolumeAttachmentCollector |VM and volume |Submits the volume and server UUIDs for native endpoint reconciliation after complete, consistent attachment coverage. See <<cloud-block-volume-import,the volume decision>>.
+|14 · BRIonosBackupUnitCollector |Configured customer |Synchronizes the units returned by the contract inventory. See <<cloud-backup-unit,backup unit lifecycle and volume reconciliation>>.
+|15 · BRIonosBlockVolumeCollector |VDC |Stages attached and detached volumes from the shared VDC inventory. Complete volume coverage permits native obsolescence.
 |16 · BRIonosLanIpv4SubnetLinkCollector |LAN and IPv4 subnet placement |Synchronizes the <<lan-ip-subnet-membership,LAN memberships>> for reported IPv4 prefixes.
 |17 · BRIonosLanIpv6SubnetLinkCollector |LAN, bridge and IPv6 Management |Links existing IPv6 subnets to their LANs using the reported /64.
 |18 · BRIonosNatGatewayCollector |VDC |Matches `CloudNatGateway` on its resolved Cloud and the gateway UUID.
@@ -61,6 +61,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |32 · BRIonosReservedIpv4StatusCollector |Bridge and shared IPv4 hosts, after enabled NIC and gateway links |Reconciles occupancy of the reserved public IPv4 members using the same address objects.
 |33 · BRIonosMariaDbServiceCollector |Regional MariaDB clusters and applicable LAN and host sources |Matches the cluster and imports its DNS name, scoped LAN and optional host on the service.
 |34 · BRIonosMariaDbServerCollector |MariaDB service |Matches the logical database server by organization and managed host, assigns its catalog version and initializes its status.
+|35 · BRIonosVolumeAttachmentCollector |VM and volume |Submits the volume and server UUIDs for native endpoint reconciliation after complete, consistent attachment coverage. See <<cloud-block-volume-import,the volume decision>>.
 |36 · BRIonosPostgreSqlServiceCollector |Regional PostgreSQL v2 clusters and applicable LAN and host sources |Matches the cluster and imports its DNS name, scoped LAN and optional host on the service.
 |37 · BRIonosPostgreSqlServerCollector |PostgreSQL service |Synchronizes one logical DBServer hosted by the cluster, assigns its catalog version and initializes its status.
 |39 · BRIonosPostgreSqlSchemaCollector |PostgreSQL DBServer and provisioned database name reported by its cluster |Synchronizes the named database as a native DatabaseSchema under that server.
