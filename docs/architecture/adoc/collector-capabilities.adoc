@@ -182,8 +182,8 @@ Every selected path contributes a coverage record and any projected rows to the 
 |GET path |Local observation |iTop destination
 |`/ipsecgateways` |IPsec gateways |VPN topology and optional IPAM hosts
 |`/wireguardgateways` |WireGuard gateways |VPN topology and optional IPAM hosts
-|`/ipsecgateways/{gatewayId}/tunnels` |Tunnels of one IPsec gateway |Report only
-|`/wireguardgateways/{gatewayId}/peers` |Peers of one WireGuard gateway |Report only
+|`/ipsecgateways/{gatewayId}/tunnels` |Tunnels of one IPsec gateway |CloudIpsecTunnel
+|`/wireguardgateways/{gatewayId}/peers` |Peers of one WireGuard gateway |CloudWireGuardPeer
 |===
 
 .ai
