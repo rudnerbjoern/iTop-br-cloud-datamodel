@@ -552,4 +552,26 @@ foreach ([$base, $model] as $module) {
         throw new RuntimeException('Cloud host addresses must leave network prefixes to IPAM subnets.');
     }
 }
+foreach (['VirtualMachine' => ['virtualmachine_id', 'virtualmachines_list'],
+    'LogicalInterface' => ['logicalinterface_id', 'logicalinterfaces_list']] as $endpoint => [$field, $tab]) {
+    $link = 'lnkCloudSecurityGroupTo' . $endpoint;
+    foreach (['CloudSecurityGroup' => [$tab, 'security_group_id', $field],
+        $endpoint => ['security_groups_list', $field, 'security_group_id']] as $class => [$attribute, $local, $remote]) {
+        if (!$base->xpath("classes/class[@id='$class']/fields/field[@id='$attribute' and linked_class='$link'"
+            . " and ext_key_to_me='$local' and ext_key_to_remote='$remote']")
+            || !$base->xpath("classes/class[@id='$class']/presentation/details//item[@id='$attribute']")) {
+            throw new RuntimeException("Missing direct security group membership on $class.");
+        }
+    }
+}
+foreach (['CloudSecurityGroup' => 'security_group_id', 'LogicalInterface' => 'logicalinterface_id'] as $owner => $field) {
+    if (!$base->xpath("classes/class[@id='$owner']/fields/field[@id='firewall_rules_list'"
+        . " and linked_class='CloudFirewallRule' and ext_key_to_me='$field']")
+        || !$base->xpath("classes/class[@id='CloudFirewallRule']/fields/field[@id='$field' and target_class='$owner'"
+            . " and is_null_allowed='true']")
+        || !$base->xpath("classes/class[@id='$owner']/relations/relation[@id='impacts']//neighbour[attribute='firewall_rules_list']")) {
+        throw new RuntimeException("The firewall rule must be reachable through the $owner that owns it.");
+    }
+}
+
 echo "Cloud module registration, network inventory, IP object links and XML schemas passed.\n";

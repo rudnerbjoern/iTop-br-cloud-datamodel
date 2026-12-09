@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<itop_design version="3.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd">
+<itop_design
+    version="3.3"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://rudnerbjoern.github.io/iTop-schema/3.3/itop_design.xsd"
+>
     <classes>
         <class id="Cloud" _delta="must_exist">
             <fields>
@@ -71,11 +74,15 @@
                     <sql>provider_resource_id</sql>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
-                <field id="cloud_block_volumes_list" xsi:type="AttributeLinkedSetIndirect"
-                    _delta="define">
+                <field id="cloud_block_volumes_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
                     <linked_class>lnkCloudBlockVolumeToVirtualMachine</linked_class>
                     <ext_key_to_me>virtualmachine_id</ext_key_to_me>
                     <ext_key_to_remote>volume_id</ext_key_to_remote>
+                </field>
+                <field id="security_groups_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+                    <linked_class>lnkCloudSecurityGroupToVirtualMachine</linked_class>
+                    <ext_key_to_me>virtualmachine_id</ext_key_to_me>
+                    <ext_key_to_remote>security_group_id</ext_key_to_remote>
                 </field>
             </fields>
             <presentation>
@@ -102,6 +109,9 @@
                         </item>
                         <item id="cloud_block_volumes_list" _delta="define">
                             <rank>65</rank>
+                        </item>
+                        <item id="security_groups_list" _delta="define">
+                            <rank>80</rank>
                         </item>
                     </items>
                 </details>
@@ -134,9 +144,10 @@
                     <target_class>CloudLan</target_class>
                     <is_null_allowed>true</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
-                    <filter>SELECT CloudLan AS lan JOIN Cloud AS c ON lan.cloud_id = c.id JOIN VirtualMachine AS vm ON vm.virtualhost_id = c.id WHERE vm.id = :this-&gt;virtualmachine_id</filter>
+                    <filter
+                    >SELECT CloudLan AS lan JOIN Cloud AS c ON lan.cloud_id = c.id JOIN VirtualMachine AS vm ON vm.virtualhost_id = c.id WHERE vm.id = :this-&gt;virtualmachine_id</filter>
                     <dependencies>
-                        <attribute id="virtualmachine_id" />
+                        <attribute id="virtualmachine_id"/>
                     </dependencies>
                 </field>
                 <field id="classic_load_balancers_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
@@ -147,6 +158,18 @@
                 <field id="cloud_lan_name" xsi:type="AttributeExternalField" _delta="define">
                     <extkey_attcode>cloud_lan_id</extkey_attcode>
                     <target_attcode>name</target_attcode>
+                </field>
+                <field id="security_groups_list" xsi:type="AttributeLinkedSetIndirect" _delta="define">
+                    <linked_class>lnkCloudSecurityGroupToLogicalInterface</linked_class>
+                    <ext_key_to_me>logicalinterface_id</ext_key_to_me>
+                    <ext_key_to_remote>security_group_id</ext_key_to_remote>
+                </field>
+                <field id="firewall_rules_list" xsi:type="AttributeLinkedSet" _delta="define">
+                    <linked_class>CloudFirewallRule</linked_class>
+                    <ext_key_to_me>logicalinterface_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
                 </field>
             </fields>
             <presentation>
@@ -175,7 +198,15 @@
                                 </item>
                             </items>
                         </item>
-                        <item id="classic_load_balancers_list" _delta="define"><rank>70</rank></item>
+                        <item id="classic_load_balancers_list" _delta="define">
+                            <rank>70</rank>
+                        </item>
+                        <item id="security_groups_list" _delta="define">
+                            <rank>80</rank>
+                        </item>
+                        <item id="firewall_rules_list" _delta="define">
+                            <rank>90</rank>
+                        </item>
                     </items>
                 </details>
             </presentation>
@@ -184,6 +215,9 @@
                     <neighbours>
                         <neighbour id="classic_load_balancer" _delta="define">
                             <attribute>classic_load_balancers_list</attribute>
+                        </neighbour>
+                        <neighbour id="firewall_rule" _delta="define">
+                            <attribute>firewall_rules_list</attribute>
                         </neighbour>
                     </neighbours>
                 </relation>
@@ -200,13 +234,15 @@
                 <db_final_class_field>finalclass</db_final_class_field>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <obsolescence>
                     <condition><![CDATA[status = 'obsolete']]></condition>
                 </obsolescence>
@@ -219,34 +255,34 @@
                             <code>implementation</code>
                             <rank>10</rank>
                             <style>
-                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
-                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
-                <decoration_classes/>
-              </style>
+                                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
                         </value>
                         <value id="production">
                             <code>production</code>
                             <rank>20</rank>
                             <style>
-                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
-                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
-                <decoration_classes/>
-              </style>
+                                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
                         </value>
                         <value id="obsolete">
                             <code>obsolete</code>
                             <rank>30</rank>
                             <style>
-                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
-                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
-                <decoration_classes/>
-              </style>
+                                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
                         </value>
                     </values>
                     <default_style>
                         <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
                         <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
+                        <decoration_classes/>
                     </default_style>
                     <sort_type>rank</sort_type>
                     <default_value>implementation</default_value>
@@ -269,7 +305,7 @@
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -399,16 +435,18 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_private_cross_connect</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="provider_resource_id" />
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <obsolescence>
@@ -417,7 +455,7 @@
                 <uniqueness_rules>
                     <rule id="unique_provider_resource_id">
                         <attributes>
-                            <attribute id="provider_resource_id" />
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -462,7 +500,7 @@
                     <default_style>
                         <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
                         <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
+                        <decoration_classes/>
                     </default_style>
                     <sort_type>rank</sort_type>
                     <default_value>implementation</default_value>
@@ -476,7 +514,7 @@
                     <edit_mode>none</edit_mode>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -616,27 +654,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_lan</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="lan_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -674,7 +714,7 @@
                     <callback>CheckLoadBalancerCloud</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -841,16 +881,22 @@
                             <attribute>logical_interfaces_list</attribute>
                         </neighbour>
                         <neighbour id="cloud_nat_gateway">
-                            <query_down>SELECT CloudNatGateway AS g JOIN CloudNatGatewayLan AS a ON a.nat_gateway_id = g.id WHERE a.cloud_lan_id = :this->id</query_down>
-                            <query_up>SELECT CloudLan AS l JOIN CloudNatGatewayLan AS a ON a.cloud_lan_id = l.id WHERE a.nat_gateway_id = :this->id</query_up>
+                            <query_down
+                            >SELECT CloudNatGateway AS g JOIN CloudNatGatewayLan AS a ON a.nat_gateway_id = g.id WHERE a.cloud_lan_id = :this->id</query_down>
+                            <query_up
+                            >SELECT CloudLan AS l JOIN CloudNatGatewayLan AS a ON a.cloud_lan_id = l.id WHERE a.nat_gateway_id = :this->id</query_up>
                         </neighbour>
                         <neighbour id="cloud_managed_load_balancer">
-                            <query_down>SELECT CloudManagedLoadBalancer WHERE listener_lan_id = :this->id OR backend_lan_id = :this->id</query_down>
-                            <query_up>SELECT CloudLan WHERE id = :this->listener_lan_id OR id = :this->backend_lan_id</query_up>
+                            <query_down
+                            >SELECT CloudManagedLoadBalancer WHERE listener_lan_id = :this->id OR backend_lan_id = :this->id</query_down>
+                            <query_up
+                            >SELECT CloudLan WHERE id = :this->listener_lan_id OR id = :this->backend_lan_id</query_up>
                         </neighbour>
                         <neighbour id="cloud_vpn_gateway">
-                            <query_down>SELECT CloudVpnGateway AS g JOIN CloudVpnGatewayLan AS a ON a.vpn_gateway_id = g.id WHERE a.cloud_lan_id = :this->id</query_down>
-                            <query_up>SELECT CloudLan AS l JOIN CloudVpnGatewayLan AS a ON a.cloud_lan_id = l.id WHERE a.vpn_gateway_id = :this->id</query_up>
+                            <query_down
+                            >SELECT CloudVpnGateway AS g JOIN CloudVpnGatewayLan AS a ON a.vpn_gateway_id = g.id WHERE a.cloud_lan_id = :this->id</query_down>
+                            <query_up
+                            >SELECT CloudLan AS l JOIN CloudVpnGatewayLan AS a ON a.cloud_lan_id = l.id WHERE a.vpn_gateway_id = :this->id</query_up>
                         </neighbour>
                         <neighbour id="cloud_database_service">
                             <attribute>database_services_list</attribute>
@@ -867,27 +913,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nat_gateway</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="gateway_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -916,7 +964,7 @@
                     <count_max>0</count_max>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1029,24 +1077,24 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nat_gateway_lan</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="nat_gateway_id_friendlyname" />
-                        <attribute id="cloud_lan_id_friendlyname" />
+                        <attribute id="nat_gateway_id_friendlyname"/>
+                        <attribute id="cloud_lan_id_friendlyname"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="nat_gateway_id" />
-                        <attribute id="cloud_lan_id" />
+                        <attribute id="nat_gateway_id"/>
+                        <attribute id="cloud_lan_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="gateway_lan_pair">
                         <attributes>
-                            <attribute id="nat_gateway_id" />
-                            <attribute id="cloud_lan_id" />
+                            <attribute id="nat_gateway_id"/>
+                            <attribute id="cloud_lan_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -1064,9 +1112,10 @@
                     <target_class>CloudLan</target_class>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
-                    <filter><![CDATA[SELECT CloudLan AS lan JOIN Cloud AS cloud ON lan.cloud_id = cloud.id JOIN CloudNatGateway AS gateway ON gateway.cloud_id = cloud.id WHERE gateway.id = :this->nat_gateway_id]]></filter>
+                    <filter
+                    ><![CDATA[SELECT CloudLan AS lan JOIN Cloud AS cloud ON lan.cloud_id = cloud.id JOIN CloudNatGateway AS gateway ON gateway.cloud_id = cloud.id WHERE gateway.id = :this->nat_gateway_id]]></filter>
                     <dependencies>
-                        <attribute id="nat_gateway_id" />
+                        <attribute id="nat_gateway_id"/>
                     </dependencies>
                 </field>
                 <field id="org_id" xsi:type="AttributeExternalField">
@@ -1081,7 +1130,7 @@
                     <count_max>0</count_max>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1126,23 +1175,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nat_gateway_lan_address</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
+                        <attribute id="address"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="attachment_id" />
-                        <attribute id="address" />
+                        <attribute id="attachment_id"/>
+                        <attribute id="address"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="host_on_attachment">
                         <attributes>
-                            <attribute id="attachment_id" />
-                            <attribute id="address" />
+                            <attribute id="attachment_id"/>
+                            <attribute id="address"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -1164,7 +1213,7 @@
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1207,23 +1256,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nat_gateway_public_address</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
+                        <attribute id="address"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="nat_gateway_id" />
-                        <attribute id="address" />
+                        <attribute id="nat_gateway_id"/>
+                        <attribute id="address"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="host_on_gateway">
                         <attributes>
-                            <attribute id="nat_gateway_id" />
-                            <attribute id="address" />
+                            <attribute id="nat_gateway_id"/>
+                            <attribute id="address"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -1252,7 +1301,7 @@
                     <callback>CheckNatRuleGatewayOnMove</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1295,23 +1344,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nat_gateway_rule</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="nat_gateway_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="nat_gateway_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="rule_id_on_gateway">
                         <attributes>
-                            <attribute id="nat_gateway_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="nat_gateway_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -1387,7 +1436,7 @@
                     <allow_target_creation>false</allow_target_creation>
                     <filter>SELECT CloudNatGatewayPublicAddress WHERE nat_gateway_id = :this-&gt;nat_gateway_id</filter>
                     <dependencies>
-                        <attribute id="nat_gateway_id" />
+                        <attribute id="nat_gateway_id"/>
                     </dependencies>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
@@ -1400,7 +1449,7 @@
                     <callback>CheckNatRule</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1557,27 +1606,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_vpn_gateway</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="gateway_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -1603,7 +1654,7 @@
                     <count_max>0</count_max>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1731,20 +1782,22 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_ipsec_gateway</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
             </properties>
@@ -1754,7 +1807,7 @@
                     <is_null_allowed>true</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -1876,20 +1929,22 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_wireguard_gateway</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
             </properties>
@@ -1906,7 +1961,7 @@
                     <count_max>0</count_max>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2038,20 +2093,20 @@
                 <db_final_class_field>finalclass</db_final_class_field>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="vpn_gateway_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="vpn_gateway_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="connection_on_gateway">
                         <attributes>
-                            <attribute id="vpn_gateway_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="vpn_gateway_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -2066,7 +2121,8 @@
                     <sql>vpn_gateway_id</sql>
                     <target_class>CloudVpnGateway</target_class>
                     <allow_target_creation>false</allow_target_creation>
-                    <filter><![CDATA[SELECT CloudVpnGateway WHERE (finalclass = 'CloudWireGuardGateway' AND :this->finalclass = 'CloudWireGuardPeer') OR (finalclass = 'CloudIpsecGateway' AND :this->finalclass = 'CloudIpsecTunnel')]]></filter>
+                    <filter
+                    ><![CDATA[SELECT CloudVpnGateway WHERE (finalclass = 'CloudWireGuardGateway' AND :this->finalclass = 'CloudWireGuardPeer') OR (finalclass = 'CloudIpsecGateway' AND :this->finalclass = 'CloudIpsecTunnel')]]></filter>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                 </field>
@@ -2098,7 +2154,7 @@
                     <callback>CheckVpnConnection</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2213,16 +2269,16 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_wireguard_peer</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="vpn_gateway_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="vpn_gateway_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
             </properties>
@@ -2232,7 +2288,7 @@
                     <is_null_allowed>true</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2302,16 +2358,16 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_ipsec_tunnel</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="vpn_gateway_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="vpn_gateway_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
             </properties>
@@ -2321,7 +2377,7 @@
                     <is_null_allowed>true</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2391,24 +2447,24 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_vpn_gateway_lan</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="vpn_gateway_id_friendlyname" />
-                        <attribute id="cloud_lan_id_friendlyname" />
+                        <attribute id="vpn_gateway_id_friendlyname"/>
+                        <attribute id="cloud_lan_id_friendlyname"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="vpn_gateway_id" />
-                        <attribute id="cloud_lan_id" />
+                        <attribute id="vpn_gateway_id"/>
+                        <attribute id="cloud_lan_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="gateway_lan_pair">
                         <attributes>
-                            <attribute id="vpn_gateway_id" />
-                            <attribute id="cloud_lan_id" />
+                            <attribute id="vpn_gateway_id"/>
+                            <attribute id="cloud_lan_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -2426,9 +2482,10 @@
                     <target_class>CloudLan</target_class>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
-                    <filter><![CDATA[SELECT CloudLan AS lan JOIN Cloud AS cloud ON lan.cloud_id = cloud.id JOIN CloudVpnGateway AS gateway ON gateway.cloud_id = cloud.id WHERE gateway.id = :this->vpn_gateway_id]]></filter>
+                    <filter
+                    ><![CDATA[SELECT CloudLan AS lan JOIN Cloud AS cloud ON lan.cloud_id = cloud.id JOIN CloudVpnGateway AS gateway ON gateway.cloud_id = cloud.id WHERE gateway.id = :this->vpn_gateway_id]]></filter>
                     <dependencies>
-                        <attribute id="vpn_gateway_id" />
+                        <attribute id="vpn_gateway_id"/>
                     </dependencies>
                 </field>
                 <field id="org_id" xsi:type="AttributeExternalField">
@@ -2443,7 +2500,7 @@
                     <count_max>0</count_max>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2488,23 +2545,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_vpn_gateway_lan_address</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
+                        <attribute id="address"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="attachment_id" />
-                        <attribute id="address" />
+                        <attribute id="attachment_id"/>
+                        <attribute id="address"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="host_on_attachment">
                         <attributes>
-                            <attribute id="attachment_id" />
-                            <attribute id="address" />
+                            <attribute id="attachment_id"/>
+                            <attribute id="address"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -2526,7 +2583,7 @@
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2565,23 +2622,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_vpn_gateway_interface_address</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
+                        <attribute id="address"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="vpn_gateway_id" />
-                        <attribute id="address" />
+                        <attribute id="vpn_gateway_id"/>
+                        <attribute id="address"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="host_on_gateway">
                         <attributes>
-                            <attribute id="vpn_gateway_id" />
-                            <attribute id="address" />
+                            <attribute id="vpn_gateway_id"/>
+                            <attribute id="address"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -2603,7 +2660,7 @@
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2646,16 +2703,18 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_managed_load_balancer</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
             </properties>
             <fields>
                 <field id="listener_lan_id" xsi:type="AttributeExternalKey">
@@ -2666,7 +2725,7 @@
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                     <filter>SELECT CloudLan WHERE cloud_id = :this-&gt;cloud_id</filter>
                     <dependencies>
-                        <attribute id="cloud_id" />
+                        <attribute id="cloud_id"/>
                     </dependencies>
                 </field>
                 <field id="backend_lan_id" xsi:type="AttributeExternalKey">
@@ -2677,7 +2736,7 @@
                     <on_target_delete>DEL_MANUAL</on_target_delete>
                     <filter>SELECT CloudLan WHERE cloud_id = :this-&gt;cloud_id</filter>
                     <dependencies>
-                        <attribute id="cloud_id" />
+                        <attribute id="cloud_id"/>
                     </dependencies>
                 </field>
                 <field id="listener_addresses_list" xsi:type="AttributeLinkedSet">
@@ -2702,7 +2761,7 @@
                     <callback>CheckLoadBalancerLans</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2858,27 +2917,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_network_load_balancer</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="load_balancer_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -2891,7 +2952,7 @@
                     <edit_mode>actions</edit_mode>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -2997,27 +3058,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_application_load_balancer</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="load_balancer_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -3030,7 +3093,7 @@
                     <edit_mode>actions</edit_mode>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -3140,23 +3203,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_alb_forwarding_rule</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="load_balancer_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="load_balancer_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="rule_on_balancer">
                         <attributes>
-                            <attribute id="load_balancer_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="load_balancer_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -3185,9 +3248,10 @@
                     <sql>listener_address_id</sql>
                     <target_class>CloudNetworkLoadBalancerListenerAddress</target_class>
                     <allow_target_creation>false</allow_target_creation>
-                    <filter>SELECT CloudNetworkLoadBalancerListenerAddress WHERE load_balancer_id = :this-&gt;load_balancer_id</filter>
+                    <filter
+                    >SELECT CloudNetworkLoadBalancerListenerAddress WHERE load_balancer_id = :this-&gt;load_balancer_id</filter>
                     <dependencies>
-                        <attribute id="load_balancer_id" />
+                        <attribute id="load_balancer_id"/>
                     </dependencies>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
@@ -3222,7 +3286,7 @@
                     <callback>CheckForwardingRule</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -3354,23 +3418,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nlb_forwarding_rule</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="load_balancer_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="load_balancer_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="rule_on_balancer">
                         <attributes>
-                            <attribute id="load_balancer_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="load_balancer_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -3399,9 +3463,10 @@
                     <sql>listener_address_id</sql>
                     <target_class>CloudNetworkLoadBalancerListenerAddress</target_class>
                     <allow_target_creation>false</allow_target_creation>
-                    <filter>SELECT CloudNetworkLoadBalancerListenerAddress WHERE load_balancer_id = :this-&gt;load_balancer_id</filter>
+                    <filter
+                    >SELECT CloudNetworkLoadBalancerListenerAddress WHERE load_balancer_id = :this-&gt;load_balancer_id</filter>
                     <dependencies>
-                        <attribute id="load_balancer_id" />
+                        <attribute id="load_balancer_id"/>
                     </dependencies>
                     <is_null_allowed>false</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
@@ -3455,7 +3520,7 @@
                     <callback>CheckForwardingRule</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -3596,26 +3661,26 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nlb_rule_target</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
-                        <attribute id="port" />
+                        <attribute id="address"/>
+                        <attribute id="port"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="rule_id" />
-                        <attribute id="address" />
-                        <attribute id="port" />
+                        <attribute id="rule_id"/>
+                        <attribute id="address"/>
+                        <attribute id="port"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="endpoint_on_rule">
                         <attributes>
-                            <attribute id="rule_id" />
-                            <attribute id="address" />
-                            <attribute id="port" />
+                            <attribute id="rule_id"/>
+                            <attribute id="address"/>
+                            <attribute id="port"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -3658,7 +3723,7 @@
                     <callback>CheckTargetLiteral</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -3761,23 +3826,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nlb_listener_address</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
+                        <attribute id="address"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="load_balancer_id" />
-                        <attribute id="address" />
+                        <attribute id="load_balancer_id"/>
+                        <attribute id="address"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="host_on_load_balancer">
                         <attributes>
-                            <attribute id="load_balancer_id" />
-                            <attribute id="address" />
+                            <attribute id="load_balancer_id"/>
+                            <attribute id="address"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -3806,7 +3871,7 @@
                     <callback>CheckForwardingRuleOnMove</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -3845,23 +3910,23 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_nlb_backend_address</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
+                        <attribute id="address"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="load_balancer_id" />
-                        <attribute id="address" />
+                        <attribute id="load_balancer_id"/>
+                        <attribute id="address"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="host_on_load_balancer">
                         <attributes>
-                            <attribute id="load_balancer_id" />
-                            <attribute id="address" />
+                            <attribute id="load_balancer_id"/>
+                            <attribute id="address"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -3883,7 +3948,7 @@
                     <is_null_allowed>false</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -3917,7 +3982,9 @@
         <class id="SoftwareInstance" _delta="must_exist">
             <fields>
                 <field id="system_id" xsi:type="AttributeExternalKey" _delta="must_exist">
-                    <filter _delta="redefine"><![CDATA[SELECT FunctionalCI WHERE
+                    <filter
+                        _delta="redefine"
+                    ><![CDATA[SELECT FunctionalCI WHERE
                         IF(:this->finalclass = 'ContainerApplication', finalclass = 'ContainerVirtualHost', finalclass IN ('Server','VirtualMachine','PC'))
                         OR (:this->finalclass = 'DBServer' AND id IN (SELECT CloudDatabaseService))]]></filter>
                 </field>
@@ -3931,22 +3998,24 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_database_service</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="organization_name" />
+                        <attribute id="organization_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-database.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-database.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="org_id" />
-                        <attribute id="provider_id" />
-                        <attribute id="engine" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="org_id"/>
+                        <attribute id="provider_id"/>
+                        <attribute id="engine"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <obsolescence>
@@ -3969,7 +4038,7 @@
                     <target_class>Location</target_class>
                     <filter>SELECT Location WHERE org_id = :this->provider_id</filter>
                     <dependencies>
-                        <attribute id="provider_id" />
+                        <attribute id="provider_id"/>
                     </dependencies>
                     <is_null_allowed>true</is_null_allowed>
                     <on_target_delete>DEL_MANUAL</on_target_delete>
@@ -4016,7 +4085,7 @@
                     <default_style>
                         <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
                         <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
+                        <decoration_classes/>
                     </default_style>
                     <sort_type>rank</sort_type>
                     <default_value>implementation</default_value>
@@ -4035,7 +4104,7 @@
                     <is_null_allowed>true</is_null_allowed>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -4236,20 +4305,22 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_block_volume</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-hdd.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-hdd.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <obsolescence>
@@ -4258,8 +4329,8 @@
                 <uniqueness_rules>
                     <rule id="volume_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -4314,7 +4385,7 @@
                     <default_style>
                         <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
                         <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
+                        <decoration_classes/>
                     </default_style>
                     <sort_type>rank</sort_type>
                     <default_value>implementation</default_value>
@@ -4324,7 +4395,7 @@
                 </field>
                 <field id="capacity_gb" xsi:type="AttributeDecimal">
                     <sql>capacity_gb</sql>
-                    <default_value />
+                    <default_value/>
                     <is_null_allowed>true</is_null_allowed>
                     <digits>20</digits>
                     <decimals>6</decimals>
@@ -4339,7 +4410,7 @@
                     <ext_key_to_remote>virtualmachine_id</ext_key_to_remote>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -4515,11 +4586,11 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_lnk_cloud_volume_vm</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="virtualmachine_name" />
-                        <attribute id="volume_name" />
+                        <attribute id="virtualmachine_name"/>
+                        <attribute id="volume_name"/>
                     </attributes>
                 </naming>
                 <style>
@@ -4527,15 +4598,15 @@
                 </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="volume_id" />
-                        <attribute id="virtualmachine_id" />
+                        <attribute id="volume_id"/>
+                        <attribute id="virtualmachine_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="no_duplicate">
                         <attributes>
-                            <attribute id="volume_id" />
-                            <attribute id="virtualmachine_id" />
+                            <attribute id="volume_id"/>
+                            <attribute id="virtualmachine_id"/>
                         </attributes>
                         <filter><![CDATA[]]></filter>
                         <disabled>false</disabled>
@@ -4565,7 +4636,7 @@
                     <target_attcode>name</target_attcode>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -4607,27 +4678,29 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_classic_load_balancer</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                     <complementary_attributes>
-                        <attribute id="cloud_name" />
+                        <attribute id="cloud_name"/>
                     </complementary_attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="cloud_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="classic_balancer_id_in_cloud">
                         <attributes>
-                            <attribute id="cloud_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -4648,7 +4721,7 @@
                     <ext_key_to_remote>logicalinterface_id</ext_key_to_remote>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -4699,8 +4772,12 @@
                                 <item id="fieldset:Cloud:Network">
                                     <rank>15</rank>
                                     <items>
-                                        <item id="ip_address"><rank>10</rank></item>
-                                        <item id="dhcp"><rank>20</rank></item>
+                                        <item id="ip_address">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="dhcp">
+                                            <rank>20</rank>
+                                        </item>
                                     </items>
                                 </item>
                                 <item id="fieldset:ConfigMgmt:otherinfo">
@@ -4816,11 +4893,11 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_lnk_cloud_classic_lb_nic</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="logicalinterface_name" />
-                        <attribute id="load_balancer_name" />
+                        <attribute id="logicalinterface_name"/>
+                        <attribute id="load_balancer_name"/>
                     </attributes>
                 </naming>
                 <style>
@@ -4828,15 +4905,15 @@
                 </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="load_balancer_id" />
-                        <attribute id="logicalinterface_id" />
+                        <attribute id="load_balancer_id"/>
+                        <attribute id="logicalinterface_id"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="no_duplicate">
                         <attributes>
-                            <attribute id="load_balancer_id" />
-                            <attribute id="logicalinterface_id" />
+                            <attribute id="load_balancer_id"/>
+                            <attribute id="logicalinterface_id"/>
                         </attributes>
                         <filter><![CDATA[]]></filter>
                         <disabled>false</disabled>
@@ -4866,7 +4943,7 @@
                     <target_attcode>name</target_attcode>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -4908,17 +4985,19 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_lb_target_group</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="name" />
+                        <attribute id="name"/>
                     </attributes>
                 </naming>
-                <style><icon>../../images/icons/icons8-network.svg</icon></style>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
                 <reconciliation>
                     <attributes>
-                        <attribute id="org_id" />
-                        <attribute id="provider_resource_id" />
+                        <attribute id="org_id"/>
+                        <attribute id="provider_resource_id"/>
                     </attributes>
                 </reconciliation>
                 <obsolescence>
@@ -4927,8 +5006,8 @@
                 <uniqueness_rules>
                     <rule id="target_group_in_org">
                         <attributes>
-                            <attribute id="org_id" />
-                            <attribute id="provider_resource_id" />
+                            <attribute id="org_id"/>
+                            <attribute id="provider_resource_id"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -4973,7 +5052,7 @@
                     <default_style>
                         <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
                         <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
-                        <decoration_classes />
+                        <decoration_classes/>
                     </default_style>
                     <sort_type>rank</sort_type>
                     <default_value>implementation</default_value>
@@ -5019,7 +5098,7 @@
                     <edit_mode>actions</edit_mode>
                 </field>
             </fields>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -5046,9 +5125,15 @@
                                 <item id="fieldset:Virtualization:moreinfo">
                                     <rank>20</rank>
                                     <items>
-                                        <item id="algorithm"><rank>30</rank></item>
-                                        <item id="protocol"><rank>40</rank></item>
-                                        <item id="protocol_version"><rank>50</rank></item>
+                                        <item id="algorithm">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="protocol">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="protocol_version">
+                                            <rank>50</rank>
+                                        </item>
                                         <item id="provider_resource_id">
                                             <rank>20</rank>
                                         </item>
@@ -5117,9 +5202,15 @@
                         <item id="provider_resource_id">
                             <rank>70</rank>
                         </item>
-                        <item id="algorithm"><rank>80</rank></item>
-                        <item id="protocol"><rank>90</rank></item>
-                        <item id="protocol_version"><rank>100</rank></item>
+                        <item id="algorithm">
+                            <rank>80</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>90</rank>
+                        </item>
+                        <item id="protocol_version">
+                            <rank>100</rank>
+                        </item>
                     </items>
                 </search>
                 <default_search>
@@ -5152,9 +5243,15 @@
                         <item id="move2production">
                             <rank>70</rank>
                         </item>
-                        <item id="algorithm"><rank>80</rank></item>
-                        <item id="protocol"><rank>90</rank></item>
-                        <item id="protocol_version"><rank>100</rank></item>
+                        <item id="algorithm">
+                            <rank>80</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>90</rank>
+                        </item>
+                        <item id="protocol_version">
+                            <rank>100</rank>
+                        </item>
                     </items>
                 </list>
             </presentation>
@@ -5183,26 +5280,26 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_lb_group_member</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
+                <db_final_class_field/>
                 <naming>
                     <attributes>
-                        <attribute id="address" />
-                        <attribute id="port" />
+                        <attribute id="address"/>
+                        <attribute id="port"/>
                     </attributes>
                 </naming>
                 <reconciliation>
                     <attributes>
-                        <attribute id="target_group_id" />
-                        <attribute id="address" />
-                        <attribute id="port" />
+                        <attribute id="target_group_id"/>
+                        <attribute id="address"/>
+                        <attribute id="port"/>
                     </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="endpoint_in_group">
                         <attributes>
-                            <attribute id="target_group_id" />
-                            <attribute id="address" />
-                            <attribute id="port" />
+                            <attribute id="target_group_id"/>
+                            <attribute id="address"/>
+                            <attribute id="port"/>
                         </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
@@ -5235,8 +5332,12 @@
                 <field id="maintenance_enabled" xsi:type="AttributeEnum">
                     <sql>maintenance_enabled</sql>
                     <values>
-                        <value id="enabled"><code>enabled</code></value>
-                        <value id="disabled"><code>disabled</code></value>
+                        <value id="enabled">
+                            <code>enabled</code>
+                        </value>
+                        <value id="disabled">
+                            <code>disabled</code>
+                        </value>
                     </values>
                     <is_null_allowed>true</is_null_allowed>
                 </field>
@@ -5253,7 +5354,7 @@
                     <callback>CheckTargetLiteral</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -5365,20 +5466,30 @@
                 <key_type>autoincrement</key_type>
                 <db_table>br_cloud_alb_http_rule</db_table>
                 <db_key_field>id</db_key_field>
-                <db_final_class_field />
-                <naming><attributes><attribute id="name" /></attributes></naming>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="name"/>
+                    </attributes>
+                </naming>
                 <order>
                     <columns>
-                        <column id="position" ascending="true" />
-                        <column id="name" ascending="true" />
+                        <column id="position" ascending="true"/>
+                        <column id="name" ascending="true"/>
                     </columns>
                 </order>
                 <reconciliation>
-                    <attributes><attribute id="forwarding_rule_id" /><attribute id="name" /></attributes>
+                    <attributes>
+                        <attribute id="forwarding_rule_id"/>
+                        <attribute id="name"/>
+                    </attributes>
                 </reconciliation>
                 <uniqueness_rules>
                     <rule id="name_on_forwarding_rule">
-                        <attributes><attribute id="forwarding_rule_id" /><attribute id="name" /></attributes>
+                        <attributes>
+                            <attribute id="forwarding_rule_id"/>
+                            <attribute id="name"/>
+                        </attributes>
                         <is_blocking>true</is_blocking>
                     </rule>
                 </uniqueness_rules>
@@ -5405,9 +5516,15 @@
                 <field id="action" xsi:type="AttributeEnum">
                     <sql>action</sql>
                     <values>
-                        <value id="forward"><code>forward</code></value>
-                        <value id="redirect"><code>redirect</code></value>
-                        <value id="static"><code>static</code></value>
+                        <value id="forward">
+                            <code>forward</code>
+                        </value>
+                        <value id="redirect">
+                            <code>redirect</code>
+                        </value>
+                        <value id="static">
+                            <code>static</code>
+                        </value>
                     </values>
                     <default_value>forward</default_value>
                     <is_null_allowed>false</is_null_allowed>
@@ -5441,7 +5558,7 @@
                     <callback>CheckHttpRule</callback>
                 </event_listener>
             </event_listeners>
-            <methods />
+            <methods/>
             <presentation>
                 <details>
                     <items>
@@ -5451,11 +5568,21 @@
                                 <item id="fieldset:ConfigMgmt:baseinfo">
                                     <rank>10</rank>
                                     <items>
-                                        <item id="name"><rank>10</rank></item>
-                                        <item id="org_id"><rank>20</rank></item>
-                                        <item id="forwarding_rule_id"><rank>30</rank></item>
-                                        <item id="position"><rank>40</rank></item>
-                                        <item id="conditions"><rank>50</rank></item>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="forwarding_rule_id">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="position">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="conditions">
+                                            <rank>50</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -5466,10 +5593,18 @@
                                 <item id="fieldset:CloudApplicationLoadBalancerHttpRule:Action">
                                     <rank>10</rank>
                                     <items>
-                                        <item id="action"><rank>10</rank></item>
-                                        <item id="target_group_id"><rank>20</rank></item>
-                                        <item id="redirect_location"><rank>30</rank></item>
-                                        <item id="status_code"><rank>40</rank></item>
+                                        <item id="action">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="target_group_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="redirect_location">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="status_code">
+                                            <rank>40</rank>
+                                        </item>
                                     </items>
                                 </item>
                             </items>
@@ -5478,31 +5613,787 @@
                 </details>
                 <search>
                     <items>
-                        <item id="name"><rank>10</rank></item>
-                        <item id="org_id"><rank>20</rank></item>
-                        <item id="forwarding_rule_id"><rank>30</rank></item>
-                        <item id="position"><rank>40</rank></item>
-                        <item id="action"><rank>50</rank></item>
-                        <item id="target_group_id"><rank>60</rank></item>
-                        <item id="status_code"><rank>70</rank></item>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="forwarding_rule_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="position">
+                            <rank>40</rank>
+                        </item>
+                        <item id="action">
+                            <rank>50</rank>
+                        </item>
+                        <item id="target_group_id">
+                            <rank>60</rank>
+                        </item>
+                        <item id="status_code">
+                            <rank>70</rank>
+                        </item>
                     </items>
                 </search>
                 <default_search>
                     <items>
-                        <item id="friendlyname"><rank>10</rank></item>
-                        <item id="forwarding_rule_id"><rank>20</rank></item>
-                        <item id="action"><rank>30</rank></item>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="forwarding_rule_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="action">
+                            <rank>30</rank>
+                        </item>
                     </items>
                 </default_search>
                 <list>
                     <items>
-                        <item id="position"><rank>10</rank></item>
-                        <item id="name"><rank>20</rank></item>
-                        <item id="action"><rank>30</rank></item>
-                        <item id="conditions"><rank>40</rank></item>
-                        <item id="target_group_id"><rank>50</rank></item>
-                        <item id="redirect_location"><rank>60</rank></item>
-                        <item id="status_code"><rank>70</rank></item>
+                        <item id="position">
+                            <rank>10</rank>
+                        </item>
+                        <item id="name">
+                            <rank>20</rank>
+                        </item>
+                        <item id="action">
+                            <rank>30</rank>
+                        </item>
+                        <item id="conditions">
+                            <rank>40</rank>
+                        </item>
+                        <item id="target_group_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="redirect_location">
+                            <rank>60</rank>
+                        </item>
+                        <item id="status_code">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="CloudSecurityGroup" _delta="define">
+            <parent>CloudNetworkResource</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_security_group</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="name"/>
+                    </attributes>
+                    <complementary_attributes>
+                        <attribute id="cloud_name"/>
+                    </complementary_attributes>
+                </naming>
+                <style>
+                    <icon>../../images/icons/icons8-network.svg</icon>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="cloud_id"/>
+                        <attribute id="provider_resource_id"/>
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="group_id_in_cloud">
+                        <attributes>
+                            <attribute id="cloud_id"/>
+                            <attribute id="provider_resource_id"/>
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="firewall_rules_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudFirewallRule</linked_class>
+                    <ext_key_to_me>security_group_id</ext_key_to_me>
+                    <edit_mode>actions</edit_mode>
+                    <count_min>0</count_min>
+                    <count_max>0</count_max>
+                </field>
+                <field id="virtualmachines_list" xsi:type="AttributeLinkedSetIndirect">
+                    <linked_class>lnkCloudSecurityGroupToVirtualMachine</linked_class>
+                    <ext_key_to_me>security_group_id</ext_key_to_me>
+                    <ext_key_to_remote>virtualmachine_id</ext_key_to_remote>
+                </field>
+                <field id="logicalinterfaces_list" xsi:type="AttributeLinkedSetIndirect">
+                    <linked_class>lnkCloudSecurityGroupToLogicalInterface</linked_class>
+                    <ext_key_to_me>security_group_id</ext_key_to_me>
+                    <ext_key_to_remote>logicalinterface_id</ext_key_to_remote>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="cloud_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="firewall_rules_list">
+                            <rank>60</rank>
+                        </item>
+                        <item id="virtualmachines_list">
+                            <rank>70</rank>
+                        </item>
+                        <item id="logicalinterfaces_list">
+                            <rank>80</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>25</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>30</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>40</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="status">
+                            <rank>20</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="cloud_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="business_criticity">
+                            <rank>60</rank>
+                        </item>
+                        <item id="move2production">
+                            <rank>70</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="virtual_machine">
+                            <attribute>virtualmachines_list</attribute>
+                        </neighbour>
+                        <neighbour id="logical_interface">
+                            <attribute>logicalinterfaces_list</attribute>
+                        </neighbour>
+                        <neighbour id="firewall_rule">
+                            <attribute>firewall_rules_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+        <class id="lnkCloudSecurityGroupToVirtualMachine" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <is_link>1</is_link>
+                <category>bizmodel,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_lnk_security_group_vm</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="virtualmachine_name"/>
+                        <attribute id="security_group_name"/>
+                    </attributes>
+                </naming>
+                <style>
+                    <icon/>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="security_group_id"/>
+                        <attribute id="virtualmachine_id"/>
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="no_duplicate">
+                        <attributes>
+                            <attribute id="security_group_id"/>
+                            <attribute id="virtualmachine_id"/>
+                        </attributes>
+                        <filter><![CDATA[]]></filter>
+                        <disabled>false</disabled>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="security_group_id" xsi:type="AttributeExternalKey">
+                    <sql>security_group_id</sql>
+                    <target_class>CloudSecurityGroup</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="security_group_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>security_group_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="virtualmachine_id" xsi:type="AttributeExternalKey">
+                    <sql>virtualmachine_id</sql>
+                    <target_class>VirtualMachine</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="virtualmachine_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>virtualmachine_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="virtualmachine_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="security_group_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="virtualmachine_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="virtualmachine_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="lnkCloudSecurityGroupToLogicalInterface" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <properties>
+                <is_link>1</is_link>
+                <category>bizmodel,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_lnk_security_group_nic</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="logicalinterface_name"/>
+                        <attribute id="security_group_name"/>
+                    </attributes>
+                </naming>
+                <style>
+                    <icon/>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="security_group_id"/>
+                        <attribute id="logicalinterface_id"/>
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="no_duplicate">
+                        <attributes>
+                            <attribute id="security_group_id"/>
+                            <attribute id="logicalinterface_id"/>
+                        </attributes>
+                        <filter><![CDATA[]]></filter>
+                        <disabled>false</disabled>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="security_group_id" xsi:type="AttributeExternalKey">
+                    <sql>security_group_id</sql>
+                    <target_class>CloudSecurityGroup</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="security_group_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>security_group_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+                <field id="logicalinterface_id" xsi:type="AttributeExternalKey">
+                    <sql>logicalinterface_id</sql>
+                    <target_class>LogicalInterface</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="logicalinterface_name" xsi:type="AttributeExternalField">
+                    <extkey_attcode>logicalinterface_id</extkey_attcode>
+                    <target_attcode>name</target_attcode>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="logicalinterface_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="security_group_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="logicalinterface_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </search>
+                <list>
+                    <items>
+                        <item id="logicalinterface_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </list>
+            </presentation>
+        </class>
+        <class id="CloudFirewallRule" _delta="define">
+            <parent>cmdbAbstractObject</parent>
+            <php_parent>
+                <name>BR\Cloud\Datamodel\Model\_CloudFirewallRule</name>
+                <file>src/Model/_CloudFirewallRule.php</file>
+            </php_parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_firewall_rule</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="name"/>
+                    </attributes>
+                </naming>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="security_group_id"/>
+                        <attribute id="logicalinterface_id"/>
+                        <attribute id="provider_resource_id"/>
+                    </attributes>
+                </reconciliation>
+                <uniqueness_rules>
+                    <rule id="rule_id_on_owner">
+                        <attributes>
+                            <attribute id="security_group_id"/>
+                            <attribute id="logicalinterface_id"/>
+                            <attribute id="provider_resource_id"/>
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="name" xsi:type="AttributeString">
+                    <sql>name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="security_group_id" xsi:type="AttributeExternalKey">
+                    <sql>security_group_id</sql>
+                    <target_class>CloudSecurityGroup</target_class>
+                    <is_null_allowed>true</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="logicalinterface_id" xsi:type="AttributeExternalKey">
+                    <sql>logicalinterface_id</sql>
+                    <target_class>LogicalInterface</target_class>
+                    <is_null_allowed>true</is_null_allowed>
+                    <on_target_delete>DEL_AUTO</on_target_delete>
+                </field>
+                <field id="direction" xsi:type="AttributeEnum">
+                    <sql>direction</sql>
+                    <values>
+                        <value id="ingress">
+                            <code>ingress</code>
+                        </value>
+                        <value id="egress">
+                            <code>egress</code>
+                        </value>
+                    </values>
+                    <default_value>ingress</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="protocol" xsi:type="AttributeEnum">
+                    <sql>protocol</sql>
+                    <values>
+                        <value id="tcp">
+                            <code>tcp</code>
+                        </value>
+                        <value id="udp">
+                            <code>udp</code>
+                        </value>
+                        <value id="icmp">
+                            <code>icmp</code>
+                        </value>
+                        <value id="icmpv6">
+                            <code>icmpv6</code>
+                        </value>
+                        <value id="gre">
+                            <code>gre</code>
+                        </value>
+                        <value id="vrrp">
+                            <code>vrrp</code>
+                        </value>
+                        <value id="esp">
+                            <code>esp</code>
+                        </value>
+                        <value id="ah">
+                            <code>ah</code>
+                        </value>
+                        <value id="any">
+                            <code>any</code>
+                        </value>
+                    </values>
+                    <default_value>any</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="ip_version" xsi:type="AttributeEnum">
+                    <sql>ip_version</sql>
+                    <values>
+                        <value id="ipv4">
+                            <code>ipv4</code>
+                        </value>
+                        <value id="ipv6">
+                            <code>ipv6</code>
+                        </value>
+                    </values>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="source_mac" xsi:type="AttributeString">
+                    <sql>source_mac</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="source_ip" xsi:type="AttributeString">
+                    <sql>source_ip</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="target_ip" xsi:type="AttributeString">
+                    <sql>target_ip</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="port_range_start" xsi:type="AttributeInteger">
+                    <sql>port_range_start</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="port_range_end" xsi:type="AttributeInteger">
+                    <sql>port_range_end</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="icmp_type" xsi:type="AttributeInteger">
+                    <sql>icmp_type</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="icmp_code" xsi:type="AttributeInteger">
+                    <sql>icmp_code</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+            </fields>
+            <event_listeners>
+                <event_listener id="CheckFirewallRuleOwner">
+                    <event>EVENT_DB_CHECK_TO_WRITE</event>
+                    <rank>12</rank>
+                    <callback>CheckFirewallRuleOwner</callback>
+                </event_listener>
+            </event_listeners>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="security_group_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="logicalinterface_id">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Cloud:Provider">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_resource_id">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:CloudFirewallRule:Traffic">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="direction">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="protocol">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="ip_version">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="source_mac">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="source_ip">
+                                            <rank>50</rank>
+                                        </item>
+                                        <item id="target_ip">
+                                            <rank>60</rank>
+                                        </item>
+                                        <item id="port_range_start">
+                                            <rank>70</rank>
+                                        </item>
+                                        <item id="port_range_end">
+                                            <rank>80</rank>
+                                        </item>
+                                        <item id="icmp_type">
+                                            <rank>90</rank>
+                                        </item>
+                                        <item id="icmp_code">
+                                            <rank>100</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="logicalinterface_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="direction">
+                            <rank>50</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>60</rank>
+                        </item>
+                        <item id="ip_version">
+                            <rank>70</rank>
+                        </item>
+                        <item id="source_mac">
+                            <rank>80</rank>
+                        </item>
+                        <item id="source_ip">
+                            <rank>90</rank>
+                        </item>
+                        <item id="target_ip">
+                            <rank>100</rank>
+                        </item>
+                        <item id="port_range_start">
+                            <rank>110</rank>
+                        </item>
+                        <item id="port_range_end">
+                            <rank>120</rank>
+                        </item>
+                        <item id="icmp_type">
+                            <rank>130</rank>
+                        </item>
+                        <item id="icmp_code">
+                            <rank>140</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="logicalinterface_id">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="security_group_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="logicalinterface_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="direction">
+                            <rank>40</rank>
+                        </item>
+                        <item id="protocol">
+                            <rank>50</rank>
+                        </item>
+                        <item id="source_ip">
+                            <rank>60</rank>
+                        </item>
+                        <item id="target_ip">
+                            <rank>70</rank>
+                        </item>
+                        <item id="port_range_start">
+                            <rank>80</rank>
+                        </item>
+                        <item id="port_range_end">
+                            <rank>90</rank>
+                        </item>
                     </items>
                 </list>
             </presentation>
@@ -5526,23 +6417,19 @@
                                 <rank>12</rank>
                                 <class>CloudIpsecGateway</class>
                             </dashlet>
-                            <dashlet id="CloudWireGuardGateway" xsi:type="DashletBadge"
-                                _delta="define">
+                            <dashlet id="CloudWireGuardGateway" xsi:type="DashletBadge" _delta="define">
                                 <rank>13</rank>
                                 <class>CloudWireGuardGateway</class>
                             </dashlet>
-                            <dashlet id="CloudNetworkLoadBalancer" xsi:type="DashletBadge"
-                                _delta="define">
+                            <dashlet id="CloudNetworkLoadBalancer" xsi:type="DashletBadge" _delta="define">
                                 <rank>11</rank>
                                 <class>CloudNetworkLoadBalancer</class>
                             </dashlet>
-                            <dashlet id="CloudApplicationLoadBalancer" xsi:type="DashletBadge"
-                                _delta="define">
+                            <dashlet id="CloudApplicationLoadBalancer" xsi:type="DashletBadge" _delta="define">
                                 <rank>18</rank>
                                 <class>CloudApplicationLoadBalancer</class>
                             </dashlet>
-                            <dashlet id="CloudLoadBalancerTargetGroup" xsi:type="DashletBadge"
-                                _delta="define">
+                            <dashlet id="CloudLoadBalancerTargetGroup" xsi:type="DashletBadge" _delta="define">
                                 <rank>19</rank>
                                 <class>CloudLoadBalancerTargetGroup</class>
                             </dashlet>
@@ -5550,15 +6437,17 @@
                                 <rank>14</rank>
                                 <class>CloudBlockVolume</class>
                             </dashlet>
-                            <dashlet id="CloudPrivateCrossConnect" xsi:type="DashletBadge"
-                                _delta="define">
+                            <dashlet id="CloudPrivateCrossConnect" xsi:type="DashletBadge" _delta="define">
                                 <rank>16</rank>
                                 <class>CloudPrivateCrossConnect</class>
                             </dashlet>
-                            <dashlet id="CloudDatabaseService" xsi:type="DashletBadge"
-                                _delta="define">
+                            <dashlet id="CloudDatabaseService" xsi:type="DashletBadge" _delta="define">
                                 <rank>15</rank>
                                 <class>CloudDatabaseService</class>
+                            </dashlet>
+                            <dashlet id="CloudSecurityGroup" xsi:type="DashletBadge" _delta="define">
+                                <rank>20</rank>
+                                <class>CloudSecurityGroup</class>
                             </dashlet>
                             <dashlet id="CloudClassicLoadBalancer" xsi:type="DashletBadge" _delta="define">
                                 <rank>17</rank>

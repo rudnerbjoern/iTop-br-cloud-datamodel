@@ -21,18 +21,18 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/k8s` |Kubernetes clusters |Report only
 |`/images` |Public catalog and private images (mixed) |Boot image evidence for VM OS initialization
 |`/k8s/{k8sClusterId}/nodepools` |Node pools in the cluster |Report only
-|`/datacenters/{datacenterId}/servers` |Servers in the VDC |Native VirtualMachine under its verified Cloud (<<vm-reservation-flow,reservation adoption>>)
+|`/datacenters/{datacenterId}/servers` |Servers in the VDC |Native VirtualMachine under its verified Cloud (<<vm-reservation-flow,reservation adoption>>) and reported VM security group memberships
 |`/datacenters/{datacenterId}/volumes` |Volumes in the VDC, including detached volumes |Block volume CIs and boot volume to source image lookup for VM OS initialization
 |`/datacenters/{datacenterId}/lans` |LANs in the VDC and their reported IPv4 and IPv6 prefixes |CloudLan with its Private Cross Connect membership. With the bridge, <<lan-ipv4-subnet-placement,IPv4Subnet under a linked block>> and <<lan-ip-subnet-membership,LAN-to-subnet links>>.
 |`/datacenters/{datacenterId}/loadbalancers` |Classic load balancers |Classic Load Balancer CIs and optional IPAM hosts
 |`/datacenters/{datacenterId}/natgateways` |NAT gateway topology |NAT topology and optional IPAM hosts
 |`/datacenters/{datacenterId}/networkloadbalancers` |Network load balancer topology |NLB topology and optional IPAM hosts
 |`/datacenters/{datacenterId}/applicationloadbalancers` |Application load balancers |Managed ALB CIs, listener and backend address assignments
-|`/datacenters/{datacenterId}/securitygroups` |Security groups |Report only
+|`/datacenters/{datacenterId}/securitygroups` |Security groups |CloudSecurityGroup
 |`/k8s/{k8sClusterId}/nodepools/{nodepoolId}/nodes` |Nodes in one node pool |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/volumes` |Server-to-volume attachments |Native VM and block volume links
 |`/datacenters/{datacenterId}/servers/{serverId}/cdroms` |Server-to-image attachments |Report only
-|`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Native interface, Cloud LAN membership and assigned hosts. The reported IPv6 allocation stays in the inventory report. See <<vm-interface-import,the interface import>>.
+|`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Native interface, Cloud LAN membership and assigned hosts. Includes explicit NIC security group memberships. The reported IPv6 allocation stays in the inventory report. See <<vm-interface-import,the interface import>>.
 |`/datacenters/{datacenterId}/servers/{serverId}/gpus` |GPUs associated with the server |Report only
 |`/datacenters/{datacenterId}/loadbalancers/{loadbalancerId}/balancednics` |Classic balancer NIC memberships |Native links to existing logical interfaces
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/rules` |NAT rules |Gateway rules, packet filters and public translation address assignments
@@ -41,8 +41,8 @@ Every selected path contributes a coverage record and any projected rows to the 
 |`/datacenters/{datacenterId}/networkloadbalancers/{networkLoadBalancerId}/flowlogs` |Network balancer flow logs |Report only
 |`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/forwardingrules` |Application balancer forwarding rules |HTTP and HTTPS listeners, ordered actions, match conditions and target group references
 |`/datacenters/{datacenterId}/applicationloadbalancers/{applicationLoadBalancerId}/flowlogs` |Application balancer flow logs |Report only
-|`/datacenters/{datacenterId}/securitygroups/{securityGroupId}/rules` |Security group rules |Report only
-|`/datacenters/{datacenterId}/servers/{serverId}/nics/{nicId}/firewallrules` |NIC firewall rules |Report only
+|`/datacenters/{datacenterId}/securitygroups/{securityGroupId}/rules` |Security group rules |CloudFirewallRule owned by a security group
+|`/datacenters/{datacenterId}/servers/{serverId}/nics/{nicId}/firewallrules` |NIC firewall rules |CloudFirewallRule owned by a logical interface
 |`/datacenters/{datacenterId}/servers/{serverId}/nics/{nicId}/flowlogs` |NIC flow logs |Report only
 |===
 
