@@ -9,5 +9,5 @@
 
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudNAS/Attribute:ipaddress_id' => 'IP-Adresse des Dienstes',
-    'Class:CloudNAS/Attribute:ipaddress_id+' => 'TeemIP-Adresse für NFS-Clients.',
+    'Class:CloudNAS/Attribute:ipaddress_id+' => 'Adresse für NFS-Clients in der Organisation des NAS.',
 ]);

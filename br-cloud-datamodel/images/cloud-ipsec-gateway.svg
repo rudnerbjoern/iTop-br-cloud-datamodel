@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>CloudIpsecGateway</title>
+  <defs>
+    <linearGradient id="violet" x2=".45" y2="1">
+      <stop stop-color="#A083D2" />
+      <stop offset="1" stop-color="#59439A" />
+    </linearGradient>
+    <linearGradient id="metal" x2=".45" y2="1">
+      <stop stop-color="#E4EBF1" />
+      <stop offset="1" stop-color="#99AFC2" />
+    </linearGradient>
+    <filter id="motif-edge" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.35" result="edge" />
+      <feFlood flood-color="white" />
+      <feComposite in2="edge" operator="in" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <g id="cloud-silhouette">
+    <path d="M10 26a8 8 0 0 1-1.6-15.8A10.7 10.7 0 0 1 28.9 9a7.1 7.1 0 0 1 7.7 6.5 5.3 5.3 0 0 1-1 10.5Z" fill="#A2DFFC" stroke="#438DBB" stroke-width="1.7" stroke-linejoin="round" />
+  </g>
+  <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+    <path d="M6 22q0-16 18-16t18 16v17H6z" fill="url(#violet)" />
+    <path d="M15 38V23q0-10 9-10t9 10v15z" fill="#CCF4FF" />
+    <path d="M19 38V24q0-7 5-7t5 7v14z" fill="#6545A1" />
+    <rect x="3" y="37" width="42" height="5" rx="2" fill="url(#metal)" />
+  </g>
+</svg>

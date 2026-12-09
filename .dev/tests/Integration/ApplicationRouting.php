@@ -31,38 +31,6 @@ function routingObject(string $class, array $fields): DBObject
     }
     return $object;
 }
-
-/**
- * Compare the one-hop impacts graph with the expected objects of a single class.
- *
- * @param DBObject $source Object from which to traverse the impacts relation.
- * @param bool $down True for downstream impacts, false for upstream dependencies.
- * @param string $class Class whose objects are compared in the resulting graph.
- * @param list<DBObject> $expected Expected neighbours of that class, in any order.
- * @return void
- * @throws RuntimeException If the actual and expected sets of neighbour IDs differ.
- */
-function assertRoutingNeighbours(DBObject $source, bool $down, string $class, array $expected): void
-{
-    $graph = $down ? MetaModel::GetRelatedObjectsDown('impacts', [$source], 1)
-        : MetaModel::GetRelatedObjectsUp('impacts', [$source], 1);
-    $ids =
-        /**
-         * Extract an object's integer ID for the graph comparison.
-         *
-         * @param DBObject $object Expected or observed neighbour of the routing fixture.
-         * @return int Persistent iTop object ID.
-         */
-        static fn (DBObject $object): int => (int) $object->GetKey();
-    $actualIds = array_map($ids, $graph->GetObjectsByClass()[$class] ?? []);
-    $expectedIds = array_map($ids, $expected);
-    sort($actualIds);
-    sort($expectedIds);
-    if ($actualIds !== $expectedIds) {
-        throw new RuntimeException("Unexpected $class impact neighbours of " . $source->GetName() . '.');
-    }
-}
-
 /**
  * Exercise member identity, weight, maintenance, impact relations and deletion in the test database.
  *
@@ -133,10 +101,10 @@ function verifyTargetGroupMembers(DBObject $group, string $hostField, int|string
         || $otherGroup->Get('targets_list')->GetColumnAsArray('id', false) != [$independent->GetKey()]) {
         throw new RuntimeException('Each group must list just its own endpoints and ports.');
     }
-    assertRoutingNeighbours($group, true, $class, [$first, $second]);
-    assertRoutingNeighbours($otherGroup, true, $class, [$independent]);
+    assertImpactNeighbours($group, true, $class, [$first, $second]);
+    assertImpactNeighbours($otherGroup, true, $class, [$independent]);
     foreach ([[$first, $group], [$second, $group], [$independent, $otherGroup]] as [$member, $owner]) {
-        assertRoutingNeighbours($member, false, get_class($group), [$owner]);
+        assertImpactNeighbours($member, false, get_class($group), [$owner]);
     }
     if ($ipv6Host !== null) {
         $ipv6 = routingObject($class, [$hostField => $ipv6Host] + $endpoint);
@@ -223,8 +191,8 @@ function verifyApplicationRouting(DBObject $alb, int $foreignLanId, string $host
         if ($owner->Get('rules_list')->GetColumnAsArray('id', false) != [$listener->GetKey()]) {
             throw new RuntimeException('Each ALB must expose precisely its own listener despite matching names, UUIDs and host addresses.');
         }
-        assertRoutingNeighbours($owner, true, $listenerClass, [$listener]);
-        assertRoutingNeighbours($listener, false, get_class($owner), [$owner]);
+        assertImpactNeighbours($owner, true, $listenerClass, [$listener]);
+        assertImpactNeighbours($listener, false, get_class($owner), [$owner]);
     }
     [$listener, $sibling] = $listeners;
     foreach (array_slice($assignments, 1) as $foreign) {
@@ -306,12 +274,12 @@ function verifyApplicationRouting(DBObject $alb, int $foreignLanId, string $host
     if ($uses !== [(int) $forward->GetKey(), (int) $shared->GetKey()]) {
         throw new RuntimeException('A shared target group must list just the forwarding actions that reference it.');
     }
-    assertRoutingNeighbours($listener, true, $httpClass, [$forward, $redirect, $static]);
-    assertRoutingNeighbours($sibling, true, $httpClass, [$shared]);
-    assertRoutingNeighbours($group, true, $httpClass, [$forward, $shared]);
+    assertImpactNeighbours($listener, true, $httpClass, [$forward, $redirect, $static]);
+    assertImpactNeighbours($sibling, true, $httpClass, [$shared]);
+    assertImpactNeighbours($group, true, $httpClass, [$forward, $shared]);
     foreach ([[$forward, $listener], [$redirect, $listener], [$static, $listener], [$shared, $sibling]] as [$rule, $parent]) {
-        assertRoutingNeighbours($rule, false, $listenerClass, [$parent]);
-        assertRoutingNeighbours($rule, false, $groupClass, $rule->Get('action') === 'forward' ? [$group] : []);
+        assertImpactNeighbours($rule, false, $listenerClass, [$parent]);
+        assertImpactNeighbours($rule, false, $groupClass, $rule->Get('action') === 'forward' ? [$group] : []);
     }
     $forward->DBDelete();
     $group->Reload();

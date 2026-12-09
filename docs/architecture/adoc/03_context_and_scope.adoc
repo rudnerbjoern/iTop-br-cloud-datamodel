@@ -56,15 +56,16 @@ endif::arc42help[]
 |Partner |What the partner supplies |What the partner receives
 |IONOS services |Resource identifiers, configuration and connections visible to the customer account |Requests for the selected inventory lists and their pages
 |Collector operator |Customer and provider selection, credentials and the inventory run |A private inventory report or the outcome of synchronization, including failed scopes
-|CMDB and IPAM operators |Organizations, locations, manual assignments and, with IPAM, the customer's networks |Records grouped under the customer's Cloud and links to the networks and hosts used there
+|CMDB and IPAM operators |Organizations, provider locations, VM reservations, manual assignments and, with IPAM, address space |Customer-owned CIs, VDC relationships and references to shared IPAM hosts and networks
+|iTop Setup administrator |Selected neutral, provider, storage and IPAM modules and optional provider/location sample data |A compiled model whose available classes and address representation determine the eligible sources
 |===
 
 [[vpn-context]]
 ==== What the operator sees
 
 In the synthetic response to `GET /ipsecgateways` at the `de-txl` VPN service, one item is named `Fixture IPsec`, ID `6b3f6803-be6e-4247-8431-1031ff09f688`.
-Its `gatewayIP` is `203.0.113.10` and its two connections identify LANs 2 and 3 in one VDC. In iTop, open that Cloud's *VPN gateways* tab and select the gateway to see the public endpoint.
-Follow <<vpn-blocks,the field mapping>>, <<vpn-runtime,the first import>> and <<vpn-deployment,the two target forms>> for this observation. link:{collector-src}/tests/vpn-import.php[Provider response fixture]
+Its `gatewayIP` is `203.0.113.10` and its two connections identify LANs 2 and 3 in one VDC. In iTop, open that Cloud's *Network resources* tab and select the gateway to see the public endpoint.
+Follow <<vpn-blocks,the field mapping>>, <<vpn-runtime,the first import>> and <<vpn-deployment,the two target forms>> for this observation. link:{collector-src}/tests/Integration/Vpn/vpn-import.php[Provider response fixture]
 
 === Technical Context
 
@@ -86,5 +87,6 @@ endif::arc42help[]
 
 image::cloud-inventory-context.svg[IONOS supplies inventory to the collector. The collector synchronizes with iTop where operators also maintain records.]
 
-The collector pages through allowlisted IONOS HTTPS endpoints with a bearer token. Compute lists place resources inside VDCs, whereas the VPN service supplies regional lists and identifies the VDC in each connection.
-The collector submits inventory and relationship rows to native iTop synchronization sources through Combodo Base. iTop reconciles those rows against target objects. The <<collector-sync-interface,synchronization interface>> imports all inventory; Base module checks and reference lookups can read iTop during preparation. Operators can reserve a VM in a Cloud and later open that same CI from the Cloud's VM list after synchronization.
+The collector sends authenticated HTTPS GET requests to the origins selected from its endpoint plan. The Compute API exposes both contract lists (for example, backup units and private cross connects) and VDC or server child lists (such as disks and NICs). Regional VPN, database and NFS APIs have their own coverage boundaries. For example, the VPN gateway's connection entries identify the VDC and LAN. link:{collector-src}/collectors/resources.json[Endpoint plan]
+
+The standalone inventory writes `inventory.json` and `coverage.md` locally. During synchronization, Combodo Base stages the collector's object and relationship rows for iTop. The native engine reconciles those rows; read-only capability and reference checks use the target during preparation. For example, a VM reservation can retain its original iTop key when its first provider observation arrives. <<collector-sync-interface,Synchronization boundary>> · <<vm-reservation-flow,VM adoption>>

@@ -9,5 +9,5 @@
 
 Dict::Add('EN US', 'English', 'English', [
     'Class:CloudNAS/Attribute:ipaddress_id' => 'Service IP address',
-    'Class:CloudNAS/Attribute:ipaddress_id+' => 'TeemIP address used by NFS clients.',
+    'Class:CloudNAS/Attribute:ipaddress_id+' => 'NFS client endpoint in the NAS organization.',
 ]);

@@ -3,8 +3,6 @@
 These instructions apply to every AI agent working in this repository.
 Treat MUST and MUST NOT as mandatory requirements.
 
-Use only owner-approved Git identities for authors, committers and co-authors. Never use a fictional persona or infer an email address from a GitHub username. Agents MUST check the full outgoing history before publishing.
-
 ## Shared architecture
 
 The [shared cloud inventory architecture](docs/architecture/README.md) is the sole source of implementation-specific requirements for all three repositories.
@@ -51,6 +49,16 @@ For model changes in this workspace, update the persistent Docker preview on
 `localhost:8081` with TeemIP, add representative synthetic examples, and
 verify the changed behavior in the signed-in UI before handing it back.
 Preserve the existing preview records when refreshing the examples.
+
+## Docker acceptance
+
+For Cloud Docker acceptance, use the collector's existing
+`tests/Invoke-VdcSyncIntegration.ps1` with `-Variant Both`. Run the full suite
+once without TeemIP (Bare) and once with TeemIP (Bridge).
+Run both installed model suites and one collector import per profile. Before executing
+the full acceptance command, verify that it specifies `-Variant Both` without
+any `-...Only` switch. Use the same command after a correction. Run individual Docker
+scenarios only when the owner explicitly requests them.
 
 ## Release notes
 

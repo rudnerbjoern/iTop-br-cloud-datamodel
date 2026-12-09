@@ -45,8 +45,11 @@ See https://docs.arc42.org/section-1/[Introduction and Goals] in the arc42 docum
 ****
 endif::arc42help[]
 
-A CMDB operator opens a Cloud to see the virtual machines, LANs, gateways and load balancers in a customer's virtual datacenter.
-The collector can first report the resources its IONOS credential can see at the selected endpoints. Only resource families with an implemented mapping become iTop records.
+The CMDB records the infrastructure that a customer operates in IONOS. From a virtual datacenter (`Cloud`), an operator can trace a VM to its NIC, LAN and attached disks, or open *Network resources* to inspect gateways and load balancers. Contract-wide resources have their own ownership: a private cross connect can connect LANs in different VDCs, and a backup unit can exist before any volume references it.
+
+The inventory also covers managed database services, their logical database servers and reported schemas, and NFS clusters and shares when Storage Management is present. The CMDB records durable provider configuration and relationships. For example, a volume's backup unit records a provisioning choice; evidence of successful backups comes from the backup service.
+
+The collector has two independent uses. It can write a private report of the selected API resources and their coverage without connecting to iTop. A synchronization run takes a fresh snapshot and submits the mapped resource families that the installed model supports.
 Use the <<cloud-class-index,class index>> for a destination or the <<collector-capabilities,capability index>> for an API collection. link:{collector-src}/docs/resource-catalog.md[Resource catalog]
 
 === Quality Goals
@@ -80,7 +83,8 @@ endif::arc42help[]
 |Priority |Quality goal |Observable scenario
 |1 |Protect existing records |When IPsec page two fails, the previous IPsec gateway remains under its Cloud. <<vpn-partial,Partial import>>
 |2 |Preserve manual work |When an imported LAN host changes, the adjacent manual assignment keeps its iTop key and address. <<vpn-repeat,Manual assignment>>
-|3 |Keep identity stable |A gateway keeps its iTop key when connections change order. A second Cloud can use the same provider gateway ID. <<vpn-repeat,Repeat import>>
+|3 |Keep identity stable |A gateway, its LAN attachments and the address assignments keep their iTop keys when the same connections arrive in a different order. <<vpn-repeat,Repeat import>>
+|4 |Isolate failures |An unreadable backup-unit list preserves the provisioning reference while the volume source can still update capacity. <<cloud-backup-unit,Volume provisioning>>
 |===
 
 <<section-quality-scenarios,Quality scenarios>> gives the CMDB observations and run results for each goal.
@@ -133,7 +137,7 @@ endif::arc42help[]
 |===
 |Stakeholder |What they need to know
 |IONOS account administrator |Which contract, regions and products the inventory credential can see for a customer.
-|CMDB and IPAM operators |Where to find a resource under its Cloud, who maintains each field and which manual links survive a refresh.
+|CMDB and IPAM operators |How to find a resource by its customer or VDC, identify the owner of each field and determine which manual links survive a refresh.
 |Collector operator |Which prerequisites to configure and how to identify a failed scope before retrying.
-|Model and collector maintainers |Where a resource's identity is defined and which mapper, writer and fixture depend on it.
+|Model and collector maintainers |Which repository owns a class or field, which source maps it, and which tests verify reconciliation and withdrawal.
 |===

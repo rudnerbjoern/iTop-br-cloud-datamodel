@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>CloudDatabaseService</title>
+  <defs>
+    <linearGradient id="blue" x2=".45" y2="1">
+      <stop stop-color="#36B8F3" />
+      <stop offset="1" stop-color="#195BBC" />
+    </linearGradient>
+    <filter id="motif-edge" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.35" result="edge" />
+      <feFlood flood-color="white" />
+      <feComposite in2="edge" operator="in" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <g id="cloud-silhouette">
+    <path d="M10 26a8 8 0 0 1-1.6-15.8A10.7 10.7 0 0 1 28.9 9a7.1 7.1 0 0 1 7.7 6.5 5.3 5.3 0 0 1-1 10.5Z" fill="#A2DFFC" stroke="#438DBB" stroke-width="1.7" stroke-linejoin="round" />
+  </g>
+  <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+    <rect x="7" y="11" width="34" height="25" rx="0" fill="url(#blue)" />
+    <ellipse cx="24" cy="36" rx="17" ry="6" fill="#195BBC" />
+    <ellipse cx="24" cy="12" rx="17" ry="7" fill="#4EB9F6" />
+    <path d="M8 22q16 8 32 0m-32 9q16 8 32 0" fill="none" stroke="#9FDEFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

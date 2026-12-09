@@ -1,0 +1,217 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="876" height="690" viewBox="0 0 876 690" role="img" aria-labelledby="title">
+  <title id="title">Zwölf Cloud-Klassen mit gemeinsamer Wolkensilhouette</title>
+  <defs>
+    <linearGradient id="blue" x2=".45" y2="1">
+      <stop stop-color="#36B8F3" />
+      <stop offset="1" stop-color="#195BBC" />
+    </linearGradient>
+    <linearGradient id="teal" x2=".45" y2="1">
+      <stop stop-color="#66E0CF" />
+      <stop offset="1" stop-color="#1492A6" />
+    </linearGradient>
+    <linearGradient id="violet" x2=".45" y2="1">
+      <stop stop-color="#A083D2" />
+      <stop offset="1" stop-color="#59439A" />
+    </linearGradient>
+    <linearGradient id="metal" x2=".45" y2="1">
+      <stop stop-color="#E4EBF1" />
+      <stop offset="1" stop-color="#99AFC2" />
+    </linearGradient>
+    <symbol id="cloud-lan" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M24 13v12M8 32v-8h32v8" fill="none" stroke="#195BBC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="19" y="5" width="10" height="9" rx="2" fill="url(#blue)" />
+        <rect x="3" y="30" width="10" height="9" rx="2" fill="url(#blue)" />
+        <rect x="19" y="30" width="10" height="9" rx="2" fill="url(#blue)" />
+        <rect x="35" y="30" width="10" height="9" rx="2" fill="url(#blue)" />
+      </g>
+    </symbol>
+    <symbol id="private-cross-connect" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M8 24h32" fill="none" stroke="#195BBC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="2" y="12" width="11" height="24" rx="4" fill="url(#blue)" />
+        <rect x="35" y="12" width="11" height="24" rx="4" fill="url(#blue)" />
+        <rect x="14" y="18" width="8" height="12" rx="2" fill="url(#teal)" />
+        <rect x="26" y="18" width="8" height="12" rx="2" fill="url(#teal)" />
+      </g>
+    </symbol>
+    <symbol id="nat-gateway" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <rect x="17" y="5" width="14" height="38" rx="3" fill="url(#blue)" />
+        <path d="M4 17h17l6-5h13" fill="none" stroke="#195BBC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M37 5l9 7-9 7z" fill="#195BBC" />
+        <path d="M44 31H27l-6 5H8" fill="none" stroke="#1797AB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M11 29l-9 7 9 7z" fill="#1797AB" />
+      </g>
+    </symbol>
+    <symbol id="classic-load-balancer" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <rect x="3" y="14" width="42" height="21" rx="4" fill="url(#blue)" />
+        <rect x="8" y="21" width="9" height="6" rx="1" fill="#CCF4FF" />
+        <rect x="20" y="21" width="9" height="6" rx="1" fill="#CCF4FF" />
+        <circle cx="37" cy="24" r="2.4" fill="#66E0CF" />
+        <rect x="8" y="35" width="5" height="3" rx="1" fill="#195BBC" />
+        <rect x="35" y="35" width="5" height="3" rx="1" fill="#195BBC" />
+      </g>
+    </symbol>
+    <symbol id="network-load-balancer" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M24 10v6L8 32m16-16 16 16m-16-16v16" fill="none" stroke="#195BBC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="24" cy="9" r="6" fill="url(#teal)" />
+        <circle cx="8" cy="35" r="5.5" fill="url(#blue)" />
+        <circle cx="24" cy="35" r="5.5" fill="url(#blue)" />
+        <circle cx="40" cy="35" r="5.5" fill="url(#blue)" />
+      </g>
+    </symbol>
+    <symbol id="application-load-balancer" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <rect x="3" y="7" width="32" height="34" rx="4" fill="url(#blue)" />
+        <rect x="7" y="12" width="24" height="5" rx="1" fill="#CCF4FF" />
+        <path d="M10 24h11m-11 8h6" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M27 27h6l6-6h5m-11 6 6 6h5" fill="none" stroke="#178E93" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="44" cy="21" r="2.8" fill="#178E93" />
+        <circle cx="44" cy="33" r="2.8" fill="#178E93" />
+      </g>
+    </symbol>
+    <symbol id="ipsec-gateway" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M6 22q0-16 18-16t18 16v17H6z" fill="url(#violet)" />
+        <path d="M15 38V23q0-10 9-10t9 10v15z" fill="#CCF4FF" />
+        <path d="M19 38V24q0-7 5-7t5 7v14z" fill="#6545A1" />
+        <rect x="3" y="37" width="42" height="5" rx="2" fill="url(#metal)" />
+      </g>
+    </symbol>
+    <symbol id="wireguard-gateway" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M24 3 42 10v11q0 15-18 24Q6 36 6 21V10z" fill="url(#violet)" />
+        <path d="M14 30l6-13 7 13 7-15" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </symbol>
+    <symbol id="security-group" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M24 3 42 10v11q0 15-18 24Q6 36 6 21V10z" fill="url(#violet)" />
+        <path d="M24 15l-7 13h14z" fill="none" stroke="#CCF4FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="24" cy="15" r="3.3" fill="#FFFFFF" />
+        <circle cx="17" cy="28" r="3.3" fill="#FFFFFF" />
+        <circle cx="31" cy="28" r="3.3" fill="#FFFFFF" />
+      </g>
+    </symbol>
+    <symbol id="block-volume" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <path d="M10 7h27l6 22H5z" fill="url(#metal)" />
+        <rect x="4" y="26" width="40" height="13" rx="3" fill="url(#blue)" />
+        <rect x="9" y="30" width="17" height="3" rx="1" fill="#CCF4FF" />
+        <circle cx="37" cy="32" r="2.2" fill="#63E6D0" />
+      </g>
+    </symbol>
+    <symbol id="cloud-nas" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <rect x="4" y="11" width="27" height="29" rx="3" fill="url(#blue)" />
+        <rect x="8" y="16" width="19" height="4" rx="1" fill="#CCF4FF" />
+        <rect x="8" y="24" width="19" height="4" rx="1" fill="#CCF4FF" />
+        <path d="M22 24h7l3 3h12v13H22z" fill="#168D9D" />
+        <path d="M21 30h25l-3 10H20z" fill="#52CFC8" />
+      </g>
+    </symbol>
+    <symbol id="managed-database-service" viewBox="0 0 48 48">
+      <use href="#cloud-silhouette" />
+      <g transform="translate(5 11) scale(.83)" filter="url(#motif-edge)">
+        <rect x="7" y="11" width="34" height="25" rx="0" fill="url(#blue)" />
+        <ellipse cx="24" cy="36" rx="17" ry="6" fill="#195BBC" />
+        <ellipse cx="24" cy="12" rx="17" ry="7" fill="#4EB9F6" />
+        <path d="M8 22q16 8 32 0m-32 9q16 8 32 0" fill="none" stroke="#9FDEFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </symbol>
+    <g id="cloud-silhouette">
+      <path d="M10 26a8 8 0 0 1-1.6-15.8A10.7 10.7 0 0 1 28.9 9a7.1 7.1 0 0 1 7.7 6.5 5.3 5.3 0 0 1-1 10.5Z" fill="#A2DFFC" stroke="#438DBB" stroke-width="1.7" stroke-linejoin="round" />
+    </g>
+    <filter id="motif-edge" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.35" result="edge" />
+      <feFlood flood-color="white" />
+      <feComposite in2="edge" operator="in" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="876" height="690" rx="0" fill="#F5F7FA" />
+  <text x="32" y="43" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="600" fill="#142B43">Cloud infrastructure icons</text>
+  <text x="32" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#243950">Each class at 48, 24 and 16 pixels, from left to right.</text>
+  <text x="32" y="106" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" fill="#193550">Network</text>
+  <rect x="32" y="118" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#cloud-lan" x="46" y="133" width="48" height="48" />
+  <use href="#cloud-lan" x="132" y="145" width="24" height="24" />
+  <use href="#cloud-lan" x="184" y="149" width="16" height="16" />
+  <text x="47" y="201" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Cloud LAN</text>
+  <rect x="305" y="118" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#private-cross-connect" x="319" y="133" width="48" height="48" />
+  <use href="#private-cross-connect" x="405" y="145" width="24" height="24" />
+  <use href="#private-cross-connect" x="457" y="149" width="16" height="16" />
+  <text x="320" y="201" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Private Cross Connect</text>
+  <rect x="578" y="118" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#nat-gateway" x="592" y="133" width="48" height="48" />
+  <use href="#nat-gateway" x="678" y="145" width="24" height="24" />
+  <use href="#nat-gateway" x="730" y="149" width="16" height="16" />
+  <text x="593" y="201" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">NAT Gateway</text>
+  <text x="32" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" fill="#193550">Load Balancing</text>
+  <rect x="32" y="264" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#classic-load-balancer" x="46" y="279" width="48" height="48" />
+  <use href="#classic-load-balancer" x="132" y="291" width="24" height="24" />
+  <use href="#classic-load-balancer" x="184" y="295" width="16" height="16" />
+  <text x="47" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Classic Load Balancer</text>
+  <rect x="305" y="264" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#network-load-balancer" x="319" y="279" width="48" height="48" />
+  <use href="#network-load-balancer" x="405" y="291" width="24" height="24" />
+  <use href="#network-load-balancer" x="457" y="295" width="16" height="16" />
+  <text x="320" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Network Load Balancer</text>
+  <rect x="578" y="264" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#application-load-balancer" x="592" y="279" width="48" height="48" />
+  <use href="#application-load-balancer" x="678" y="291" width="24" height="24" />
+  <use href="#application-load-balancer" x="730" y="295" width="16" height="16" />
+  <text x="593" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Application Load Balancer</text>
+  <text x="32" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" fill="#193550">VPN and security</text>
+  <rect x="32" y="410" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#ipsec-gateway" x="46" y="425" width="48" height="48" />
+  <use href="#ipsec-gateway" x="132" y="437" width="24" height="24" />
+  <use href="#ipsec-gateway" x="184" y="441" width="16" height="16" />
+  <text x="47" y="493" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">IPsec gateway</text>
+  <rect x="305" y="410" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#wireguard-gateway" x="319" y="425" width="48" height="48" />
+  <use href="#wireguard-gateway" x="405" y="437" width="24" height="24" />
+  <use href="#wireguard-gateway" x="457" y="441" width="16" height="16" />
+  <text x="320" y="493" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">WireGuard gateway</text>
+  <rect x="578" y="410" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#security-group" x="592" y="425" width="48" height="48" />
+  <use href="#security-group" x="678" y="437" width="24" height="24" />
+  <use href="#security-group" x="730" y="441" width="16" height="16" />
+  <text x="593" y="493" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Security Group</text>
+  <text x="32" y="544" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" fill="#193550">Storage and databases</text>
+  <rect x="32" y="556" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#block-volume" x="46" y="571" width="48" height="48" />
+  <use href="#block-volume" x="132" y="583" width="24" height="24" />
+  <use href="#block-volume" x="184" y="587" width="16" height="16" />
+  <text x="47" y="639" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Block Volume</text>
+  <rect x="305" y="556" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#cloud-nas" x="319" y="571" width="48" height="48" />
+  <use href="#cloud-nas" x="405" y="583" width="24" height="24" />
+  <use href="#cloud-nas" x="457" y="587" width="16" height="16" />
+  <text x="320" y="639" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Cloud NAS</text>
+  <rect x="578" y="556" width="258" height="101" rx="8" fill="#FFFFFF" />
+  <use href="#managed-database-service" x="592" y="571" width="48" height="48" />
+  <use href="#managed-database-service" x="678" y="583" width="24" height="24" />
+  <use href="#managed-database-service" x="730" y="587" width="16" height="16" />
+  <text x="593" y="639" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#142B43">Managed Database Service</text>
+</svg>

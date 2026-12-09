@@ -11,6 +11,10 @@ declare(strict_types=1);
 
 $suites = ['Native' => 'native.php', 'Unit' => 'unit.php'];
 $requested = $argv[1] ?? null;
+if ($requested === 'Presentation') {
+    require __DIR__ . '/Native/PresentationMerge.php';
+    return;
+}
 if ($requested === 'Integration') {
     require __DIR__ . '/integration.php';
     return;

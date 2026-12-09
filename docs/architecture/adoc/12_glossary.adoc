@@ -35,14 +35,21 @@ endif::arc42help[]
 [cols="1,3",options="header"]
 |===
 |Term |Meaning in this inventory
-|Address assignment |A row associating a host address with a gateway, LAN connection or load balancer role.
-|Attachment |A relationship between a gateway and a particular LAN in its Cloud.
-|Bare / Bridge |The two iTop target profiles in the fixtures. Both use the neutral and IONOS modules. Bridge also installs TeemIP and the neutral bridge module.
-|Coverage / scope |Coverage records what was read for one selected collection, including page count, status and completeness. A VPN scope is one regional protocol list for the configured source.
-|IPAM / TeemIP |IP address management. TeemIP models addresses, blocks and subnets in iTop.
-|Public endpoint |The IPv4 host exposed by an IPsec or WireGuard VPN gateway. LAN-side and WireGuard interface hosts have separate roles.
-|Reconciliation |For a new synchronization replica, iTop uses the source's matching attributes to identify a destination. Subsequent imports use the replica's binding and apply the configured update policies.
-|VPN gateway identity |The Cloud and provider resource ID identify a VPN gateway across both concrete classes. iTop records the source-to-CI binding in a synchronization replica.
+|Address assignment |The use of a host address in a particular role, such as a gateway endpoint or a load balancer listener. Multiple assignments can refer to the same TeemIP host.
+|Attachment |An association such as a block volume attached to a VM or a gateway connected to a LAN. The attachment and its endpoints have separate lifecycles.
+|Backup unit |An IONOS contract resource that a volume can reference at provisioning. Database backup settings describe a separate service configuration.
+|Bare / Bridge |Provider-enabled test profiles. Both install the neutral and IONOS models. Bridge also installs TeemIP and the corresponding cloud bridge. Storage has its own optional model and bridge.
+|CI |A configuration item with an iTop identity and lifecycle. For example, a detached volume remains a CI under its Cloud.
+|Coverage |The result of reading a selected collection in a particular scope, including pages read and completeness. A complete empty list and an incomplete list have different consequences for withdrawal.
+|Database service / DBServer / DatabaseSchema |The provider cluster, the native database engine instance hosted on that service, and a named database on that instance. A database name is scoped to its DBServer.
+|External key |An iTop reference to another object. A source may supply a documented matching value for iTop to resolve through its configured reconciliation attribute.
+|Generic / GenericBridge |Test profiles for installing the neutral model without the IONOS add-on, respectively without and with TeemIP. The IONOS synchronization requires its provider model.
+|IPAM / TeemIP |IP address management. TeemIP supplies address, subnet and block objects. Its IPv6 Management module supplies the IPv6 classes.
+|Obsolescence |A model condition that marks a CI obsolete while retaining its identity. A native source can set a lifecycle status after a complete refresh and expiry.
+|Public endpoint |The host exposed by a VPN gateway. LAN-side hosts and WireGuard interface addresses have separate roles.
+|Reconciliation |iTop matches a new replica to a destination using the source's configured attributes. Later runs use the established binding and apply the source's update policies.
+|Replica / primary key |A native synchronization record and the stable key the collector supplies for that row within its source. The key can differ from both the destination CI's ID and the values used to resolve references.
+|Scope |The inventory boundary for an observation or source. Examples include a contract, a region and protocol, or the children of one gateway. The source definition determines which boundary governs withdrawals.
 |VDC / Cloud |An IONOS virtual datacenter and its representation as an iTop `Cloud`.
-|Withdrawal |A complete observation establishes that a previously reported item is absent from the source scope. The native source policy determines the outcome after the applicable interval. For example, an absent LAN can become obsolete, an absent VPN gateway is retained, and a source-created IPv6 allocation link can be removed.
+|Withdrawal |A complete observation establishes that a previously reported item is absent. After the applicable interval, the native source policy can retain it, mark it obsolete or delete it.
 |===
