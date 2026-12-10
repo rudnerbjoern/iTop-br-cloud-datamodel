@@ -29,11 +29,16 @@ function verifyCloudInventoryXml(SimpleXMLElement $base): void
             40 => 'CloudLoadBalancerTargetGroup'],
         [10 => 'CloudBlockVolume', 30 => 'CloudBackupUnit'],
         [10 => 'CloudDatabaseService'],
+        [10 => 'CloudCertificate', 20 => 'CloudCertificateAutomation', 30 => 'CloudCertificateProvider'],
     ];
     foreach ($sections as $cell => $classes) {
         foreach ($classes as $rank => $class) {
             assertDashboardBadge($base, $class, $cell, $rank);
         }
+    }
+    foreach (['CloudCertificateProvider', 'CloudCertificateAutomation', 'CloudCertificate'] as $name) {
+        $certificateClass = $base->xpath("classes/class[@id='$name' and parent='FunctionalCI']")[0];
+        assertIdentity($certificateClass, ['org_id', 'provider_id', 'provider_resource_id']);
     }
     $network = $base->xpath("classes/class[@id='CloudNetworkResource' and parent='FunctionalCI' and properties/abstract='true']")[0] ?? null;
     if ($network === null || $network->xpath('properties/uniqueness_rules/rule')) {

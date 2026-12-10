@@ -6506,6 +6506,849 @@
                 </summary>
             </presentation>
         </class>
+        <class id="CloudCertificateProvider" _delta="define">
+            <parent>FunctionalCI</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_certificate_provider</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="name"/>
+                    </attributes>
+                </naming>
+                <style>
+                    <icon>images/cloud-certificate-provider.svg</icon>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="org_id"/>
+                        <attribute id="provider_id"/>
+                        <attribute id="provider_resource_id"/>
+                    </attributes>
+                </reconciliation>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
+                <uniqueness_rules>
+                    <rule id="unique_provider_resource_id">
+                        <attributes>
+                            <attribute id="org_id"/>
+                            <attribute id="provider_id"/>
+                            <attribute id="provider_resource_id"/>
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes/>
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
+                <field id="provider_id" xsi:type="AttributeExternalKey">
+                    <sql>provider_id</sql>
+                    <target_class>Organization</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="automations_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudCertificateAutomation</linked_class>
+                    <ext_key_to_me>certificate_provider_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="automations_list">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="status">
+                            <rank>20</rank>
+                        </item>
+                    </items>
+                </list>
+                <summary>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="provider_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </summary>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="automations">
+                            <attribute>automations_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+
+        <class id="CloudCertificateAutomation" _delta="define">
+            <parent>FunctionalCI</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_certificate_automation</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="name"/>
+                    </attributes>
+                </naming>
+                <style>
+                    <icon>images/cloud-certificate-automation.svg</icon>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="org_id"/>
+                        <attribute id="provider_id"/>
+                        <attribute id="provider_resource_id"/>
+                    </attributes>
+                </reconciliation>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
+                <uniqueness_rules>
+                    <rule id="unique_provider_resource_id">
+                        <attributes>
+                            <attribute id="org_id"/>
+                            <attribute id="provider_id"/>
+                            <attribute id="provider_resource_id"/>
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes/>
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
+                <field id="provider_id" xsi:type="AttributeExternalKey">
+                    <sql>provider_id</sql>
+                    <target_class>Organization</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="certificate_provider_id" xsi:type="AttributeExternalKey">
+                    <sql>certificate_provider_id</sql>
+                    <target_class>CloudCertificateProvider</target_class>
+                    <filter
+                    >SELECT CloudCertificateProvider WHERE org_id = :this-&gt;org_id AND provider_id = :this-&gt;provider_id</filter>
+                    <dependencies>
+                        <attribute id="org_id"/>
+                        <attribute id="provider_id"/>
+                    </dependencies>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="common_name" xsi:type="AttributeString">
+                    <sql>common_name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="subject_alternative_names" xsi:type="AttributeText">
+                    <sql>subject_alternative_names</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="key_algorithm" xsi:type="AttributeString">
+                    <sql>key_algorithm</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="certificates_list" xsi:type="AttributeLinkedSet">
+                    <linked_class>CloudCertificate</linked_class>
+                    <ext_key_to_me>automation_id</ext_key_to_me>
+                    <edit_mode>none</edit_mode>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="certificate_provider_id">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="common_name">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="subject_alternative_names">
+                                            <rank>50</rank>
+                                        </item>
+                                        <item id="key_algorithm">
+                                            <rank>60</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                        <item id="certificates_list">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="certificate_provider_id">
+                            <rank>60</rank>
+                        </item>
+                        <item id="common_name">
+                            <rank>70</rank>
+                        </item>
+                        <item id="key_algorithm">
+                            <rank>80</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="certificate_provider_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="common_name">
+                            <rank>30</rank>
+                        </item>
+                        <item id="status">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </list>
+                <summary>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="provider_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="certificate_provider_id">
+                            <rank>30</rank>
+                        </item>
+                        <item id="common_name">
+                            <rank>40</rank>
+                        </item>
+                        <item id="status">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </summary>
+            </presentation>
+            <relations>
+                <relation id="impacts">
+                    <neighbours>
+                        <neighbour id="certificates">
+                            <attribute>certificates_list</attribute>
+                        </neighbour>
+                    </neighbours>
+                </relation>
+            </relations>
+        </class>
+
+        <class id="CloudCertificate" _delta="define">
+            <parent>FunctionalCI</parent>
+            <properties>
+                <category>bizmodel,searchable,configmgmt</category>
+                <abstract>false</abstract>
+                <key_type>autoincrement</key_type>
+                <db_table>br_cloud_certificate</db_table>
+                <db_key_field>id</db_key_field>
+                <db_final_class_field/>
+                <naming>
+                    <attributes>
+                        <attribute id="name"/>
+                    </attributes>
+                </naming>
+                <style>
+                    <icon>images/cloud-certificate.svg</icon>
+                </style>
+                <reconciliation>
+                    <attributes>
+                        <attribute id="org_id"/>
+                        <attribute id="provider_id"/>
+                        <attribute id="provider_resource_id"/>
+                    </attributes>
+                </reconciliation>
+                <obsolescence>
+                    <condition><![CDATA[status = 'obsolete']]></condition>
+                </obsolescence>
+                <uniqueness_rules>
+                    <rule id="unique_provider_resource_id">
+                        <attributes>
+                            <attribute id="org_id"/>
+                            <attribute id="provider_id"/>
+                            <attribute id="provider_resource_id"/>
+                        </attributes>
+                        <is_blocking>true</is_blocking>
+                    </rule>
+                </uniqueness_rules>
+            </properties>
+            <fields>
+                <field id="provider_resource_id" xsi:type="AttributeString">
+                    <sql>provider_resource_id</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="status" xsi:type="AttributeEnum">
+                    <sql>status</sql>
+                    <values>
+                        <value id="implementation">
+                            <code>implementation</code>
+                            <rank>10</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-inactive-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-inactive-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="production">
+                            <code>production</code>
+                            <rank>20</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-active-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-active-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                        <value id="obsolete">
+                            <code>obsolete</code>
+                            <rank>30</rank>
+                            <style>
+                                <main_color>$ibo-lifecycle-frozen-state-primary-color</main_color>
+                                <complementary_color>$ibo-lifecycle-frozen-state-secondary-color</complementary_color>
+                                <decoration_classes/>
+                            </style>
+                        </value>
+                    </values>
+                    <default_style>
+                        <main_color>$ibo-lifecycle-neutral-state-primary-color</main_color>
+                        <complementary_color>$ibo-lifecycle-neutral-state-secondary-color</complementary_color>
+                        <decoration_classes/>
+                    </default_style>
+                    <sort_type>rank</sort_type>
+                    <default_value>implementation</default_value>
+                    <is_null_allowed>false</is_null_allowed>
+                    <display_style>list</display_style>
+                    <tracking_level>all</tracking_level>
+                </field>
+                <field id="provider_id" xsi:type="AttributeExternalKey">
+                    <sql>provider_id</sql>
+                    <target_class>Organization</target_class>
+                    <is_null_allowed>false</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="automation_id" xsi:type="AttributeExternalKey">
+                    <sql>automation_id</sql>
+                    <target_class>CloudCertificateAutomation</target_class>
+                    <filter
+                    >SELECT CloudCertificateAutomation WHERE org_id = :this-&gt;org_id AND provider_id = :this-&gt;provider_id</filter>
+                    <dependencies>
+                        <attribute id="org_id"/>
+                        <attribute id="provider_id"/>
+                    </dependencies>
+                    <is_null_allowed>true</is_null_allowed>
+                    <on_target_delete>DEL_MANUAL</on_target_delete>
+                </field>
+                <field id="common_name" xsi:type="AttributeString">
+                    <sql>common_name</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="subject_alternative_names" xsi:type="AttributeText">
+                    <sql>subject_alternative_names</sql>
+                    <is_null_allowed>true</is_null_allowed>
+                </field>
+                <field id="serial_number" xsi:type="AttributeString">
+                    <sql>serial_number</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="valid_from" xsi:type="AttributeDateTime">
+                    <sql>valid_from</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+                <field id="valid_until" xsi:type="AttributeDateTime">
+                    <sql>valid_until</sql>
+                    <is_null_allowed>false</is_null_allowed>
+                </field>
+            </fields>
+            <methods/>
+            <presentation>
+                <details>
+                    <items>
+                        <item id="col:col1">
+                            <rank>10</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:baseinfo">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="name">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="org_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="status">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="business_criticity">
+                                            <rank>40</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:Virtualization:moreinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="provider_id">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="provider_resource_id">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="automation_id">
+                                            <rank>30</rank>
+                                        </item>
+                                        <item id="common_name">
+                                            <rank>40</rank>
+                                        </item>
+                                        <item id="subject_alternative_names">
+                                            <rank>50</rank>
+                                        </item>
+                                        <item id="serial_number">
+                                            <rank>60</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="col:col2">
+                            <rank>20</rank>
+                            <items>
+                                <item id="fieldset:ConfigMgmt:dates">
+                                    <rank>10</rank>
+                                    <items>
+                                        <item id="move2production">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="valid_from">
+                                            <rank>20</rank>
+                                        </item>
+                                        <item id="valid_until">
+                                            <rank>30</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                                <item id="fieldset:ConfigMgmt:otherinfo">
+                                    <rank>20</rank>
+                                    <items>
+                                        <item id="description">
+                                            <rank>10</rank>
+                                        </item>
+                                        <item id="groups_list">
+                                            <rank>20</rank>
+                                        </item>
+                                    </items>
+                                </item>
+                            </items>
+                        </item>
+                        <item id="contacts_list">
+                            <rank>30</rank>
+                        </item>
+                        <item id="documents_list">
+                            <rank>40</rank>
+                        </item>
+                        <item id="applicationsolution_list">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </details>
+                <search>
+                    <items>
+                        <item id="name">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="provider_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="provider_resource_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="automation_id">
+                            <rank>60</rank>
+                        </item>
+                        <item id="common_name">
+                            <rank>70</rank>
+                        </item>
+                        <item id="serial_number">
+                            <rank>80</rank>
+                        </item>
+                        <item id="valid_from">
+                            <rank>90</rank>
+                        </item>
+                        <item id="valid_until">
+                            <rank>100</rank>
+                        </item>
+                    </items>
+                </search>
+                <default_search>
+                    <items>
+                        <item id="friendlyname">
+                            <rank>10</rank>
+                        </item>
+                        <item id="org_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="status">
+                            <rank>30</rank>
+                        </item>
+                        <item id="valid_until">
+                            <rank>40</rank>
+                        </item>
+                    </items>
+                </default_search>
+                <list>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="common_name">
+                            <rank>20</rank>
+                        </item>
+                        <item id="valid_until">
+                            <rank>30</rank>
+                        </item>
+                        <item id="automation_id">
+                            <rank>40</rank>
+                        </item>
+                        <item id="status">
+                            <rank>50</rank>
+                        </item>
+                    </items>
+                </list>
+                <summary>
+                    <items>
+                        <item id="org_id">
+                            <rank>10</rank>
+                        </item>
+                        <item id="provider_id">
+                            <rank>20</rank>
+                        </item>
+                        <item id="common_name">
+                            <rank>30</rank>
+                        </item>
+                        <item id="valid_until">
+                            <rank>40</rank>
+                        </item>
+                        <item id="automation_id">
+                            <rank>50</rank>
+                        </item>
+                        <item id="status">
+                            <rank>60</rank>
+                        </item>
+                    </items>
+                </summary>
+            </presentation>
+        </class>
+
         <class id="CloudBackupUnit" _delta="define">
             <parent>FunctionalCI</parent>
             <properties>
@@ -7273,6 +8116,28 @@
                             <dashlet id="CloudDatabaseService" xsi:type="DashletBadge">
                                 <rank>10</rank>
                                 <class>CloudDatabaseService</class>
+                            </dashlet>
+                        </dashlets>
+                    </cell>
+                    <cell id="6">
+                        <rank>6</rank>
+                        <dashlets>
+                            <dashlet id="HeaderCertificates" xsi:type="DashletHeaderStatic">
+                                <rank>0</rank>
+                                <title>Menu:CloudInfrastructure:Certificates</title>
+                                <icon>../images/icons/icons8-security-pass.svg</icon>
+                            </dashlet>
+                            <dashlet id="CloudCertificate" xsi:type="DashletBadge">
+                                <rank>10</rank>
+                                <class>CloudCertificate</class>
+                            </dashlet>
+                            <dashlet id="CloudCertificateAutomation" xsi:type="DashletBadge">
+                                <rank>20</rank>
+                                <class>CloudCertificateAutomation</class>
+                            </dashlet>
+                            <dashlet id="CloudCertificateProvider" xsi:type="DashletBadge">
+                                <rank>30</rank>
+                                <class>CloudCertificateProvider</class>
                             </dashlet>
                         </dashlets>
                     </cell>

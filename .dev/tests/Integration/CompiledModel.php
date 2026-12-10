@@ -28,6 +28,8 @@ function verifyCompiledModel(
 ): void
 {
     $classes = [
+        'CloudCertificateProvider' => 'FunctionalCI', 'CloudCertificateAutomation' => 'FunctionalCI',
+        'CloudCertificate' => 'FunctionalCI',
         'CloudDatabaseService' => 'FunctionalCI', 'DBServer' => 'SoftwareInstance',
         'CloudClassicLoadBalancer' => 'CloudNetworkResource',
         'lnkCloudClassicLoadBalancerToLogicalInterface' => 'cmdbAbstractObject',
@@ -39,6 +41,9 @@ function verifyCompiledModel(
         'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
     ];
     $references = [
+        ['CloudCertificateProvider', 'provider_id', 'Organization', false],
+        ['CloudCertificateAutomation', 'certificate_provider_id', 'CloudCertificateProvider', false],
+        ['CloudCertificate', 'automation_id', 'CloudCertificateAutomation', true],
         ['CloudDatabaseService', 'cloud_lan_id', 'CloudLan', true],
         ['CloudLoadBalancerTargetGroupMember', 'target_group_id', 'CloudLoadBalancerTargetGroup', false],
         ['lnkCloudClassicLoadBalancerToLogicalInterface', 'load_balancer_id', 'CloudClassicLoadBalancer', false],
@@ -117,6 +122,9 @@ function verifyCompiledModel(
         'CloudDatabaseService' => ['provider_id', 'provider_resource_id', 'engine', 'dns_name', 'location_id', 'softwares_list', 'cloud_lan_id', $hasBridge ? 'ipaddress_id' : 'address',
             'backup_location', 'backup_retention_days', 'snapshot_hours_utc',
             'business_criticity', 'move2production', 'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
+        'CloudCertificateProvider' => ['provider_id', 'provider_resource_id', 'automations_list'],
+        'CloudCertificateAutomation' => ['certificate_provider_id', 'key_algorithm', 'certificates_list'],
+        'CloudCertificate' => ['automation_id', 'common_name', 'subject_alternative_names', 'serial_number', 'valid_from', 'valid_until'],
         'Cloud' => ['cloud_block_volumes_list'],
         'CloudBlockVolume' => ['cloud_id', 'provider_resource_id', 'capacity_gb', 'storage_class', 'backup_unit_id', 'virtualmachines_list'],
         'CloudBackupUnit' => ['email', 'volumes_list', 'provider_resource_id', 'status', 'business_criticity', 'move2production',
