@@ -65,9 +65,9 @@ The report records coverage and projected rows for the scopes it evaluates. A ch
 [cols="5,3,2",options="header"]
 |===
 |GET path |Local observation |iTop destination
-|`/certificates` |Certificates |Report only
-|`/auto-certificates` |Automatic certificates |Report only
-|`/providers` |Configured ACME providers (https://docs.ionos.com/cloud/security/certificate-manager/dcd-how-tos/view-acme-providers[IONOS provider list]) |Report only
+|`/certificates` |Certificates |Issued cloud certificate
+|`/auto-certificates` |Automatic certificates |Issuance configuration and provider reference
+|`/providers` |Configured ACME providers (https://docs.ionos.com/cloud/security/certificate-manager/dcd-how-tos/view-acme-providers[IONOS provider list]) |Configured certificate provider
 |===
 
 .containerregistry

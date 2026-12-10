@@ -174,6 +174,17 @@ The collector reads all pages of the selected regional cluster and share lists i
 
 The first importable share creates a native share source scoped to its cluster. The share UUID identifies the replica and the destination. iTop resolves the observed cluster UUID submitted as `nas_id` through the native `NAS.provider_resource_id`. A rename therefore preserves the share. A complete share list, including an empty one, lets iTop expire withdrawn shares from that source. A failed page skips that cluster's share synchronization. When a cluster disappears, its share source stays idle and its shares inherit its obsolescence. A returning cluster UUID restores the original NAS to production. See link:{collector-src}/tests/Integration/Storage/nfs-import.php[installed synchronization scenarios].
 
+[[cloud-certificates]]
+=== Certificate issuance and validity
+
+Certificate Manager supplies three distinct resources: a configured issuing provider, an issuance configuration that uses it, and an issued certificate. Represent each as a neutral `FunctionalCI` with its own organization, cloud provider and provider resource ID. `CloudCertificateProvider` lists its configurations. `CloudCertificateAutomation` lists the certificates referencing it. An uploaded `CloudCertificate` can exist independently of any configuration. The impact graph follows provider to configuration to issued certificates, documenting their issuance dependency.
+
+Store the API name separately from the DNS common name, the serial number as hexadecimal text, validity bounds as timestamps, and subject alternative names as individual lines. The collector projects only allowlisted metadata and labels before persisting any inventory or staging data. Certificate and chain bodies, private keys, provider account binding credentials and contact emails stay outside the neutral model and its reports.
+
+On renewal a new certificate UUID creates a new CI even if common name and validity overlap. Each issued certificate references its configuration when IONOS reports one.
+
+Use the VM lifecycle for inventory presence. An observed CI is in production, including a certificate past its validity end. Expiry of a replica following complete inventory marks the missing CI obsolete. Its return restores production on the same identity. Validity is evaluated from its dates, independently of inventory lifecycle. link:{collector-src}/collectors/resources.json[Certificate Manager read paths]
+
 [[managed-database-service]]
 === Managed database services
 
