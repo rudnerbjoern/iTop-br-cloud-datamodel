@@ -27,7 +27,7 @@ function verifyCloudInventoryXml(SimpleXMLElement $base): void
         [10 => 'CloudIpsecGateway', 20 => 'CloudWireGuardGateway', 30 => 'CloudSecurityGroup'],
         [10 => 'CloudClassicLoadBalancer', 20 => 'CloudNetworkLoadBalancer', 30 => 'CloudApplicationLoadBalancer',
             40 => 'CloudLoadBalancerTargetGroup'],
-        [10 => 'CloudBlockVolume', 30 => 'CloudBackupUnit'],
+        [10 => 'CloudBlockVolume', 30 => 'CloudBackupUnit', 40 => 'CloudObjectStorageBucket'],
         [10 => 'CloudDatabaseService'],
         [10 => 'CloudCertificate', 20 => 'CloudCertificateAutomation', 30 => 'CloudCertificateProvider'],
     ];
@@ -82,7 +82,14 @@ function verifyCloudInventoryXml(SimpleXMLElement $base): void
         || !$volume->xpath("presentation/details//item[@id='backup_unit_id']")) {
         throw new RuntimeException('Each backup unit must expose its optional registered email and volumes assigned at provisioning.');
     }
-    foreach ([$network, $volume, $service, $crossConnect, $backupUnit] as $managedCi) {
+    $bucket = $base->xpath("classes/class[@id='CloudObjectStorageBucket' and parent='FunctionalCI']")[0];
+    assertIdentity($bucket, ['provider_id', 'owner_type', 'owner_identifier', 'name']);
+    if (array_map('strval', $bucket->xpath("fields/field[@id='owner_type']/values/value/code")) !== ['contract', 'user']
+        || !$bucket->xpath("fields/field[@id='owner_identifier' and is_null_allowed='false']")
+        || !$bucket->xpath("fields/field[@id='region' and is_null_allowed='true']")) {
+        throw new RuntimeException('Each bucket requires an owner scope and accepts an unknown region.');
+    }
+    foreach ([$network, $volume, $service, $crossConnect, $backupUnit, $bucket] as $managedCi) {
         $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
         if ($status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
             || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'

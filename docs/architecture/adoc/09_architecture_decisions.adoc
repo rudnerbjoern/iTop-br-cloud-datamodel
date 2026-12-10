@@ -174,6 +174,15 @@ The collector reads all pages of the selected regional cluster and share lists i
 
 The first importable share creates a native share source scoped to its cluster. The share UUID identifies the replica and the destination. iTop resolves the observed cluster UUID submitted as `nas_id` through the native `NAS.provider_resource_id`. A rename therefore preserves the share. A complete share list, including an empty one, lets iTop expire withdrawn shares from that source. A failed page skips that cluster's share synchronization. When a cluster disappears, its share source stays idle and its shares inherit its obsolescence. A returning cluster UUID restores the original NAS to production. See link:{collector-src}/tests/Integration/Storage/nfs-import.php[installed synchronization scenarios].
 
+[[cloud-object-storage-bucket]]
+=== Object Storage buckets and their owners
+
+A `CloudObjectStorageBucket` represents an object namespace. The native source matches the customer organization, provider, ownership type, reported owner identifier and bucket name. The region describes placement. Contract-owned listings identify the contract and user-owned listings identify the individual S3 user. A second key for the same owner therefore addresses the same CIs and source. An owner may span several regions and a bucket has no required VDC, volume or NAS relationship.
+
+The management API's region catalog remains reference data. With S3 profiles configured, the collector signs a read-only `ListBuckets` request for the selected ownership type. It queries `GetBucketLocation` when the list omits the region. A failed location lookup still leaves a verified bucket in the inventory. Object contents and policies are outside this source. https://docs.ionos.com/cloud/backup-and-storage/ionos-object-storage/concepts/bucket-types[IONOS bucket ownership]
+
+A complete, consistent list drives a native source for that owner. Its first observed bucket can create the source. A later successful empty list permits native obsolescence after the usual interval, and reappearance restores production. A denied list, an unidentified owner or conflicting snapshots cannot establish a withdrawal. Removing a credential suspends observation of that owner; other verified owners continue independently. The access key and secret stay outside CI identities, replicas and inventory reports.
+
 [[cloud-certificates]]
 === Certificate issuance and validity
 

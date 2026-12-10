@@ -161,6 +161,14 @@ The report records coverage and projected rows for the scopes it evaluates. A ch
 |`/clusters/{clusterId}/shares` |Shares of one cluster |NASFileSystem (Storage Management)
 |===
 
+.S3 Object Storage (optional signed requests)
+[cols="5,3,2",options="header"]
+|===
+|GET path |Observation |iTop destination
+|`/` |Buckets listed for one contract or user |CloudObjectStorageBucket
+|`/{bucket}?location` |Region when omitted from the list |Bucket region when available
+|===
+
 .objectstoragemanagement
 [cols="5,3,2",options="header"]
 |===
