@@ -29,7 +29,7 @@ function verifyCompiledModel(
 {
     $classes = [
         'CloudCertificateProvider' => 'FunctionalCI', 'CloudCertificateAutomation' => 'FunctionalCI',
-        'CloudCertificate' => 'FunctionalCI',
+        'CloudCertificate' => 'FunctionalCI', 'CloudObjectStorageBucket' => 'FunctionalCI',
         'CloudDatabaseService' => 'FunctionalCI', 'DBServer' => 'SoftwareInstance',
         'CloudClassicLoadBalancer' => 'CloudNetworkResource',
         'lnkCloudClassicLoadBalancerToLogicalInterface' => 'cmdbAbstractObject',
@@ -41,6 +41,7 @@ function verifyCompiledModel(
         'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
     ];
     $references = [
+        ['CloudObjectStorageBucket', 'provider_id', 'Organization', false],
         ['CloudCertificateProvider', 'provider_id', 'Organization', false],
         ['CloudCertificateAutomation', 'certificate_provider_id', 'CloudCertificateProvider', false],
         ['CloudCertificate', 'automation_id', 'CloudCertificateAutomation', true],
@@ -127,6 +128,8 @@ function verifyCompiledModel(
         'CloudCertificate' => ['automation_id', 'common_name', 'subject_alternative_names', 'serial_number', 'valid_from', 'valid_until'],
         'Cloud' => ['cloud_block_volumes_list'],
         'CloudBlockVolume' => ['cloud_id', 'provider_resource_id', 'capacity_gb', 'storage_class', 'backup_unit_id', 'virtualmachines_list'],
+        'CloudObjectStorageBucket' => ['name', 'provider_id', 'owner_type', 'owner_identifier', 'region', 'status',
+            'business_criticity', 'move2production', 'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
         'CloudBackupUnit' => ['email', 'volumes_list', 'provider_resource_id', 'status', 'business_criticity', 'move2production',
             'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
         'VirtualMachine' => ['logicalinterface_list', 'cloud_block_volumes_list'],

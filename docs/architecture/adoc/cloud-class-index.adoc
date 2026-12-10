@@ -20,6 +20,7 @@ A gateway or load balancer assignment carries an address literal on Bare and a r
 |CloudCertificateProvider |FunctionalCI |A configured issuer used by certificate automations. The cloud provider and issuing account are distinct identities.
 |CloudCertificateAutomation |FunctionalCI |An issuance configuration with its provider and issued certificate list. See <<cloud-certificates,certificate issuance>>.
 |CloudCertificate |FunctionalCI |One issued or uploaded TLS certificate, identified independently of its common name, serial number and validity interval.
+|CloudObjectStorageBucket |FunctionalCI |An owned object namespace with a bucket name, ownership type, owner identifier and optional region. See <<cloud-object-storage-bucket,bucket identity and lifecycle>>.
 |CloudBackupUnit |FunctionalCI |A customer-owned contract resource with an optional registered email and an inverse list of volumes that referenced it at provisioning. See <<cloud-backup-unit,the backup unit decision>>.
 |CloudBlockVolume |FunctionalCI |A disk in one Cloud, including when detached. The volume source reconciles the owning Cloud and volume UUID. The CI records capacity in GB, optional storage class, lifecycle status and the backup unit referenced at provisioning. See <<cloud-block-volume-import,the volume decision>>.
 |lnkCloudBlockVolumeToVirtualMachine |cmdbAbstractObject |Attachment between a volume and a VM. Both ends expose the association. The native source resolves both endpoints by provider UUID.

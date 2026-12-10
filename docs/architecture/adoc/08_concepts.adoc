@@ -108,7 +108,7 @@ A failed source blocks its dependent sources. Independent sources with sufficien
 [cols="1,3",options="header"]
 |===
 |Native policy |Examples and consequences
-|`update` with `status:obsolete` |VMs, LANs, Private Cross Connects, block volumes, backup units, database services, NAS clusters, security groups, classic and application load balancers and ALB target groups. A manual LAN starts in `implementation`. A verified observation sets it to `production`. Expiry retires it and its return restores the same CI.
+|`update` with `status:obsolete` |VMs, LANs, Private Cross Connects, block volumes, backup units, object storage buckets, database services, NAS clusters, security groups, classic and application load balancers and ALB target groups. A manual LAN starts in `implementation`. A verified observation sets it to `production`. Expiry retires it and its return restores the same CI.
 |`ignore` |Clouds, NAT gateways and rules, NLBs and VPN gateways remain in the CMDB. Sources also retain NAT and VPN LAN or address assignments, NLB and ALB listener/backend addresses and shared TeemIP hosts. The native database engine and schema sources also retain existing entries.
 |`delete` |Volume attachments, NLB forwarding rules and targets, classic balancer memberships, ALB forwarding rules, HTTP actions and target memberships can expire independently of their parent CIs. VPN child sources expire withdrawn peers or tunnels within the gateway. A NAS share source expires withdrawn shares within its cluster. Shared IP address objects survive removal of their interface links.
 |===

@@ -96,6 +96,7 @@ The deployed collector's `collectors/params.distrib.xml` supplies the defaults. 
 |66 · BRIonosCertificateProviderCollector |Certificate Manager providers |Imports configured certificate providers.
 |67 · BRIonosCertificateAutomationCollector |Provider identities and complete automation inventory |Creates issuance configurations before their issued certificates.
 |68 · BRIonosCertificateCollector |Issued certificate inventory and referenced configurations |Imports each issued or uploaded certificate under its own UUID.
+|69 · BRIonosObjectStorageBucketCollector |Optional S3 credentials and a complete list per owner |Imports buckets through one native source per observed contract or user. See <<cloud-object-storage-bucket,bucket identity and lifecycle>>.
 |===
 
 Private NAT hosts use a subnet linked to the Cloud directly or through a parent block when one is eligible. IPv4 assignments can also reference a host without a subnet under the <<ip-address-organization,IPv4 placement rules>>. A denied NAT list withholds the NAT sources. IPv4 occupancy requires sufficient evidence from all selected consumers. Empty NAT lists retain the existing topology and TeemIP hosts. See <<nat-import,the NAT import example>>.

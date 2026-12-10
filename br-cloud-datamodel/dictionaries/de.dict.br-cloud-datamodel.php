@@ -118,6 +118,21 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:CloudCertificate/Attribute:valid_until' => 'Gültig bis',
     'Class:CloudCertificate/UniquenessRule:unique_provider_resource_id' => 'Diese Ressourcen-ID ist für diese Organisation und diesen Cloud-Anbieter bereits vergeben.',
 
+    // Object storage buckets.
+    'Class:CloudObjectStorageBucket' => 'Objektspeicher-Bucket',
+    'Class:CloudObjectStorageBucket+' => 'Benannter Container für Objekte im Cloud-Speicher.',
+    'Class:CloudObjectStorageBucket/Attribute:owner_identifier' => 'Eigentümer-ID',
+    'Class:CloudObjectStorageBucket/Attribute:owner_type' => 'Eigentümertyp',
+    'Class:CloudObjectStorageBucket/Attribute:owner_type/Value:contract' => 'Vertrag',
+    'Class:CloudObjectStorageBucket/Attribute:owner_type/Value:user' => 'Benutzer',
+    'Class:CloudObjectStorageBucket/Attribute:provider_id' => 'Cloud-Anbieter',
+    'Class:CloudObjectStorageBucket/Attribute:region' => 'Region',
+    'Class:CloudObjectStorageBucket/Attribute:status' => 'Status',
+    'Class:CloudObjectStorageBucket/Attribute:status/Value:implementation' => 'Implementierung',
+    'Class:CloudObjectStorageBucket/Attribute:status/Value:obsolete' => 'Obsolet',
+    'Class:CloudObjectStorageBucket/Attribute:status/Value:production' => 'Produktiv',
+    'Class:CloudObjectStorageBucket/UniquenessRule:unique_bucket_in_owner_scope' => 'Dieser Bucket-Name wird für diesen Eigentümer und Anbieter bereits verwendet.',
+
     // Backup units and block volumes.
     'Class:CloudBackupUnit' => 'Cloud-Backup-Einheit',
     'Class:CloudBackupUnit+' => 'Für eine Organisation registrierte Backup-Einheit.',
