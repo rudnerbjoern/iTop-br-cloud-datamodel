@@ -33,7 +33,7 @@ The report records coverage and projected rows for the scopes it evaluates. A ch
 |`/datacenters/{datacenterId}/servers/{serverId}/volumes` |Server-to-volume attachments |Native VM and block volume links
 |`/datacenters/{datacenterId}/servers/{serverId}/cdroms` |Server-to-image attachments |Report only
 |`/datacenters/{datacenterId}/servers/{serverId}/nics` |Server network interfaces |Native interface, Cloud LAN membership and assigned hosts. Includes explicit NIC security group memberships. The reported IPv6 allocation stays in the inventory report. See <<vm-interface-import,the interface import>>.
-|`/datacenters/{datacenterId}/servers/{serverId}/gpus` |GPUs associated with the server |Report only
+|`/datacenters/{datacenterId}/servers/{serverId}/gpus` |Cards identified by UUID, with vendor, model and attachment mode |CloudGpu under its native VM
 |`/datacenters/{datacenterId}/loadbalancers/{loadbalancerId}/balancednics` |Classic balancer NIC memberships |Native links to existing logical interfaces
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/rules` |NAT rules |Gateway rules, packet filters and public translation address assignments
 |`/datacenters/{datacenterId}/natgateways/{natGatewayId}/flowlogs` |NAT flow logs |Report only

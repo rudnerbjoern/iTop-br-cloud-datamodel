@@ -40,6 +40,14 @@ function verifyCloudInventoryXml(SimpleXMLElement $base): void
         $certificateClass = $base->xpath("classes/class[@id='$name' and parent='FunctionalCI']")[0];
         assertIdentity($certificateClass, ['org_id', 'provider_id', 'provider_resource_id']);
     }
+    $gpu = $base->xpath("classes/class[@id='CloudGpu' and parent='FunctionalCI']")[0];
+    assertIdentity($gpu, ['virtualmachine_id', 'provider_resource_id']);
+    $vm = $base->xpath("classes/class[@id='VirtualMachine']")[0];
+    if (!$vm->xpath("fields/field[@id='cloud_gpus_list' and linked_class='CloudGpu' and ext_key_to_me='virtualmachine_id']")
+        || !$vm->xpath("presentation/details/items/item[@id='cloud_gpus_list']")
+        || !$vm->xpath("relations/relation[@id='impacts']/neighbours/neighbour[attribute='cloud_gpus_list']")) {
+        throw new RuntimeException('Each VM must expose its GPU cards through its form and impact graph.');
+    }
     $network = $base->xpath("classes/class[@id='CloudNetworkResource' and parent='FunctionalCI' and properties/abstract='true']")[0] ?? null;
     if ($network === null || $network->xpath('properties/uniqueness_rules/rule')) {
         throw new RuntimeException('Each network resource type must define its own identity.');

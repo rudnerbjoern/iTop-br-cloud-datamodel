@@ -69,11 +69,26 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:LogicalInterface/Attribute:security_groups_list' => 'Sicherheitsgruppen',
 
     'Class:VirtualMachine/Attribute:cloud_block_volumes_list' => 'Blockvolumes',
+    'Class:VirtualMachine/Attribute:cloud_gpus_list' => 'GPU-Karten',
     'Class:VirtualMachine/Attribute:hostname' => 'Hostname',
     'Class:VirtualMachine/Attribute:hostname+' => 'Kann vom Namen der VM abweichen.',
     'Class:VirtualMachine/Attribute:provider_resource_id' => 'Ressourcen-ID beim Anbieter',
     'Class:VirtualMachine/Attribute:provider_resource_id+' => 'Vom Anbieter vergebene VM-ID.',
     'Class:VirtualMachine/Attribute:security_groups_list' => 'Sicherheitsgruppen',
+
+    'Class:CloudGpu' => 'Cloud-GPU',
+    'Class:CloudGpu+' => 'GPU-Karte einer virtuellen Maschine.',
+    'Class:CloudGpu/Attribute:attachment_mode' => 'Anbindungsmodus',
+    'Class:CloudGpu/Attribute:model' => 'Modell',
+    'Class:CloudGpu/Attribute:provider_resource_id' => 'Ressourcen-ID des Anbieters',
+    'Class:CloudGpu/Attribute:status' => 'Status',
+    'Class:CloudGpu/Attribute:status/Value:implementation' => 'Implementierung',
+    'Class:CloudGpu/Attribute:status/Value:obsolete' => 'Veraltet',
+    'Class:CloudGpu/Attribute:status/Value:production' => 'Produktion',
+    'Class:CloudGpu/Attribute:vendor' => 'Hersteller',
+    'Class:CloudGpu/Attribute:virtualmachine_id' => 'Virtuelle Maschine',
+
+    'Class:CloudGpu/UniquenessRule:gpu_id_in_vm' => 'Diese GPU-ID ist dieser virtuellen Maschine bereits zugeordnet.',
 
     // Certificate management.
     'Class:CloudCertificateProvider' => 'Zertifikatsanbieter',
