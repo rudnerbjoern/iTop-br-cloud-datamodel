@@ -275,6 +275,13 @@ The neutral VM attribute `hostname` stores the configured host name independentl
 
 The <<vm-reservation-flow,VM import scenario in chapter 6>> specifies creation, adoption, ambiguous matches and incomplete or missing inventory. The <<collector-sync-interface,mandatory collector interface>> applies throughout. link:{collector-src}/collectors/json/VmCollector.json[VM source definition] · https://github.com/Combodo/iTop/blob/3.3.0/synchro/synchrodatasource.class.inc.php[iTop replica lifecycle]
 
+[[vm-gpu-cards]]
+=== GPU cards attached to a VM
+
+Each GPU returned under a Compute server is an individual `CloudGpu` CI. Its required `virtualmachine_id` and `provider_resource_id` identify the card within the VM. The VM lists its cards through `cloud_gpus_list`. Multiple cards may share the same name, vendor and model. The collector reads attachment mode from `properties.type`. Missing optional properties stay unknown. If the API omits the card name, the collector supplies a display name using its UUID. https://docs.ionos.com/cloud/api-reference/cloud-api-v6/graphics-processing-unit-cards/list-gpus[IONOS GPU list]
+
+The Compute inventory reads each server's list once and follows verified continuation links. After VM synchronization, the GPU source submits the server UUID for iTop to resolve through `VirtualMachine.provider_resource_id`. Each VM with observed cards gets its own native source. The card UUID is the replica key within that source. An incomplete list withholds the affected VM's GPU source. A complete list, including an empty one, allows iTop to mark missing cards obsolete after the configured interval. Observing the card again restores production on the same CI. The same mapping applies on Bare and Bridge.
+
 [[cloud-block-volume-import]]
 === Block volumes and VM attachments
 

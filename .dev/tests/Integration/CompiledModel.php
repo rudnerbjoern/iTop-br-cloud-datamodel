@@ -29,7 +29,7 @@ function verifyCompiledModel(
 {
     $classes = [
         'CloudCertificateProvider' => 'FunctionalCI', 'CloudCertificateAutomation' => 'FunctionalCI',
-        'CloudCertificate' => 'FunctionalCI', 'CloudObjectStorageBucket' => 'FunctionalCI',
+        'CloudCertificate' => 'FunctionalCI', 'CloudObjectStorageBucket' => 'FunctionalCI', 'CloudGpu' => 'FunctionalCI',
         'CloudDatabaseService' => 'FunctionalCI', 'DBServer' => 'SoftwareInstance',
         'CloudClassicLoadBalancer' => 'CloudNetworkResource',
         'lnkCloudClassicLoadBalancerToLogicalInterface' => 'cmdbAbstractObject',
@@ -41,6 +41,7 @@ function verifyCompiledModel(
         'ContainerApplication' => 'SoftwareInstance', 'ContainerImage' => 'cmdbAbstractObject',
     ];
     $references = [
+        ['CloudGpu', 'virtualmachine_id', 'VirtualMachine', false],
         ['CloudObjectStorageBucket', 'provider_id', 'Organization', false],
         ['CloudCertificateProvider', 'provider_id', 'Organization', false],
         ['CloudCertificateAutomation', 'certificate_provider_id', 'CloudCertificateProvider', false],
@@ -132,7 +133,8 @@ function verifyCompiledModel(
             'business_criticity', 'move2production', 'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
         'CloudBackupUnit' => ['email', 'volumes_list', 'provider_resource_id', 'status', 'business_criticity', 'move2production',
             'description', 'groups_list', 'contacts_list', 'documents_list', 'applicationsolution_list'],
-        'VirtualMachine' => ['logicalinterface_list', 'cloud_block_volumes_list'],
+        'VirtualMachine' => ['logicalinterface_list', 'cloud_block_volumes_list', 'cloud_gpus_list'],
+        'CloudGpu' => ['virtualmachine_id', 'provider_resource_id', 'vendor', 'model', 'attachment_mode', 'status'],
         'LogicalInterface' => ['cloud_lan_id', 'provider_resource_id'],
         'CloudLan' => ['logical_interfaces_list', 'database_services_list', 'cross_connect_id'],
         'CloudPrivateCrossConnect' => ['provider_resource_id', 'status', 'lans_list', 'business_criticity', 'move2production',

@@ -69,11 +69,26 @@ Dict::Add('FR FR', 'French', 'Français', [
     'Class:LogicalInterface/Attribute:security_groups_list' => 'Groupes de sécurité',
 
     'Class:VirtualMachine/Attribute:cloud_block_volumes_list' => 'Volumes bloc',
+    'Class:VirtualMachine/Attribute:cloud_gpus_list' => 'Cartes GPU',
     'Class:VirtualMachine/Attribute:hostname' => 'Nom d’hôte',
     'Class:VirtualMachine/Attribute:hostname+' => 'Peut différer du nom de la machine virtuelle.',
     'Class:VirtualMachine/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
     'Class:VirtualMachine/Attribute:provider_resource_id+' => 'Identifiant de la machine virtuelle chez le fournisseur.',
     'Class:VirtualMachine/Attribute:security_groups_list' => 'Groupes de sécurité',
+
+    'Class:CloudGpu' => 'GPU cloud',
+    'Class:CloudGpu+' => 'Carte GPU rattachée à une machine virtuelle.',
+    'Class:CloudGpu/Attribute:attachment_mode' => 'Mode de rattachement',
+    'Class:CloudGpu/Attribute:model' => 'Modèle',
+    'Class:CloudGpu/Attribute:provider_resource_id' => 'Identifiant de ressource du fournisseur',
+    'Class:CloudGpu/Attribute:status' => 'Statut',
+    'Class:CloudGpu/Attribute:status/Value:implementation' => 'Implémentation',
+    'Class:CloudGpu/Attribute:status/Value:obsolete' => 'Obsolète',
+    'Class:CloudGpu/Attribute:status/Value:production' => 'Production',
+    'Class:CloudGpu/Attribute:vendor' => 'Fabricant',
+    'Class:CloudGpu/Attribute:virtualmachine_id' => 'Machine virtuelle',
+
+    'Class:CloudGpu/UniquenessRule:gpu_id_in_vm' => 'Cet identifiant GPU est déjà attribué à cette machine virtuelle.',
 
     // Certificate management.
     'Class:CloudCertificateProvider' => 'Fournisseur de certificats',

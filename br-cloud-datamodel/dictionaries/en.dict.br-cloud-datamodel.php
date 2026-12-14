@@ -69,11 +69,26 @@ Dict::Add('EN US', 'English', 'English', [
     'Class:LogicalInterface/Attribute:security_groups_list' => 'Security groups',
 
     'Class:VirtualMachine/Attribute:cloud_block_volumes_list' => 'Block volumes',
+    'Class:VirtualMachine/Attribute:cloud_gpus_list' => 'GPU cards',
     'Class:VirtualMachine/Attribute:hostname' => 'Hostname',
     'Class:VirtualMachine/Attribute:hostname+' => 'May differ from the VM name.',
     'Class:VirtualMachine/Attribute:provider_resource_id' => 'Provider resource ID',
     'Class:VirtualMachine/Attribute:provider_resource_id+' => 'VM ID assigned by the provider.',
     'Class:VirtualMachine/Attribute:security_groups_list' => 'Security groups',
+
+    'Class:CloudGpu' => 'Cloud GPU',
+    'Class:CloudGpu+' => 'GPU card attached to a virtual machine.',
+    'Class:CloudGpu/Attribute:attachment_mode' => 'Attachment mode',
+    'Class:CloudGpu/Attribute:model' => 'Model',
+    'Class:CloudGpu/Attribute:provider_resource_id' => 'Provider resource ID',
+    'Class:CloudGpu/Attribute:status' => 'Status',
+    'Class:CloudGpu/Attribute:status/Value:implementation' => 'Implementation',
+    'Class:CloudGpu/Attribute:status/Value:obsolete' => 'Obsolete',
+    'Class:CloudGpu/Attribute:status/Value:production' => 'Production',
+    'Class:CloudGpu/Attribute:vendor' => 'Vendor',
+    'Class:CloudGpu/Attribute:virtualmachine_id' => 'Virtual machine',
+
+    'Class:CloudGpu/UniquenessRule:gpu_id_in_vm' => 'This GPU ID is already assigned to this virtual machine.',
 
     // Certificate management.
     'Class:CloudCertificateProvider' => 'Certificate provider',
