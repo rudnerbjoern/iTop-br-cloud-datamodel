@@ -19,6 +19,7 @@ $name = 'br-cloud-datamodel';
 $bridge = 'br-cloud-datamodel-bridge-for-teemip';
 require_once __DIR__.'/module-assets.php';
 require_once __DIR__.'/installation.php';
+require_once __DIR__.'/audits.php';
 require_once __DIR__.'/../support/xml-schema-validator.php';
 require_once __DIR__.'/../support/module-capture.php';
 require_once __DIR__.'/../support/bundle-files.php';
@@ -29,4 +30,5 @@ foreach (['README.md', 'extension.xml', '.dev/requirements/README.md', '.dev/tes
     }
 }
 VerifyInstallation($root, $name, $bridge, $schemas);
+VerifyAuditDefinitions($root, ProjectVersion($root));
 echo "Module registrations, dictionaries, icons and schemas passed.\n";

@@ -24,8 +24,37 @@ namespace {
     class CoreException extends \Exception {}
     abstract class NAS extends cmdbAbstractObject {}
 
+    class SetupLog
+    {
+        public static function Info(string $sMessage): void {}
+    }
+
+    class Config
+    {
+        public function GetDefaultLanguage(): string {}
+    }
+
+    class utils
+    {
+        public static function GetCompiledEnvironmentPath(): string {}
+    }
+
+    class ormDocument
+    {
+        public function __construct(string $sContents, string $sMimeType, string $sName) {}
+    }
+
+    abstract class DBObject
+    {
+        public function Get(string $sAttribute): mixed {}
+        public function GetKey(): int|string {}
+        public function DBInsert(): int|string {}
+    }
+
     class MetaModel
     {
+        /** @param array<string, mixed> $aValues */
+        public static function NewObject(string $sClass, array $aValues = []): DBObject {}
         public static function GetObject(string $sClass, int|string $iId, bool $bMustExist, bool $bAllowAll): ?cmdbAbstractObject {}
         public static function GetAttributeDef(string $sClass, string $sAttribute): AttributeDefinition {}
     }
@@ -38,6 +67,7 @@ namespace {
 
     class DBObjectSearch
     {
+        public function __construct(string $sClass) {}
         public static function FromOQL(string $sQuery): self {}
         public function AddCondition(string $sCode, mixed $value, string $sOperator): void {}
         public function AllowAllData(): void {}
@@ -48,7 +78,8 @@ namespace {
         /** @param array<string, bool> $aOrder
          *  @param array<string, mixed> $aArgs
          */
-        public function __construct(DBObjectSearch $oSearch, array $aOrder, array $aArgs) {}
+        public function __construct(DBObjectSearch $oSearch, array $aOrder = [], array $aArgs = []) {}
+        public function Fetch(): DBObject|false {}
         public function Count(): int {}
     }
 }

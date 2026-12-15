@@ -67,6 +67,7 @@ require_once __DIR__.'/application-routing.php';
 require_once __DIR__.'/database-services.php';
 require_once __DIR__.'/file-storage.php';
 require_once __DIR__.'/security-groups.php';
+require_once __DIR__.'/audits.php';
 
 VerifyCompiledModel($installed, $hasBridge, $hasIpv6, $hasStorage, $hasStorageBridge);
 [$cloud, $subnets, $hostIds] = VerifyCloudInventory($hasBridge, $hasIpv6);
@@ -82,11 +83,26 @@ $lan = MetaModel::GetObject('CloudLan', $sameNumberLanIds[1]);
 $memberNic = $lanInterfaces[$sameNumberLanIds[1]];
 $gateway = VerifyNatGateways($cloud, $secondCloud, $lan, $sharedNetworkId, $addresses);
 $vpnGateways = VerifyVpnGateways($cloud, $secondCloud);
-$alb = VerifyBalancerMemberships($secondCloud, $lan, $gateway, $vpnGateways, $memberNic, $sameNumberLanIds[0], $addresses);
-VerifyApplicationRouting($alb, $sameNumberLanIds[0], $addresses->sField, $addresses->Value('192.0.2.10'), $addresses->Ipv6Target());
+$alb = VerifyBalancerMemberships(
+    $secondCloud,
+    $lan,
+    $gateway,
+    $vpnGateways,
+    $memberNic,
+    $sameNumberLanIds[0],
+    $addresses
+);
+VerifyApplicationRouting(
+    $alb,
+    $sameNumberLanIds[0],
+    $addresses->sField,
+    $addresses->Value('192.0.2.10'),
+    $addresses->Ipv6Target()
+);
 
 VerifyDatabaseServices($cloud, $vm, $sameNumberLanIds, $addresses);
 if ($hasStorage) {
     VerifyFileStorage($cloud, $secondCloud, $sameNumberLanIds, $hasStorageBridge, $addresses);
 }
 VerifySecurityGroups($secondCloud, $memberNic);
+VerifyAudits($secondCloud, $memberNic, $hasStorage);

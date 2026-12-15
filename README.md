@@ -18,6 +18,16 @@ Open **Configuration Management → Cloud infrastructure**. The dashboard gives 
 - **Follow a certificate renewal.** An issued certificate shows its common name, validity dates and serial number. Open its issuance configuration to see the certificate provider and its issued certificates. Uploaded certificates can stand on their own.
 - **Document a database from service to schema.** A **Cloud database service** brings the engine, LAN and endpoint together. Follow **Software → DB Server → DB schemas** to find the logical databases your team documents on that service.
 
+## Review your cloud inventory
+
+Open **Data administration → Audit → Cloud inventory**. Click a finding count to see the records and the next check.
+
+- **Lifecycle** separates expired certificates from renewals due within 7 or 30 days. Run the audit again to refresh the deadlines, even between imports.
+- **Usage** highlights detached disks, empty load balancer destinations, VPN gateways without connections and, with Storage installed, NAS clusters without shares. Confirm current use and inventory coverage before removing resources.
+- **Access** highlights firewall rules allowing SSH or Remote Desktop from any source. Check effective reachability and approved exceptions with the network owner.
+
+iTop Setup adds these checks automatically, including new rules in later releases. Keep the shipped names and queries intact. You can assign a contact and adapt the guidance and thresholds locally.
+
 ## Installation
 
 1. Download the [release ZIP](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/releases). Copy its outer `br-cloud-datamodel/` directory, including `extension.xml` and the module directories, into `<itop>/extensions/`.
