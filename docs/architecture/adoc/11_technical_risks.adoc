@@ -34,3 +34,14 @@ endif::arc42help[]
 . *A boot image identifies the initial OS.* A reinstalled guest may differ. Native first-fill policies apply to family and version separately. If a user already supplied a family, an empty version can receive a value from a different family. Review the pair on the VM.
 . *Some provider changes cannot clear a populated scalar through native synchronization.* This matters when an optional NAT port or load balancer setting ceases to apply. See <<synchro-nullable-values,the central omission and clearing rule>>.
 . *Configured backups do not establish recoverability.* A database retention setting describes the cluster configuration. A volume's backup unit records its provisioning reference. Neither proves that a backup ran or can be restored. See <<database-backup-settings,managed database backup settings>> and <<cloud-backup-unit,backup units>>.
+
+[[collector-diagnostics-risk]]
+=== Confidential information in Collector Base diagnostics
+
+The IONOS collector filters its own warnings and failures before handing them to the Base. It keeps the source, phase, affected resource or region, failure reason and available transport status. A failed prerequisite still blocks its dependants. Independent sources continue, and the final failure summary uses the filtered messages. The collector also masks private settings in the merged configuration dump, including nested S3 keys. Authentication uses the original values.
+
+*Residual risk.* Combodo Data Collector Base 1.5.1 can log an HTTP response body on an error, even below debug level. It can also log detailed import output, account details and target messages. Its logger sends its own messages directly to each enabled destination. Filtering console output cannot protect those separate copies. An iTop error page may echo submitted values, credentials or customer data. An EventIssue can therefore expose that information to readers of the target instance and to downstream exports.
+
+Both remote logging settings default to `-1`. The Base entry point reads `eventissue_log_level` from XML or the command line. The distributed XML also lists `syslog_log_level`, but the 1.5.1 entry point leaves the internal syslog level disabled. If a deployment activates that sink, the same exposure applies. The collector preserves the operator's logging choices.
+
+Keep forwarding disabled unless required. Before enabling it, restrict access to the destination and exports, set appropriate retention and test the actual destination with synthetic failures. Protect local logs and debug files as well. If a credential is exposed, restrict access to the affected records and rotate the credential. Review these paths when updating the Base. See link:{collector-src}/collectors/src/Diagnostics.php[Collector diagnostics] and https://github.com/Combodo/itop-data-collector-base/blob/1.5.1/core/utils.class.inc.php[Base logger].

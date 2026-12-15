@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:Cloud/Attribute:ip_objects_list' => 'IP-Blöcke und Subnetze',
     'Class:Cloud/Attribute:ip_objects_list+' => 'TeemIP-Blöcke und -Subnetze dieser Cloud.',

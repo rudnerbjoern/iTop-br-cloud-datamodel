@@ -1,0 +1,8 @@
+<?php
+
+// Both CLI dictionary readers define Dict in isolation. Model code uses iTop's lookup methods.
+/**
+ * @method static string S(string $sKey)
+ * @method static string Format(string $sKey, mixed ...$args)
+ */
+class Dict {}

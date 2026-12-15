@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 Dict::Add('EN US', 'English', 'English', [
     // Cloud infrastructure dashboard.
     'Menu:CloudInfrastructure' => 'Cloud infrastructure',

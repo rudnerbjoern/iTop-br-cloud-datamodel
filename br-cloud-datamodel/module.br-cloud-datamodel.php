@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 SetupWebPage::AddModule(__FILE__, 'br-cloud-datamodel/0.4.0', [
     'label' => 'Cloud data model',
     'category' => 'business',

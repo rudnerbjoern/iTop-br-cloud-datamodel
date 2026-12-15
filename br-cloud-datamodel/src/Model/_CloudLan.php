@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -41,7 +43,8 @@ class _CloudLan extends CloudNetworkResource
             return;
         }
         $search = DBObjectSearch::FromOQL(
-            'SELECT CloudManagedLoadBalancer WHERE cloud_id != :cloud AND (listener_lan_id = :lan OR backend_lan_id = :lan)'
+            'SELECT CloudManagedLoadBalancer WHERE cloud_id != :cloud'
+            .' AND (listener_lan_id = :lan OR backend_lan_id = :lan)'
         );
         $search->AllowAllData();
         $balancers = new DBObjectSet($search, [], ['cloud' => $this->Get('cloud_id'), 'lan' => $this->GetKey()]);

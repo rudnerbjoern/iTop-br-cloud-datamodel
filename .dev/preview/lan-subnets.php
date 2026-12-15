@@ -12,32 +12,34 @@ declare(strict_types=1);
 require '/var/www/html/approot.inc.php';
 require_once APPROOT.'application/startup.inc.php';
 
-if (PHP_SAPI !== 'cli' || MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud_preview'
-    || MetaModel::GetConfig()->Get('app_root_url') !== 'http://localhost:8081/') {
+if (
+    PHP_SAPI !== 'cli' || MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud_preview'
+    || MetaModel::GetConfig()->Get('app_root_url') !== 'http://localhost:8081/'
+) {
     throw new RuntimeException('Unexpected preview installation.');
 }
 
 /**
  * Fetch the single existing preview fixture selected by an OQL query.
  *
- * @param string $query OQL selecting the expected fixture.
+ * @param string $sQuery OQL selecting the expected fixture.
  * @return DBObject The matching persistent object.
  * @throws RuntimeException If the query selects zero or multiple objects.
  * @throws OQLException If iTop cannot parse the query.
  */
-function subnetPreviewObject(string $query): DBObject
+function SubnetPreviewObject(string $sQuery): DBObject
 {
-    $set = new DBObjectSet(DBObjectSearch::FromOQL($query));
+    $set = new DBObjectSet(DBObjectSearch::FromOQL($sQuery));
     if ($set->Count() !== 1) {
         throw new RuntimeException('Expected exactly one Frankfurt transit fixture object.');
     }
     return $set->Fetch();
 }
 
-$lan = subnetPreviewObject("SELECT CloudLan AS l JOIN Cloud AS c ON l.cloud_id = c.id"
+$lan = SubnetPreviewObject("SELECT CloudLan AS l JOIN Cloud AS c ON l.cloud_id = c.id"
     ." JOIN Organization AS o ON c.org_id = o.id WHERE o.code = 'CLOUD-DEMO'"
     ." AND c.provider_resource_id = '99464394-900c-461e-ad4c-3dc5804b4412' AND l.provider_resource_id = '7'");
-$subnet = subnetPreviewObject("SELECT IPv4Subnet AS s JOIN Organization AS o ON s.org_id = o.id"
+$subnet = SubnetPreviewObject("SELECT IPv4Subnet AS s JOIN Organization AS o ON s.org_id = o.id"
     ." WHERE o.code = 'CLOUD-DEMO' AND s.name = 'Demo NAT transit subnet'");
 $pair = ['cloudlan_id' => $lan->GetKey(), 'ipsubnet_id' => $subnet->GetKey()];
 $links = new DBObjectSet(DBObjectSearch::FromOQL('SELECT lnkCloudLanToIPSubnet'

@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 namespace BR\Cloud\Datamodel\Model;
 
 use Combodo\iTop\Service\Events\EventData;
@@ -40,7 +42,8 @@ class _CloudNatGatewayPublicAddress extends cmdbAbstractObject
         if ($this->IsNew() || (int) $this->Get('nat_gateway_id') === (int) $this->GetOriginal('nat_gateway_id')) {
             return;
         }
-        $rules = new DBObjectSet(DBObjectSearch::FromOQL('SELECT CloudNatGatewayRule WHERE public_address_id = :id'), [], ['id' => $this->GetKey()]);
+        $search = DBObjectSearch::FromOQL('SELECT CloudNatGatewayRule WHERE public_address_id = :id');
+        $rules = new DBObjectSet($search, [], ['id' => $this->GetKey()]);
         if ($rules->Count() > 0) {
             $this->AddCheckIssue(Dict::S('Class:CloudNatGatewayPublicAddress/Check:GatewayInUse'));
         }

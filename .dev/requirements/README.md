@@ -1,5 +1,7 @@
 # Requirements
 
+The [architecture chapters](../../docs/architecture/README.md) describe the shared model. The [test suites](../tests/README.md) verify the four module registrations, optional dependencies, Configuration rights, English, German and French dictionaries, and the installed relationships.
+
 - The Cloud base module extends iTop 3.3 Virtualization and Container Management. Clouds, LANs and NAT gateways carry the provider's own resource identifiers.
 - The optional TeemIP bridge links a Cloud to existing IP blocks and subnets when the Cloud base and TeemIP IP Management are selected.
 
