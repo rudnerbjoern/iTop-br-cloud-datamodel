@@ -13,6 +13,15 @@ final class SetupWebPage
     }
 }
 
+abstract class ModuleInstallerAPI
+{
+    abstract public static function AfterDataLoad(
+        Config $oConfiguration,
+        mixed $PreviousVersion,
+        mixed $CurrentVersion
+    ): void;
+}
+
 final class Dict
 {
     public static array $aLanguages = [];

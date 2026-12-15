@@ -13,6 +13,8 @@
     "import": ["@cspell/dict-de-de/cspell-ext.json"],
     "words": [
         "adoc",
+        "ISNULL",
+        "modulediscovery",
         "applicationloadbalancers",
         "applicationsolution",
         "approot",
@@ -147,15 +149,22 @@
     "dictionaries": ["php", "softwareTerms", "git", "docker", "npm"],
     "overrides": [
         {
-            "filename": ["**/de.dict.*.php", ".cspell.jsonc"],
+            "filename": ["**/de.dict.*.php", "br-cloud-datamodel{,-storage}/module.*.php", ".cspell.jsonc"],
             "words": [
+                "inventarumfang", "remotedesktop",
                 "anbindungsmodus", "blockvolume", "blockvolumes", "clientverbindungen", "eigentümertyp", "firewallregel",
                 "firewallregeln", "hostadresse", "lans", "replikatsatz", "umleitungsziel", "verkehrsselektoren"
             ]
         },
         {
-            "filename": ["**/fr.dict.*.php", ".cspell.jsonc"],
+            "filename": ["**/fr.dict.*.php", "br-cloud-datamodel{,-storage}/module.*.php", ".cspell.jsonc"],
             "words": [
+                "accès", "administratifs", "affectés", "approuvées", "aucun", "aucune", "autorise",
+                "besoin", "calendrier", "complète", "confirmer", "coût", "couverture", "depuis", "dernière",
+                "déploiement", "déployé", "entrantes", "expirant", "expiré", "groupe", "inventaire", "liée",
+                "l’accessibilité", "membres", "planifier", "prouve", "prévoir", "prévus", "recensé",
+                "remplaçant", "requis", "responsable", "reste", "serveurs", "toujours", "toute",
+                "transferts", "vérifier",
                 "activé", "adresse", "adresses", "affectée", "algorithme", "alternatifs",
                 "aléatoire", "appartenance", "appartenir", "applicatif", "associe", "associé",
                 "associée", "associés", "attribué", "attribuée", "automatique", "autorisées",
@@ -196,7 +205,7 @@
         },
         {"filename": "**/*.php.fixture", "languageId": "php"},
         {"filename": "**/pre-commit", "languageId": "shellscript"},
-        {"filename": "**/de.dict.*.php", "language": "en-US,en-GB,de-DE"},
+        {"filename": ["**/de.dict.*.php", "br-cloud-datamodel{,-storage}/module.*.php"], "language": "en-US,en-GB,de-DE", "words": ["itop"]},
         // Literal printf conversion alphabet in the dictionary registration check.
         {"filename": [".dev/tests/handbook/check-dictionaries.php", ".cspell.jsonc"], "ignoreRegExpList": ["bcdeEfFgGhHosuxX"]}
     ]

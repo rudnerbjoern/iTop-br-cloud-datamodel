@@ -364,3 +364,71 @@ https://github.com/TeemIP/teemip-core-ip-mgmt/blob/3.3.1/teemip-ip-mgmt/src/Mode
 Follow the https://github.com/Combodo/itop-data-collector-vsphere[Combodo vSphere collector] for interface addresses. On Bare, the interface source writes the first IPv4 host from the observed NIC list to the native `ipaddress` field. An explicitly empty list clears that field. An unavailable list preserves its previous value. With TeemIP, the host sources synchronize the addresses and the link sources synchronize the interface/address pairs. The inherited `ip_list` displays those pairs. Provider prefixes and unresolved hosts remain available in the inventory report. Assigning an address to a NIC does not establish that it is the VM's management address.
 
 For each NIC/IP link, iTop owns foreign-key resolution. Collector-side lookup of numeric endpoint IDs is prohibited. The <<native-nic-link-reconciliation,mandatory mapping>> specifies the values for both external keys. The link replica key combines the IONOS NIC UUID and the canonical IP address. A MAC change refreshes the same replica. iTop resolves the observed MAC and IP text separately for the two foreign keys.
+
+[[cloud-inventory-audits]]
+=== Cloud inventory audits
+
+The native *Cloud inventory* audit domain groups the cloud checks in Data administration.
+A single <<cloud-class-icon-design,cloud icon>> with a checklist identifies its tile.
+Every installation of the neutral module supplies the common checks. Storage supplies the NAS check when installed.
+Bare and TeemIP use the same audit definitions and inventory relationships.
+Neither the collector nor a separate scheduled job runs the checks. An audit evaluates the CMDB in the user's context when requested.
+
+==== Presentation and scope
+
+Name categories *Cloud - Topic - Objects* so that they also group together in the full report.
+Use a short, distinctive rule name that describes the finding. Keep ticket IDs and severity labels out of the name.
+Use the category description to explain the population, the rule description to state the condition and next action above the results, and the correction process for further guidance.
+Leave the contact for local assignment. Selecting a positive error count opens the standard list of the objects below. The native report also offers CSV export.
+
+[cols="1,2,4",options="header"]
+|===
+|Topic |Object opened |Finding
+|Lifecycle |Production certificate |Expired at or before the audit time, due within the next seven days, or due after seven and within thirty days. These intervals are disjoint. Expiry leaves the CI status unchanged. See <<cloud-certificates,certificate identity>>.
+|Usage |Production block volume |No VM attachment.
+|Usage |Production classic load balancer |No member interface.
+|Usage |NLB forwarding rule |No target on a rule of a non-obsolete balancer.
+|Usage |ALB forward action |An action on a production balancer references a group with no members. Redirects and static responses are excluded.
+|Usage |IPsec or WireGuard gateway |Two separate categories flag non-obsolete gateways without tunnels or peers respectively.
+|Usage |Production Cloud NAS |No exported file system.
+|Access |Ingress firewall rule |One check each for SSH (TCP 22) and Remote Desktop (TCP 3389). Include direct NIC rules and security groups assigned to an interface or VM. Exclude obsolete VMs and groups.
+|===
+
+An access finding requires an unrestricted IP source and no source MAC restriction.
+Empty source IP and the IPv4 and IPv6 zero prefixes denote unrestricted sources.
+Match all protocols, TCP with both port bounds absent, or an inclusive TCP range containing the service port.
+Inspect the actual network path, active firewall policy and authorized exceptions before concluding that a service is reachable.
+The rule has two possible owners and no direct organization key. The scope selects visible owners through their relationships. A report organization selector cannot replace access control on those owners.
+
+A usage finding calls for checking provider inventory, synchronization coverage, the expiry interval and actual use with the resource owner.
+An empty list does not prove that a service is idle. NLBs and VPN gateways can outlive their provider records in the CMDB.
+
+Each category uses one OQL population in `definition_set`. Each rule selects findings of the same class with `valid_flag` set to `false`.
+iTop intersects the results with the population. A firewall rule matching both services counts once in the category total.
+The overall report adds category counts. Empty populations show 100% without testing any objects.
+The initial error tolerances are 0 and 25 percent. Green indicates no findings, orange up to 25 percent affected, red more than 25 percent.
+These colors describe the proportion of objects affected. Use the certificate windows to determine urgency.
+
+==== Adding checks during setup
+
+Each module version may have its own installation block in `AfterDataLoad()`. Releases without setup work need no block.
+Use independent `if` statements in ascending version order, following the https://github.com/rudnerbjoern/iTop-br-lifecycle/blob/main/br-lifecycle/module.br-lifecycle.php[Lifecycle installer] pattern.
+Compare each block version against the same installed version (`$sPreviousVersion`) and target version (`$sCurrentVersion`) throughout the run.
+
+* On first installation, run all blocks up to and including the target version.
+* On upgrade, run every block newer than the installed version and no newer than the target version, exactly once, oldest first. Never use `elseif` or exit the hook after the first matching block.
+* A setup at the same version, a downgrade or a compile-only preview refresh leaves the catalog untouched.
+
+For example, if blocks exist for `0.4.0`, `0.5.0`, `0.7.0` and `0.8.0`, an upgrade from `0.4.0` to `0.7.0` must run `0.5.0` followed by `0.7.0`. Version `0.6.0` needs no placeholder.
+
+Each module declares its installer directly in its registration file. The iTop module reader expects the registration at the top level, so the installer classes use a global BR prefix.
+Each installer extends `ModuleInstallerAPI` directly and checks its own version. The base module creates the Cloud inventory domain and its categories. Storage finds that domain by name in iTop and adds only its NAS category and rules.
+Both installers log the installation or upgrade and each successful creation or link through `SetupLog::Info`.
+The catalog requires no separate selection, sample data or provider credentials.
+
+. Keep the original audits in the `0.4.0` block. Put new rules in the block for the release that introduces them. Keep version checks out of individual rule definitions.
+. Supply English, German and French text and one common query. Setup uses the installation language. Leave existing queries, names, categories and deletions under local control.
+. Link newly created categories to the Cloud inventory domain. Leave previously delivered categories and links under local control.
+. Check that an upgrade across several releases installs each new rule once and preserves local changes to earlier rules.
+
+https://www.itophub.io/wiki/page?id=3_3_0:admin:audit[Audit administration] · https://www.itophub.io/wiki/page?id=3_3_0:user:audits[Audit report] · https://github.com/Combodo/iTop/blob/3.3.0/pages/audit.php[Native report implementation]
