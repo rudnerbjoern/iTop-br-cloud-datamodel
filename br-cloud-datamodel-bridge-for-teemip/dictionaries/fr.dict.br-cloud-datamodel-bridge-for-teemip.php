@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 Dict::Add('FR FR', 'French', 'Français', [
     'Class:Cloud/Attribute:ip_objects_list' => 'Blocs IP et sous-réseaux',
     'Class:Cloud/Attribute:ip_objects_list+' => 'Blocs et sous-réseaux TeemIP associés à ce nuage.',

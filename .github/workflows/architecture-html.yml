@@ -27,11 +27,12 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26.15.0'
 
       - name: Render both HTML editions
         run: |
-          npm ci --ignore-scripts --cache .tmp/npm-cache
+          npm install --global --ignore-scripts --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
           npm run docs:architecture -- "$RUNNER_TEMP/architecture-html"
 
       - name: Upload architecture HTML

@@ -1,0 +1,54 @@
+<?php
+
+// Static analysis only. The installed model supplies these classes at runtime.
+namespace Combodo\iTop\Service\Events {
+    class EventData {}
+}
+
+namespace {
+    abstract class cmdbAbstractObject
+    {
+        public function Get(string $sAttribute): mixed {}
+        public function GetOriginal(string $sAttribute): mixed {}
+        public function GetKey(): int|string {}
+        public function IsNew(): bool {}
+        public function AddCheckIssue(string $sMessage): void {}
+
+        /** @return array<string, mixed> */
+        public function ToArgsForQuery(): array {}
+    }
+
+    abstract class CloudNetworkResource extends cmdbAbstractObject {}
+    abstract class CloudWireGuardPeer extends \BR\Cloud\Datamodel\Model\_CloudVpnConnection {}
+    class OQLException extends \Exception {}
+    class CoreException extends \Exception {}
+    abstract class NAS extends cmdbAbstractObject {}
+
+    class MetaModel
+    {
+        public static function GetObject(string $sClass, int|string $iId, bool $bMustExist, bool $bAllowAll): ?cmdbAbstractObject {}
+        public static function GetAttributeDef(string $sClass, string $sAttribute): AttributeDefinition {}
+    }
+
+    class AttributeDefinition
+    {
+        public function GetLabel(): string {}
+        public function GetAllowedValuesAsFilter(): DBObjectSearch {}
+    }
+
+    class DBObjectSearch
+    {
+        public static function FromOQL(string $sQuery): self {}
+        public function AddCondition(string $sCode, mixed $value, string $sOperator): void {}
+        public function AllowAllData(): void {}
+    }
+
+    class DBObjectSet
+    {
+        /** @param array<string, bool> $aOrder
+         *  @param array<string, mixed> $aArgs
+         */
+        public function __construct(DBObjectSearch $oSearch, array $aOrder, array $aArgs) {}
+        public function Count(): int {}
+    }
+}

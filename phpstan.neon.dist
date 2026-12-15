@@ -1,0 +1,19 @@
+parameters:
+    level: 8
+    phpVersion: 80300
+    excludePaths:
+        - .dev/architecture-handbook/*
+    paths:
+        - .dev/tests/handbook/ExtensionStandard
+        - .dev/tests/handbook/check-dictionaries.php
+        - br-cloud-datamodel
+        - br-cloud-datamodel-bridge-for-teemip
+        - br-cloud-datamodel-storage
+        - br-cloud-datamodel-storage-bridge-for-teemip
+    stubFiles:
+        - .dev/tests/support/dict.stub
+    scanFiles:
+        - .dev/tests/support/module-capture.php
+        - .dev/tests/support/itop-model.stub
+    scanDirectories:
+        - vendor/squizlabs/php_codesniffer/src

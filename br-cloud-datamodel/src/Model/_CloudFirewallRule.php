@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 namespace BR\Cloud\Datamodel\Model;
 
 use cmdbAbstractObject;

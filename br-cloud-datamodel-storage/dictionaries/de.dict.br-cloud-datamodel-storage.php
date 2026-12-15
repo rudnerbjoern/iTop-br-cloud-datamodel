@@ -7,6 +7,8 @@
  * @license     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
 
+declare(strict_types=1);
+
 Dict::Add('DE DE', 'German', 'Deutsch', [
     'Class:Cloud/Attribute:cloud_nas_list' => 'Cloud-NAS',
     'Class:Cloud/Attribute:cloud_nas_list+' => 'NAS-Cluster in diesem virtuellen Rechenzentrum.',

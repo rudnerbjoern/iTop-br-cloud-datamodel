@@ -27,3 +27,7 @@ Open **Configuration Management → Cloud infrastructure**. The dashboard gives 
 The cloud classes use iTop's **Configuration** rights group and existing organization permissions.
 
 **Using IONOS?** Add provider details to these same records, then populate them from your account. [IONOS data model](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-datamodel) · [IONOS collector](https://github.com/rudnerbjoern/iTop-br-ionos-cloud-collector)
+
+## Project resources
+
+See the [shared architecture](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/tree/main/docs/architecture) for the model and its relationships. Contributors can follow the [local checks and acceptance instructions](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/.dev/tests/README.md). The release ZIP includes the four modules, the descriptor, this guide and the licence. Verify its SHA-256 checksum before installation.

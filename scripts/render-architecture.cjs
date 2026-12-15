@@ -1,7 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const asciidoctor = require('@asciidoctor/core')();
-const warningSeverity = 2; // Asciidoctor uses Ruby Logger severity levels.
+const { convertFile, LoggerManager, Severity } = require('@asciidoctor/core');
 
 const root = path.resolve(__dirname, '..');
 const source = path.join(root, 'docs', 'architecture');
@@ -17,23 +16,31 @@ const editions = [
     ['cloud-inventory-with-help.html', { arc42help: '' }],
 ];
 
-const files = editions.map(([name, attributes]) => {
-    const html = asciidoctor.convertFile(entry, {
-        safe: 'safe',
-        base_dir: source,
-        standalone: true,
-        to_file: false,
-        attributes: { 'data-uri': '', ...attributes },
-    });
-    if (asciidoctor.LoggerManager.getLogger().getMaxSeverity() >= warningSeverity) {
-        throw new Error(`Cannot publish ${name}. See the Asciidoctor diagnostics above.`);
+async function renderEditions() {
+    const files = [];
+    for (const [name, attributes] of editions) {
+        const html = await convertFile(entry, {
+            safe: 'safe',
+            base_dir: source,
+            standalone: true,
+            to_file: false,
+            attributes: { 'data-uri': '', ...attributes },
+        });
+        if (LoggerManager.getLogger().getMaxSeverity() >= Severity.WARN) {
+            throw new Error(`Cannot publish ${name}. See the Asciidoctor diagnostics above.`);
+        }
+        files.push([name, html]);
     }
-    return [name, html];
-});
 
-fs.mkdirSync(output, { recursive: true });
-for (const [name, html] of files) {
-    const target = path.join(output, name);
-    fs.writeFileSync(target, html);
-    console.log(target);
+    fs.mkdirSync(output, { recursive: true });
+    for (const [name, html] of files) {
+        const target = path.join(output, name);
+        fs.writeFileSync(target, html);
+        console.log(target);
+    }
 }
+
+renderEditions().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});
