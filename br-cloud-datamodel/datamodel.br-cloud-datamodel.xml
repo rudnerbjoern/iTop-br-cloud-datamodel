@@ -4900,8 +4900,8 @@
         <class id="CloudNetworkLoadBalancerForwardingRule" _delta="define">
             <parent>cmdbAbstractObject</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerForwardingRule</name>
-                <file>src/Model/_CloudLoadBalancerForwardingRule.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerForwardingRule</name>
+                <file>src/Model/_CloudNetworkLoadBalancerForwardingRule.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
@@ -5162,8 +5162,8 @@
         <class id="CloudNetworkLoadBalancerRuleTarget" _delta="define">
             <parent>cmdbAbstractObject</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerTarget</name>
-                <file>src/Model/_CloudLoadBalancerTarget.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudNetworkLoadBalancerRuleTarget</name>
+                <file>src/Model/_CloudNetworkLoadBalancerRuleTarget.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
@@ -5481,8 +5481,8 @@
         <class id="CloudApplicationLoadBalancerForwardingRule" _delta="define">
             <parent>cmdbAbstractObject</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerForwardingRule</name>
-                <file>src/Model/_CloudLoadBalancerForwardingRule.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudApplicationLoadBalancerForwardingRule</name>
+                <file>src/Model/_CloudApplicationLoadBalancerForwardingRule.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>
@@ -6245,8 +6245,8 @@
         <class id="CloudLoadBalancerTargetGroupMember" _delta="define">
             <parent>cmdbAbstractObject</parent>
             <php_parent>
-                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerTarget</name>
-                <file>src/Model/_CloudLoadBalancerTarget.php</file>
+                <name>BR\Cloud\Datamodel\Model\_CloudLoadBalancerTargetGroupMember</name>
+                <file>src/Model/_CloudLoadBalancerTargetGroupMember.php</file>
             </php_parent>
             <properties>
                 <category>bizmodel,searchable,configmgmt</category>

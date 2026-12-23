@@ -2,7 +2,7 @@
 
 A change is planned on a private LAN. Which gateways use it? Does a database depend on it? Which virtual machines will you need to check? With the **Cloud data model**, you can start at that LAN in iTop and follow the connections to the systems your team looks after.
 
-![Example inventory relationships. An application LAN connects a managed database and a NAT gateway.](docs/images/cloud-infrastructure.svg)
+![Example inventory relationships. An application LAN connects a managed database and a NAT gateway.](br-cloud-datamodel/images/cloud-infrastructure.svg)
 
 [Explore the inventory](#explore-the-inventory) · [Install for iTop 3.3](#installation) · [Download the extension](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/releases)
 
@@ -40,4 +40,25 @@ The cloud classes use iTop's **Configuration** rights group and existing organiz
 
 ## Project resources
 
-See the [shared architecture](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/tree/main/docs/architecture) for the model and its relationships. Contributors can follow the [local checks and acceptance instructions](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/.dev/tests/README.md). The release ZIP includes the four modules, the descriptor, this guide and the licence. Verify its SHA-256 checksum before installation.
+See the [shared architecture](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/tree/main/docs/architecture) for the model and its relationships. Contributors can follow the [local checks and acceptance instructions](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/.dev/tests/README.md). The release ZIP includes the four modules, the descriptor, this guide and the licence. Verify its SHA-256 checksum before installation. The separate CycloneDX 1.7 file identifies the release commit and the SHA-256 hash of that ZIP.
+
+## Development and troubleshooting
+
+The core module defines the shared Cloud classes. The storage module adds Cloud NAS. Each has a TeemIP bridge that selects native IP objects when the matching dependencies are present. The bundle needs no provider credentials or connection settings.
+
+Use PHP 8.3 and the [verification instructions](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/.dev/tests/README.md) to prepare the local schemas and tools. Install the locked dependencies with `composer install` and `npm ci`. Run `composer test` for the coding rules, native contracts and unit tests. Run installed-model checks only in the isolated environment described in those instructions.
+
+If a class or field is missing, check the installed modules in iTop and the setup log for unmet dependencies. For a failed write, check the selected Cloud, organization and linked addresses. Debug the matching handler under the module's `src/Model/` directory in a development installation. Remove customer data and credentials from diagnostic examples.
+
+Follow the [release preparation instructions](https://github.com/rudnerbjoern/iTop-br-cloud-datamodel/blob/main/scripts/README.md) for versioning and packaging. The project is distributed under the [GNU General Public License, version 3](LICENSE).
+
+## Local software bill of materials
+
+Run `composer sbom` from the checkout to generate `.tmp/sbom/<extension-id>-<version>.cdx.json`.
+The command scans the unpacked ZIP built from `HEAD` with the local Git export rules.
+It leaves the installable ZIP unchanged. External iTop requirements are listed separately from shipped modules.
+Minimum versions describe compatibility. The installed versions of external modules remain unknown.
+
+Use PHP 8.3, Composer, Bash (Git Bash on Windows), Git, curl, sha256sum, tar and unzip on x86-64 Windows or Linux.
+The first run downloads pinned Syft and CycloneDX CLI releases from GitHub to `.tmp/sbom-tools/`.
+Subsequent runs verify the cached files and can work offline. Run `composer test:sbom` for the local regression checks.

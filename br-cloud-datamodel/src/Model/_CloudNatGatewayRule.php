@@ -25,6 +25,8 @@ use MetaModel;
  *
  * Notes:
  *  - ICMP rules must leave both destination port bounds unset.
+ *
+ * @since 0.4.0
  */
 class _CloudNatGatewayRule extends cmdbAbstractObject
 {
@@ -37,7 +39,7 @@ class _CloudNatGatewayRule extends cmdbAbstractObject
      * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
      * @return void
      */
-    public function CheckNatRule(EventData $event)
+    public function CheckNatRule(EventData $event): void
     {
         foreach (['source_cidr', 'destination_cidr'] as $field) {
             $cidr = (string) $this->Get($field);

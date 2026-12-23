@@ -3,9 +3,18 @@ parameters:
     phpVersion: 80300
     excludePaths:
         - .dev/architecture-handbook/*
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+        checkedExceptionClasses:
+            - CoreException
+            - OQLException
+            - JsonException
+            - RuntimeException
     paths:
-        - .dev/tests/handbook/ExtensionStandard
-        - .dev/tests/handbook/check-dictionaries.php
+        - .dev/tests
+        - .dev/preview
+        - scripts
         - br-cloud-datamodel
         - br-cloud-datamodel-bridge-for-teemip
         - br-cloud-datamodel-storage
@@ -13,6 +22,7 @@ parameters:
     stubFiles:
         - .dev/tests/support/dict.stub
     scanFiles:
+        - .dev/tests/support/presentation.stub
         - .dev/tests/support/module-capture.php
         - .dev/tests/support/itop-model.stub
     scanDirectories:

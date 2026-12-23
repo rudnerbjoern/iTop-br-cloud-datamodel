@@ -23,3 +23,6 @@ LICENSE text
 *.zip binary
 *.gz binary
 *.tar binary
+
+# Keep empty directory placeholders out of distribution archives.
+**/.gitkeep export-ignore

@@ -9,8 +9,9 @@
 
 declare(strict_types=1);
 
-require '/var/www/html/approot.inc.php';
-require_once APPROOT.'application/startup.inc.php';
+$root = realpath('/var/www/html') ?: throw new RuntimeException('Missing preview application.');
+require $root.'/approot.inc.php';
+require_once $root.'/application/startup.inc.php';
 
 if (
     PHP_SAPI !== 'cli' || MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud_preview'
@@ -33,7 +34,7 @@ function SubnetPreviewObject(string $sQuery): DBObject
     if ($set->Count() !== 1) {
         throw new RuntimeException('Expected exactly one Frankfurt transit fixture object.');
     }
-    return $set->Fetch();
+    return $set->Fetch() ?: throw new RuntimeException('Cannot load the selected subnet object.');
 }
 
 $lan = SubnetPreviewObject("SELECT CloudLan AS l JOIN Cloud AS c ON l.cloud_id = c.id"

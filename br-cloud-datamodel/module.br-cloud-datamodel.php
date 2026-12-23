@@ -30,7 +30,11 @@ SetupWebPage::AddModule(__FILE__, 'br-cloud-datamodel/0.4.0', [
 ]);
 
 // Metadata readers can load this file without the iTop setup API.
-if (class_exists(ModuleInstallerAPI::class) && !class_exists(BRCloudAuditInstaller::class, false)) {
+if (
+    class_exists(ModuleInstallerAPI::class)
+    && in_array('AfterDataLoad', get_class_methods(ModuleInstallerAPI::class), true)
+    && !class_exists(BRCloudAuditInstaller::class, false)
+) {
     /**
      * Install cloud audits in the native iTop catalog.
      *
@@ -44,6 +48,8 @@ if (class_exists(ModuleInstallerAPI::class) && !class_exists(BRCloudAuditInstall
      * @phpstan-type Text array{string, string, string}
      * @phpstan-type Rule array{name: Text, query: string, description: Text, process: Text}
      * @phpstan-type Category array{name: Text, description: Text, scope: string, rules: list<Rule>}
+     *
+     * @since 0.4.0
      */
     final class BRCloudAuditInstaller extends ModuleInstallerAPI
     {

@@ -32,7 +32,11 @@ SetupWebPage::AddModule(__FILE__, 'br-cloud-datamodel-storage/0.4.0', [
 ]);
 
 // Metadata readers can load this file without the iTop setup API.
-if (class_exists(ModuleInstallerAPI::class) && !class_exists(BRCloudStorageAuditInstaller::class, false)) {
+if (
+    class_exists(ModuleInstallerAPI::class)
+    && in_array('AfterDataLoad', get_class_methods(ModuleInstallerAPI::class), true)
+    && !class_exists(BRCloudStorageAuditInstaller::class, false)
+) {
     /**
      * Install NAS audits in the existing Cloud inventory domain.
      *
@@ -46,6 +50,8 @@ if (class_exists(ModuleInstallerAPI::class) && !class_exists(BRCloudStorageAudit
      * @phpstan-type Text array{string, string, string}
      * @phpstan-type Rule array{name: Text, query: string, description: Text, process: Text}
      * @phpstan-type Category array{name: Text, description: Text, scope: string, rules: list<Rule>}
+     *
+     * @since 0.4.0
      */
     final class BRCloudStorageAuditInstaller extends ModuleInstallerAPI
     {

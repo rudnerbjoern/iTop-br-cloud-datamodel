@@ -24,8 +24,10 @@ use Dict;
  *
  * Notes:
  *  - Ports start at 1. Weights include zero and can reach 256.
+ *
+ * @since 0.4.0
  */
-class _CloudLoadBalancerTarget extends cmdbAbstractObject
+abstract class LoadBalancerTarget extends cmdbAbstractObject
 {
     /**
      * Check that the target port is 1 through 65535 and the traffic weight is 0 through 256.
@@ -35,7 +37,7 @@ class _CloudLoadBalancerTarget extends cmdbAbstractObject
      * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
      * @return void
      */
-    public function CheckTargetEndpoint(EventData $event)
+    public function CheckTargetEndpoint(EventData $event): void
     {
         $port = (int) $this->Get('port');
         $weight = (int) $this->Get('weight');
@@ -52,7 +54,7 @@ class _CloudLoadBalancerTarget extends cmdbAbstractObject
      * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
      * @return void
      */
-    public function CheckTargetLiteral(EventData $event)
+    public function CheckTargetLiteral(EventData $event): void
     {
         $address = (string) $this->Get('address');
         $packed = filter_var($address, FILTER_VALIDATE_IP) === false ? false : inet_pton($address);

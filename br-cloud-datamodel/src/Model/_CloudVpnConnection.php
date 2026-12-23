@@ -26,6 +26,8 @@ use MetaModel;
  *
  * Notes:
  *  - The gateway field declares the allowed protocol pairs in its native OQL filter.
+ *
+ * @since 0.4.0
  */
 class _CloudVpnConnection extends cmdbAbstractObject
 {

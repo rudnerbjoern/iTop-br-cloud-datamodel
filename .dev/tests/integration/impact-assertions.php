@@ -19,10 +19,15 @@ use RuntimeException;
  * Retrieve ordered link IDs. iTop can return the same key as a string or integer.
  *
  * @return list<string>
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function LinkedIds(DBObject $owner, string $sList, string $sColumn = 'id'): array
 {
-    return array_map('strval', $owner->Get($sList)->GetColumnAsArray($sColumn, false));
+    $links = $owner->Get($sList);
+    if (!$links instanceof \ormLinkSet) {
+        throw new RuntimeException("Expected $sList to be a linked set.");
+    }
+    return array_map('strval', $links->GetColumnAsArray($sColumn, false));
 }
 
 /**
@@ -56,7 +61,10 @@ function AssertImpactNeighbours(DBObject $source, bool $bDown, string $sClass, a
     }
 }
 
-/** Check both directions of a native impact edge between two concrete classes. */
+/**
+ * Check both directions of a native impact edge between two concrete classes.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function AssertDirectImpact(DBObject $parent, DBObject $child): void
 {
     AssertImpactNeighbours($parent, true, get_class($child), [$child]);

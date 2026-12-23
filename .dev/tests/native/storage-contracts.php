@@ -11,26 +11,30 @@ declare(strict_types=1);
 
 namespace BR\Cloud\Datamodel\Tests;
 
-use RuntimeException;
+use PHPUnit\Framework\Assert;
 use SimpleXMLElement;
 
-/** Verify NAS identity, data centre ownership, dashboard access and optional provider identifiers. */
+/**
+ * Verify NAS identity, data centre ownership, dashboard access and optional provider identifiers.
+ *
+ * @throws \PHPUnit\Framework\Exception If the test cannot verify the expected result.
+ */
 function VerifyStorageXml(SimpleXMLElement $storage): void
 {
-    $nas = $storage->xpath("classes/class[@id='CloudNAS' and parent='NAS']")[0] ?? null;
+    $nas = Nodes($storage, "classes/class[@id='CloudNAS' and parent='NAS']")[0] ?? null;
     if ($nas === null) {
-        throw new RuntimeException('Managed file storage must extend the native NAS class.');
+        Assert::fail('Managed file storage must extend the native NAS class.');
     }
     AssertIdentity($nas, ['cloud_id', 'provider_resource_id']);
     foreach (['details', 'search', 'default_search', 'list'] as $view) {
-        if (!$nas->xpath("presentation/$view//item[@id='cloud_id']")) {
-            throw new RuntimeException("The owning Cloud must be visible in the CloudNAS $view.");
+        if (!Nodes($nas, "presentation/$view//item[@id='cloud_id']")) {
+            Assert::fail("The owning Cloud must be visible in the CloudNAS $view.");
         }
     }
     foreach (['NAS', 'NASFileSystem'] as $class) {
-        $id = $storage->xpath("classes/class[@id='$class']/fields/field[@id='provider_resource_id' and is_null_allowed='true']")[0] ?? null;
+        $id = Nodes($storage, "classes/class[@id='$class']/fields/field[@id='provider_resource_id' and is_null_allowed='true']")[0] ?? null;
         if ($id === null || (string) $id->attributes('xsi', true)->type !== 'AttributeString') {
-            throw new RuntimeException("Native $class must retain an optional provider resource ID.");
+            Assert::fail("Native $class must retain an optional provider resource ID.");
         }
     }
     AssertDashboardBadge($storage, 'CloudNAS', 4, 20);

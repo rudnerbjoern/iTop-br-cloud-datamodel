@@ -106,16 +106,16 @@ function VerifyMergedPresentations(string $sProfile, array $aModules, bool $bWit
     echo "$sProfile: NIC form and VPN summaries passed.\n";
 }
 
-if (!isset($argv[2], $argv[3])) {
-    throw new RuntimeException('Usage: php .dev/tests/run.php Presentation <itop-web-root> <teemip-bundle-root>');
+if (!isset($argv[1], $argv[2])) {
+    throw new RuntimeException('Usage: php .dev/tests/presentation/presentation-merge.php <itop-web-root> <teemip-bundle-root>');
 }
-$web = realpath($argv[2]);
-$teemip = realpath($argv[3]);
+$web = realpath($argv[1]);
+$teemip = realpath($argv[2]);
 if ($web === false || !is_file($web.'/approot.inc.php') || $teemip === false) {
     throw new RuntimeException('Supply the iTop web root and the unpacked TeemIP bundle root.');
 }
 require_once $web.'/approot.inc.php';
-require_once APPROOT.'setup/modelfactory.class.inc.php';
+require_once $web.'/setup/modelfactory.class.inc.php';
 
 $root = dirname(__DIR__, 3);
 $native = $web.'/datamodels/2.x/itop-virtualization-mgmt';

@@ -18,7 +18,8 @@ use RuntimeException;
 /**
  * Create two VDCs with matching LAN numbers and verify Cloud and non-Cloud interfaces.
  *
- * @return array{0:\Cloud,1:list<int>,2:array<int,\LogicalInterface>,3:\VirtualMachine} Second Cloud, LAN IDs in Cloud order, interfaces keyed by LAN ID, and the VM on the non-Cloud host.
+ * @return array{0:\Cloud,1:array{int, int},2:array<int,\LogicalInterface>,3:\VirtualMachine} Second Cloud, LAN IDs in Cloud order, interfaces keyed by LAN ID, and the VM on the non-Cloud host.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function VerifyLanInterfaces(DBObject $cloud, string $sSharedNetworkId): array
 {
@@ -100,7 +101,12 @@ function VerifyLanInterfaces(DBObject $cloud, string $sSharedNetworkId): array
     return [$secondCloud, $sameNumberLanIds, $lanInterfaces, $vm];
 }
 
-/** Check both ends of a TeemIP subnet membership through its creation and removal. */
+/**
+ * Check both ends of a TeemIP subnet membership through its creation and removal.
+ * @param array{int, int} $aSameNumberLanIds
+ * @param non-empty-list<\IPSubnet> $aSubnets
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifyLanSubnets(array $aSameNumberLanIds, array $aSubnets): void
 {
     // Check the forward and reverse associations for both address families and two LANs that share their local ID.
@@ -133,7 +139,7 @@ function VerifyLanSubnets(array $aSameNumberLanIds, array $aSubnets): void
             /**
              * Read the key of a Cloud LAN in the subnet's upstream impacts graph.
              *
-             * @param \CloudLan $parent LAN linked to the subnet.
+             * @param DBObject $parent LAN linked to the subnet.
              * @return int|string Persistent LAN key as returned by iTop.
              */
             static fn ($parent) => $parent->GetKey(),

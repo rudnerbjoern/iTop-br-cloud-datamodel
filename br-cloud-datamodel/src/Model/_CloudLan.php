@@ -25,6 +25,8 @@ use Dict;
  *
  * Notes:
  *  - Both listener and backend LAN references participate in the check.
+ *
+ * @since 0.4.0
  */
 class _CloudLan extends CloudNetworkResource
 {
@@ -37,7 +39,7 @@ class _CloudLan extends CloudNetworkResource
      * @return void
      * @throws \OQLException If iTop cannot parse the dependent-object query.
      */
-    public function CheckLoadBalancerCloud(EventData $event)
+    public function CheckLoadBalancerCloud(EventData $event): void
     {
         if ($this->GetKey() <= 0 || (int) $this->GetOriginal('cloud_id') === (int) $this->Get('cloud_id')) {
             return;

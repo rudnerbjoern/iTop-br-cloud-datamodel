@@ -11,15 +11,19 @@ declare(strict_types=1);
 
 namespace BR\Cloud\Datamodel\Tests;
 
-use RuntimeException;
+use PHPUnit\Framework\Assert;
 use SimpleXMLElement;
 
-/** Verify cloud CI navigation, lifecycle, scoped identities and standard presentations. */
+/**
+ * Verify cloud CI navigation, lifecycle, scoped identities and standard presentations.
+ *
+ * @throws \PHPUnit\Framework\Exception If the test cannot verify the expected result.
+ */
 function VerifyCloudInventoryXml(SimpleXMLElement $base): void
 {
-    $menu = $base->xpath("menus/menu[@id='CloudInfrastructure' and parent='ConfigManagement']")[0] ?? null;
+    $menu = Nodes($base, "menus/menu[@id='CloudInfrastructure' and parent='ConfigManagement']")[0] ?? null;
     if ($menu === null || (float) $menu->rank !== 1.1) {
-        throw new RuntimeException('Cloud infrastructure must follow the native Configuration Management overview.');
+        Assert::fail('Cloud infrastructure must follow the native Configuration Management overview.');
     }
     $sections = [
         [10 => 'Cloud'],
@@ -37,27 +41,27 @@ function VerifyCloudInventoryXml(SimpleXMLElement $base): void
         }
     }
     foreach (['CloudCertificateProvider', 'CloudCertificateAutomation', 'CloudCertificate'] as $name) {
-        $certificateClass = $base->xpath("classes/class[@id='$name' and parent='FunctionalCI']")[0];
+        $certificateClass = Nodes($base, "classes/class[@id='$name' and parent='FunctionalCI']")[0];
         AssertIdentity($certificateClass, ['org_id', 'provider_id', 'provider_resource_id']);
     }
-    $gpu = $base->xpath("classes/class[@id='CloudGpu' and parent='FunctionalCI']")[0];
+    $gpu = Nodes($base, "classes/class[@id='CloudGpu' and parent='FunctionalCI']")[0];
     AssertIdentity($gpu, ['virtualmachine_id', 'provider_resource_id']);
-    $vm = $base->xpath("classes/class[@id='VirtualMachine']")[0];
+    $vm = Nodes($base, "classes/class[@id='VirtualMachine']")[0];
     if (
-        !$vm->xpath("fields/field[@id='cloud_gpus_list' and linked_class='CloudGpu' and ext_key_to_me='virtualmachine_id']")
-        || !$vm->xpath("presentation/details/items/item[@id='cloud_gpus_list']")
-        || !$vm->xpath("relations/relation[@id='impacts']/neighbours/neighbour[attribute='cloud_gpus_list']")
+        !Nodes($vm, "fields/field[@id='cloud_gpus_list' and linked_class='CloudGpu' and ext_key_to_me='virtualmachine_id']")
+        || !Nodes($vm, "presentation/details/items/item[@id='cloud_gpus_list']")
+        || !Nodes($vm, "relations/relation[@id='impacts']/neighbours/neighbour[attribute='cloud_gpus_list']")
     ) {
-        throw new RuntimeException('Each VM must expose its GPU cards through its form and impact graph.');
+        Assert::fail('Each VM must expose its GPU cards through its form and impact graph.');
     }
-    $network = $base->xpath("classes/class[@id='CloudNetworkResource' and parent='FunctionalCI' and properties/abstract='true']")[0] ?? null;
-    if ($network === null || $network->xpath('properties/uniqueness_rules/rule')) {
-        throw new RuntimeException('Each network resource type must define its own identity.');
+    $network = Nodes($base, "classes/class[@id='CloudNetworkResource' and parent='FunctionalCI' and properties/abstract='true']")[0] ?? null;
+    if ($network === null || Nodes($network, 'properties/uniqueness_rules/rule')) {
+        Assert::fail('Each network resource type must define its own identity.');
     }
     $form = $network->presentation;
     foreach (['details', 'search', 'default_search', 'list'] as $view) {
-        if (!$form->xpath("$view/items/item")) {
-            throw new RuntimeException("Missing shared Cloud network resource view: $view.");
+        if (!Nodes($form, "$view/items/item")) {
+            Assert::fail("Missing shared Cloud network resource view: $view.");
         }
     }
     foreach (
@@ -65,62 +69,62 @@ function VerifyCloudInventoryXml(SimpleXMLElement $base): void
         'col:col2' => ['ConfigMgmt:dates', 'ConfigMgmt:otherinfo']] as $column => $groups
     ) {
         foreach ($groups as $group) {
-            if (!$form->xpath("details/items/item[@id='$column']/items/item[@id='fieldset:$group']/items/item")) {
-                throw new RuntimeException("Missing or empty $group fieldset on CloudNetworkResource.");
+            if (!Nodes($form, "details/items/item[@id='$column']/items/item[@id='fieldset:$group']/items/item")) {
+                Assert::fail("Missing or empty $group fieldset on CloudNetworkResource.");
             }
         }
     }
     foreach (['contacts_list', 'documents_list', 'applicationsolution_list'] as $tab) {
-        if (!$form->xpath("details/items/item[@id='$tab']")) {
-            throw new RuntimeException("Missing CloudNetworkResource relationship tab: $tab.");
+        if (!Nodes($form, "details/items/item[@id='$tab']")) {
+            Assert::fail("Missing CloudNetworkResource relationship tab: $tab.");
         }
     }
-    $cloudLan = $base->xpath("classes/class[@id='CloudLan']")[0];
-    $volume = $base->xpath("classes/class[@id='CloudBlockVolume' and parent='FunctionalCI']")[0];
-    $service = $base->xpath("classes/class[@id='CloudDatabaseService' and parent='FunctionalCI']")[0];
-    $crossConnect = $base->xpath("classes/class[@id='CloudPrivateCrossConnect' and parent='FunctionalCI']")[0];
+    $cloudLan = Nodes($base, "classes/class[@id='CloudLan']")[0];
+    $volume = Nodes($base, "classes/class[@id='CloudBlockVolume' and parent='FunctionalCI']")[0];
+    $service = Nodes($base, "classes/class[@id='CloudDatabaseService' and parent='FunctionalCI']")[0];
+    $crossConnect = Nodes($base, "classes/class[@id='CloudPrivateCrossConnect' and parent='FunctionalCI']")[0];
     if (
-        !$crossConnect->xpath("fields/field[@id='lans_list' and linked_class='CloudLan' and ext_key_to_me='cross_connect_id']")
-        || !$cloudLan->xpath("fields/field[@id='cross_connect_id' and target_class='CloudPrivateCrossConnect' and is_null_allowed='true']")
-        || !$cloudLan->xpath("presentation/list//item[@id='cloud_id']")
-        || !$crossConnect->xpath("presentation/details//item[@id='lans_list']")
+        !Nodes($crossConnect, "fields/field[@id='lans_list' and linked_class='CloudLan' and ext_key_to_me='cross_connect_id']")
+        || !Nodes($cloudLan, "fields/field[@id='cross_connect_id' and target_class='CloudPrivateCrossConnect' and is_null_allowed='true']")
+        || !Nodes($cloudLan, "presentation/list//item[@id='cloud_id']")
+        || !Nodes($crossConnect, "presentation/details//item[@id='lans_list']")
     ) {
-        throw new RuntimeException('Each private cross connect must list its LANs with their respective Clouds.');
+        Assert::fail('Each private cross connect must list its LANs with their respective Clouds.');
     }
-    $backupUnit = $base->xpath("classes/class[@id='CloudBackupUnit' and parent='FunctionalCI']")[0];
-    $email = $backupUnit->xpath("fields/field[@id='email' and is_null_allowed='true']")[0] ?? null;
+    $backupUnit = Nodes($base, "classes/class[@id='CloudBackupUnit' and parent='FunctionalCI']")[0];
+    $email = Nodes($backupUnit, "fields/field[@id='email' and is_null_allowed='true']")[0] ?? null;
     if (
         $email === null || (string) $email->attributes('xsi', true)->type !== 'AttributeEmailAddress'
-        || !$backupUnit->xpath("fields/field[@id='volumes_list' and linked_class='CloudBlockVolume' and ext_key_to_me='backup_unit_id']")
-        || !$volume->xpath("fields/field[@id='backup_unit_id' and target_class='CloudBackupUnit' and is_null_allowed='true']")
-        || !$backupUnit->xpath("presentation/details//item[@id='volumes_list']")
-        || !$volume->xpath("presentation/details//item[@id='backup_unit_id']")
+        || !Nodes($backupUnit, "fields/field[@id='volumes_list' and linked_class='CloudBlockVolume' and ext_key_to_me='backup_unit_id']")
+        || !Nodes($volume, "fields/field[@id='backup_unit_id' and target_class='CloudBackupUnit' and is_null_allowed='true']")
+        || !Nodes($backupUnit, "presentation/details//item[@id='volumes_list']")
+        || !Nodes($volume, "presentation/details//item[@id='backup_unit_id']")
     ) {
-        throw new RuntimeException('Each backup unit must expose its optional registered email and volumes assigned at provisioning.');
+        Assert::fail('Each backup unit must expose its optional registered email and volumes assigned at provisioning.');
     }
-    $bucket = $base->xpath("classes/class[@id='CloudObjectStorageBucket' and parent='FunctionalCI']")[0];
+    $bucket = Nodes($base, "classes/class[@id='CloudObjectStorageBucket' and parent='FunctionalCI']")[0];
     AssertIdentity($bucket, ['provider_id', 'owner_type', 'owner_identifier', 'name']);
     if (
-        array_map('strval', $bucket->xpath("fields/field[@id='owner_type']/values/value/code")) !== ['contract', 'user']
-        || !$bucket->xpath("fields/field[@id='owner_identifier' and is_null_allowed='false']")
-        || !$bucket->xpath("fields/field[@id='region' and is_null_allowed='true']")
+        array_map('strval', Nodes($bucket, "fields/field[@id='owner_type']/values/value/code")) !== ['contract', 'user']
+        || !Nodes($bucket, "fields/field[@id='owner_identifier' and is_null_allowed='false']")
+        || !Nodes($bucket, "fields/field[@id='region' and is_null_allowed='true']")
     ) {
-        throw new RuntimeException('Each bucket requires an owner scope and accepts an unknown region.');
+        Assert::fail('Each bucket requires an owner scope and accepts an unknown region.');
     }
     foreach ([$network, $volume, $service, $crossConnect, $backupUnit, $bucket] as $managedCi) {
-        $status = $managedCi->xpath("fields/field[@id='status']")[0] ?? null;
+        $status = Nodes($managedCi, "fields/field[@id='status']")[0] ?? null;
         if (
             $status === null || (string) $status->attributes('xsi', true)->type !== 'AttributeEnum'
             || (string) $status->default_value !== 'implementation' || (string) $status->is_null_allowed !== 'false'
-            || array_map('strval', $status->xpath('values/value/code')) !== ['implementation', 'production', 'obsolete']
+            || array_map('strval', Nodes($status, 'values/value/code')) !== ['implementation', 'production', 'obsolete']
             || (string) $managedCi->properties->obsolescence->condition !== "status = 'obsolete'"
         ) {
-            throw new RuntimeException("Unexpected native lifecycle for {$managedCi['id']}.");
+            Assert::fail("Unexpected native lifecycle for {$managedCi['id']}.");
         }
         $views = (string) $managedCi['id'] === 'CloudNetworkResource' ? ['details', 'search', 'default_search'] : ['details', 'search', 'default_search', 'list'];
         foreach ($views as $view) {
-            if (!$managedCi->xpath("presentation/$view//item[@id='status']")) {
-                throw new RuntimeException("Missing {$managedCi['id']} status in $view.");
+            if (!Nodes($managedCi, "presentation/$view//item[@id='status']")) {
+                Assert::fail("Missing {$managedCi['id']} status in $view.");
             }
         }
     }
@@ -128,29 +132,29 @@ function VerifyCloudInventoryXml(SimpleXMLElement $base): void
         ['CloudBackupUnit' => ['provider_resource_id'], 'CloudPrivateCrossConnect' => ['provider_resource_id'], 'CloudBlockVolume' => ['cloud_id', 'provider_resource_id'],
         'lnkCloudBlockVolumeToVirtualMachine' => ['volume_id', 'virtualmachine_id']] as $class => $keys
     ) {
-        AssertIdentity($base->xpath("classes/class[@id='$class']")[0], $keys);
+        AssertIdentity(Nodes($base, "classes/class[@id='$class']")[0], $keys);
     }
-    $gateway = $base->xpath("classes/class[@id='CloudNatGateway' and parent='CloudNetworkResource']")[0] ?? null;
-    $cloud = $base->xpath("classes/class[@id='Cloud']")[0];
-    $resources = $cloud->xpath("fields/field[@id='cloud_network_resources_list']")[0] ?? null;
+    $gateway = Nodes($base, "classes/class[@id='CloudNatGateway' and parent='CloudNetworkResource']")[0] ?? null;
+    $cloud = Nodes($base, "classes/class[@id='Cloud']")[0];
+    $resources = Nodes($cloud, "fields/field[@id='cloud_network_resources_list']")[0] ?? null;
     if (
         $gateway === null || $resources === null
         || (string) $resources->attributes('xsi', true)->type !== 'AttributeLinkedSet'
         || (string) $resources->linked_class !== 'CloudNetworkResource' || (string) $resources->ext_key_to_me !== 'cloud_id'
         || (string) $resources->edit_mode !== 'none'
-        || !$cloud->xpath("presentation/details/items/item[@id='cloud_network_resources_list']")
-        || array_map('strval', $network->xpath('presentation/list/items/item/@id')) !== ['finalclass']
+        || !Nodes($cloud, "presentation/details/items/item[@id='cloud_network_resources_list']")
+        || array_map('strval', Nodes($network, 'presentation/list/items/item/@id')) !== ['finalclass']
     ) {
-        throw new RuntimeException('The read-only Cloud resource tab must show the linked name and concrete resource class.');
+        Assert::fail('The read-only Cloud resource tab must show the linked name and concrete resource class.');
     }
-    $parent = $network->xpath("fields/field[@id='cloud_id' and target_class='Cloud' and is_null_allowed='false']")[0] ?? null;
-    $id = $network->xpath("fields/field[@id='provider_resource_id' and is_null_allowed='false']")[0] ?? null;
+    $parent = Nodes($network, "fields/field[@id='cloud_id' and target_class='Cloud' and is_null_allowed='false']")[0] ?? null;
+    $id = Nodes($network, "fields/field[@id='provider_resource_id' and is_null_allowed='false']")[0] ?? null;
     if (
         $parent === null || (string) $parent->attributes('xsi', true)->type !== 'AttributeExternalKey'
         || $id === null || (string) $id->attributes('xsi', true)->type !== 'AttributeString'
-        || !$network->xpath("fields/field[@id='cloud_name' and extkey_attcode='cloud_id' and target_attcode='name']")
+        || !Nodes($network, "fields/field[@id='cloud_name' and extkey_attcode='cloud_id' and target_attcode='name']")
     ) {
-        throw new RuntimeException('Network resources require a Cloud reference, its displayed name and a provider resource ID.');
+        Assert::fail('Network resources require a Cloud reference, its displayed name and a provider resource ID.');
     }
 }
 
@@ -158,13 +162,13 @@ function VerifyCloudInventoryXml(SimpleXMLElement $base): void
  * Check the effective views of each project-defined class, including inherited views.
  *
  * @param SimpleXMLElement ...$modules Neutral model modules in dependency order.
- * @throws RuntimeException When a class lacks a view or its summary repeats a field.
+ * @throws \PHPUnit\Framework\Exception If the test cannot verify the expected result.
  */
 function VerifyPresentationViews(SimpleXMLElement ...$modules): void
 {
     $classes = [];
     foreach ($modules as $module) {
-        foreach ($module->xpath('classes/class[parent]') as $class) {
+        foreach (Nodes($module, 'classes/class[parent]') as $class) {
             $classes[(string) $class['id']] = $class;
         }
     }
@@ -174,9 +178,9 @@ function VerifyPresentationViews(SimpleXMLElement ...$modules): void
             while ($source !== null && !isset($source->presentation->$view)) {
                 $source = $classes[(string) $source->parent] ?? null;
             }
-            $fields = $source === null ? [] : array_map('strval', $source->xpath("presentation/$view/items/item/@id"));
+            $fields = $source === null ? [] : array_map('strval', Nodes($source, "presentation/$view/items/item/@id"));
             if (!$fields || ($view === 'summary' && count($fields) !== count(array_unique($fields)))) {
-                throw new RuntimeException("Invalid effective $view presentation on $name.");
+                Assert::fail("Invalid effective $view presentation on $name.");
             }
         }
     }

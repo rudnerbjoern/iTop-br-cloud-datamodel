@@ -15,7 +15,10 @@ use DBObject;
 use MetaModel;
 use RuntimeException;
 
-/** Keep direct NIC assignments independent of VM-wide membership and validate each rule owner. */
+/**
+ * Keep direct NIC assignments independent of VM-wide membership and validate each rule owner.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifySecurityGroups(DBObject $secondCloud, DBObject $memberNic): void
 {
     $providerId = $secondCloud->Get('org_id');

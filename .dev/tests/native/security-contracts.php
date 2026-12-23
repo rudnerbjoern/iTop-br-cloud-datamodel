@@ -11,10 +11,14 @@ declare(strict_types=1);
 
 namespace BR\Cloud\Datamodel\Tests;
 
-use RuntimeException;
+use PHPUnit\Framework\Assert;
 use SimpleXMLElement;
 
-/** Verify direct security group memberships and firewall rule ownership. */
+/**
+ * Verify direct security group memberships and firewall rule ownership.
+ *
+ * @throws \PHPUnit\Framework\Exception If the test cannot verify the expected result.
+ */
 function VerifySecurityXml(SimpleXMLElement $base): void
 {
     foreach (
@@ -27,23 +31,23 @@ function VerifySecurityXml(SimpleXMLElement $base): void
             $endpoint => ['security_groups_list', $field, 'security_group_id']] as $class => [$attribute, $local, $remote]
         ) {
             if (
-                !$base->xpath("classes/class[@id='$class']/fields/field[@id='$attribute' and linked_class='$link'"
+                !Nodes($base, "classes/class[@id='$class']/fields/field[@id='$attribute' and linked_class='$link'"
                 ." and ext_key_to_me='$local' and ext_key_to_remote='$remote']")
-                || !$base->xpath("classes/class[@id='$class']/presentation/details//item[@id='$attribute']")
+                || !Nodes($base, "classes/class[@id='$class']/presentation/details//item[@id='$attribute']")
             ) {
-                throw new RuntimeException("Missing direct security group membership on $class.");
+                Assert::fail("Missing direct security group membership on $class.");
             }
         }
     }
     foreach (['CloudSecurityGroup' => 'security_group_id', 'LogicalInterface' => 'logicalinterface_id'] as $owner => $field) {
         if (
-            !$base->xpath("classes/class[@id='$owner']/fields/field[@id='firewall_rules_list'"
+            !Nodes($base, "classes/class[@id='$owner']/fields/field[@id='firewall_rules_list'"
             ." and linked_class='CloudFirewallRule' and ext_key_to_me='$field']")
-            || !$base->xpath("classes/class[@id='CloudFirewallRule']/fields/field[@id='$field' and target_class='$owner'"
+            || !Nodes($base, "classes/class[@id='CloudFirewallRule']/fields/field[@id='$field' and target_class='$owner'"
                 ." and is_null_allowed='true']")
-            || !$base->xpath("classes/class[@id='$owner']/relations/relation[@id='impacts']//neighbour[attribute='firewall_rules_list']")
+            || !Nodes($base, "classes/class[@id='$owner']/relations/relation[@id='impacts']//neighbour[attribute='firewall_rules_list']")
         ) {
-            throw new RuntimeException("The firewall rule must be reachable through the $owner that owns it.");
+            Assert::fail("The firewall rule must be reachable through the $owner that owns it.");
         }
     }
 }

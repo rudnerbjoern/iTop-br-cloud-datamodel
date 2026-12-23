@@ -25,6 +25,8 @@ use Dict;
  *
  * Notes:
  *  - The lookup runs only when an existing address changes gateway.
+ *
+ * @since 0.4.0
  */
 class _CloudNatGatewayPublicAddress extends cmdbAbstractObject
 {
@@ -37,7 +39,7 @@ class _CloudNatGatewayPublicAddress extends cmdbAbstractObject
      * @return void
      * @throws \OQLException If iTop cannot parse the dependent-object query.
      */
-    public function CheckNatRuleGatewayOnMove(EventData $event)
+    public function CheckNatRuleGatewayOnMove(EventData $event): void
     {
         if ($this->IsNew() || (int) $this->Get('nat_gateway_id') === (int) $this->GetOriginal('nat_gateway_id')) {
             return;

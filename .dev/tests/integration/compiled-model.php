@@ -18,7 +18,11 @@ use AttributeString;
 use MetaModel;
 use RuntimeException;
 
-/** Check compiled classes, relationship types, nullable keys and form layouts. */
+/**
+ * Check compiled classes, relationship types, nullable keys and form layouts.
+ * @param array<string, mixed> $aInstalled
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifyCompiledModel(
     array $aInstalled,
     bool $bHasBridge,
