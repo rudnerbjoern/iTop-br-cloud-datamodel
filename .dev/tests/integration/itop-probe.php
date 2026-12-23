@@ -24,7 +24,7 @@ TestDatabaseGuard::AssertIsolated(
     (string) getenv('ITOP_TEST_DB_NAME'),
     (string) getenv('ITOP_TEST_DB_USER')
 );
-$root = '/var/www/html/';
+$root = rtrim(getenv('ITOP_TEST_ROOT') ?: '/var/www/html', '/\\').'/';
 require $root.'approot.inc.php';
 require_once $root.'core/config.class.inc.php';
 $config = new Config($root.'conf/production/config-itop.php');
@@ -77,6 +77,9 @@ $addresses = new FixtureAddresses($hasBridge, $hasIpv6, $hostIds);
 $sharedNetworkId = '1';
 [$secondCloud, $sameNumberLanIds, $lanInterfaces, $vm] = VerifyLanInterfaces($cloud, $sharedNetworkId);
 if ($hasBridge) {
+    if ($subnets === []) {
+        throw new RuntimeException('The TeemIP profile must provide at least one subnet fixture.');
+    }
     VerifyLanSubnets($sameNumberLanIds, $subnets);
 }
 $lan = MetaModel::GetObject('CloudLan', $sameNumberLanIds[1]);
@@ -106,3 +109,5 @@ if ($hasStorage) {
 }
 VerifySecurityGroups($secondCloud, $memberNic);
 VerifyAudits($secondCloud, $memberNic, $hasStorage);
+
+echo "Installed cloud model scenarios passed.\n";

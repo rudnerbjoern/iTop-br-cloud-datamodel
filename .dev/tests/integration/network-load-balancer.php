@@ -19,6 +19,7 @@ use RuntimeException;
  * Reuse rule IDs across balancers and verify routing targets remain independently owned.
  *
  * @return array{0:\CloudNetworkLoadBalancer,1:\CloudNetworkLoadBalancerForwardingRule} Second balancer and the rule on the original balancer.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function VerifyNlbRouting(DBObject $balancer, FixtureAddresses $addresses): array
 {

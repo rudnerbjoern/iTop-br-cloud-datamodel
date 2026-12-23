@@ -40,6 +40,7 @@ function RoutingObject(string $sClass, array $aFields): DBObject
  * @param int|string|null $ipv6Host IPv6 endpoint in the same representation, or null to skip the IPv6 case.
  * @return void
  * @throws RuntimeException If the model or the observed membership behaviour fails a test assertion.
+ * @throws \CoreException If iTop cannot create, access or save a required fixture.
  */
 function VerifyTargetGroupMembers(DBObject $group, string $sHostField, int|string $host, int|string|null $ipv6Host): void
 {
@@ -164,6 +165,7 @@ function VerifyTargetGroupMembers(DBObject $group, string $sHostField, int|strin
  * @param int|string|null $ipv6Host IPv6 endpoint in the same representation, or null to skip the IPv6 case.
  * @return void
  * @throws RuntimeException If a routing or target group assertion fails.
+ * @throws \CoreException If iTop cannot create, access or save a required fixture.
  */
 function VerifyApplicationRouting(DBObject $alb, int $iForeignLanId, string $sHostField, int|string $host, int|string|null $ipv6Host): void
 {

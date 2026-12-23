@@ -44,24 +44,38 @@ function PrepareReleaseContents(string $sManifest, array $aModules, string $sVer
     if (!version_compare($sVersion, $currentVersion, '>')) {
         throw new RuntimeException('The release version must be newer than '.$currentVersion.'.');
     }
-    foreach (['version' => $sVersion, 'release_date' => $sDate] as $element => $value) {
-        $sManifest = preg_replace_callback(
-            '~<'.$element.'>.*?</'.$element.'>~s',
-            /**
-             * Render the captured version or release date as a replacement XML element.
-             *
-             * @return string Complete element containing the release value in a CDATA section.
-             */
-            static fn (): string => "<$element><![CDATA[$value]]></$element>",
-            $sManifest,
-            -1,
-            $count
-        );
-        $expectedCount = $element === 'version' ? count(CLOUD_RELEASE_MODULES) + 1 : 1;
-        if ($sManifest === null || $count !== $expectedCount) {
-            throw new RuntimeException('Unexpected number of editable '.$element.' element.');
-        }
-    }
+    // All bundled modules share one version. Edit only scalar text at the three descriptor paths.
+    // Keeping comments, CDATA and attributes as single tokens preserves the original formatting.
+    $aPath = [];
+    $sManifest = preg_replace_callback(
+        '~<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>|<(/?)([\w.:-]+)(?:[^>"\']++|"[^"]*"|\'[^\']*\')*>|[^<]+~s',
+        static function (array $aMatch) use (&$aPath, $sDate, $sVersion): string {
+            $sToken = $aMatch[0];
+            if (isset($aMatch[2])) {
+                if ($aMatch[1] === '/') {
+                    array_pop($aPath);
+                } elseif (!str_ends_with($sToken, '/>')) {
+                    $aPath[] = $aMatch[2];
+                }
+                return $sToken;
+            }
+            $sTarget = match (implode('/', $aPath)) {
+                'extension/version' => $sVersion,
+                'extension/release_date' => $sDate,
+                'extension/modules/module/version' => $sVersion,
+                default => null,
+            };
+            if ($sTarget === null) {
+                return $sToken;
+            }
+            if (preg_match('~^[0-9.-]+$~D', $sToken)) {
+                return $sTarget;
+            }
+            return preg_match('~^<!\[CDATA\[[0-9.-]+\]\]>$~D', $sToken)
+                ? '<![CDATA['.$sTarget.']]>' : $sToken;
+        },
+        $sManifest
+    ) ?? throw new RuntimeException('Cannot edit descriptor.');
     foreach ($aModules as $name => $module) {
         $pins = [$name, ...CLOUD_BUNDLED_DEPENDENCIES[$name]];
         foreach ($pins as $id) {
@@ -72,6 +86,14 @@ function PrepareReleaseContents(string $sManifest, array $aModules, string $sVer
         }
         $aModules[$name] = $module;
     }
+    $updated = simplexml_load_string($sManifest, SimpleXMLElement::class, LIBXML_NONET);
+    if (
+        $updated === false || (string) $updated->release_date !== $sDate
+        || ReleaseMetadataVersion($updated, $aModules) !== $sVersion
+    ) {
+        throw new RuntimeException('Unexpected release metadata after editing the descriptor.');
+    }
+
     return [$sManifest, $aModules];
 }
 
@@ -117,8 +139,9 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
             throw $error;
         }
         echo "Prepared version {$argv[1]} with release date $date. Running tests...\n";
-        $runner = escapeshellarg($root.'/.dev/tests/run.php');
-        passthru(escapeshellarg(PHP_BINARY).' '.$runner.' ProjectNative ProjectUnit', $status);
+        $runner = escapeshellarg($root.'/vendor/bin/phpunit');
+        $config = escapeshellarg($root.'/phpunit.xml.dist');
+        passthru(escapeshellarg(PHP_BINARY)." $runner -c $config --testsuite Native,Unit", $status);
         if ($status !== 0) {
             fwrite(STDERR, "Tests failed. Version edits are retained for inspection; do not publish yet.\n");
         }

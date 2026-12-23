@@ -1,0 +1,23 @@
+<?php
+
+// Static contracts for the native iTop model merger in the isolated presentation probe.
+class MFElement extends DOMElement
+{
+    /** @return DOMNodeList<MFElement> */
+    public function GetNodes(string $sPath): DOMNodeList {}
+    public function ApplyChanges(): void {}
+}
+
+/** @property-read MFElement $documentElement */
+class MFDocument extends DOMDocument
+{
+    /** @return DOMNodeList<MFElement> */
+    public function GetNodes(string $sPath): DOMNodeList {}
+}
+
+class ModelFactory
+{
+    /** @param list<string> $aModules */
+    public function __construct(array $aModules) {}
+    public function LoadDelta(MFElement $oDelta, MFElement $oForm): void {}
+}

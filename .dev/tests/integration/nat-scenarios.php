@@ -12,8 +12,10 @@ declare(strict_types=1);
 namespace BR\Cloud\Datamodel\Tests;
 
 use DBObject;
+use Dict;
 use MetaModel;
 use RuntimeException;
+use UserRights;
 
 /**
  * Build an unsaved outbound TCP rule for NAT validation tests.
@@ -35,7 +37,12 @@ function NewNatRule(int $iGatewayId, int $iAddressId): \DBObject
     return $rule;
 }
 
-/** Validate scoped gateways and their persisted address and port rules. */
+/**
+ * Validate scoped gateways and their persisted address and port rules.
+ * @throws \CoreException If iTop cannot create, access or save a required fixture.
+ * @throws \JsonException If PHP cannot encode the failing fixture values.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifyNatGateways(
     DBObject $cloud,
     DBObject $secondCloud,
@@ -125,6 +132,8 @@ function VerifyNatGateways(
     $otherPublic->DBInsert();
     $gatewayId = (int) $gateway->GetKey();
     $publicId = (int) $public->GetKey();
+    // Exercise the restricted lookup before other rules can warm the single-object query cache.
+    VerifyRestrictedNatRule($gateway, $publicId, $addresses->bHasBridge);
     $rule = NewNatRule($gatewayId, $publicId);
     $rule->DBInsert();
     $rule->Reload();
@@ -196,4 +205,118 @@ function VerifyNatGateways(
     }
     echo "NAT rules, scoped translation addresses, network filters and ports passed.\n";
     return $gateway;
+}
+
+/**
+ * Verify that an organization-scoped editor cannot bypass the ownership check with an invisible address.
+ * @throws \CoreException If iTop cannot create, access or save a required fixture.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
+function VerifyRestrictedNatRule(DBObject $gateway, int $iPublicId, bool $bHasBridge): void
+{
+    $otherOrg = RoutingObject('Organization', ['name' => 'NAT rule restricted test foreign organization']);
+    $otherOrg->DBInsert();
+    $otherCloud = RoutingObject('Cloud', ['name' => 'Restricted test foreign VDC', 'org_id' => $otherOrg->GetKey()]);
+    $otherCloud->DBInsert();
+    $otherGateway = RoutingObject('CloudNatGateway', [
+        'name' => 'Restricted test foreign gateway',
+        'org_id' => $otherOrg->GetKey(),
+        'cloud_id' => $otherCloud->GetKey(),
+        'provider_resource_id' => 'other-gateway',
+    ]);
+    $otherGateway->DBInsert();
+    $addressField = ['address' => '198.51.100.10'];
+    if ($bHasBridge) {
+        $ip = RoutingObject('IPv4Address', [
+            'org_id' => $otherOrg->GetKey(),
+            'ip' => '198.51.100.10',
+        ]);
+        $ip->DBInsert();
+        $addressField = ['ipaddress_id' => $ip->GetKey()];
+    }
+    $otherAddress = RoutingObject('CloudNatGatewayPublicAddress', [
+        'nat_gateway_id' => $otherGateway->GetKey(),
+        ...$addressField,
+    ]);
+    $otherAddress->DBInsert();
+
+    $profile = (new \DBObjectSet(\DBObjectSearch::FromOQL(
+        "SELECT URP_Profiles WHERE name = 'Configuration Manager'"
+    )))->Fetch();
+    if ($profile === false) {
+        throw new RuntimeException('The restricted NAT scenario requires the Configuration Manager profile.');
+    }
+    $orgId = $gateway->Get('org_id');
+    $person = RoutingObject('Person', [
+        'first_name' => 'Alex',
+        'name' => 'Restricted NAT editor',
+        'org_id' => $orgId,
+    ]);
+    $person->DBInsert();
+    $login = 'test_nat_editor_'.bin2hex(random_bytes(6));
+    $user = RoutingObject('UserLocal', [
+        'login' => $login,
+        'contactid' => $person->GetKey(),
+        'language' => 'EN US',
+        'password' => bin2hex(random_bytes(24)).'!aA9',
+    ]);
+    // Assign each complete link set so iTop persists both grants before the editor signs in.
+    $grants = [
+        ['profile_list', 'URP_UserProfile', 'profileid', $profile->GetKey()],
+        ['allowed_org_list', 'URP_UserOrg', 'allowed_org_id', $orgId],
+    ];
+    foreach ($grants as [$field, $linkClass, $key, $id]) {
+        $links = new \ormLinkSet('UserLocal', $field, \DBObjectSet::FromScratch($linkClass));
+        $links->AddItem(RoutingObject($linkClass, [$key => $id]));
+        $user->Set($field, $links);
+    }
+    $user->DBInsert();
+    $user->Reload();
+    if (
+        LinkedIds($user, 'profile_list', 'profileid') !== [(string) $profile->GetKey()]
+        || LinkedIds($user, 'allowed_org_list', 'allowed_org_id') !== [(string) $orgId]
+    ) {
+        throw new RuntimeException('The NAT editor needs exactly the selected profile and organization.');
+    }
+
+    $previousLogin = UserRights::GetUser();
+    try {
+        if (!UserRights::Login($login) || UserRights::IsAdministrator()) {
+            throw new RuntimeException('Could not establish an organization-scoped NAT editor session.');
+        }
+        $otherAddressId = (int) $otherAddress->GetKey();
+        // A fresh object set applies the current editor's filters after the fixture owner's session.
+        $search = \DBObjectSearch::FromOQL(
+            'SELECT CloudNatGatewayPublicAddress WHERE id = :own OR id = :foreign'
+        );
+        $visible = new \DBObjectSet($search, [], ['own' => $iPublicId, 'foreign' => $otherAddressId]);
+        $ids = array_map('intval', $visible->GetColumnAsArray('id', false));
+        if (!in_array($iPublicId, $ids, true)) {
+            throw new RuntimeException('The editor cannot read its own NAT address.');
+        }
+        if (in_array($otherAddressId, $ids, true)) {
+            throw new RuntimeException('The editor can read a NAT address outside its organization.');
+        }
+
+        $gatewayId = (int) $gateway->GetKey();
+        $valid = NewNatRule($gatewayId, $iPublicId);
+        $valid->Set('provider_resource_id', '6baee041-3e37-447e-9f2d-c0fc37255db2');
+        if (!$valid->CheckToWrite()[0]) {
+            throw new RuntimeException('The editor must be able to validate a NAT rule on its own gateway.');
+        }
+
+        $foreign = NewNatRule($gatewayId, $otherAddressId);
+        $foreign->Set('provider_resource_id', '6baee041-3e37-447e-9f2d-c0fc37255db2');
+        [$canWrite, $issues] = $foreign->CheckToWrite();
+        if ($canWrite || !in_array(Dict::S('Class:CloudNatGatewayRule/Check:PublicAddressOnGateway'), $issues, true)) {
+            throw new RuntimeException('An invisible address on another gateway must trigger the NAT rule ownership check.');
+        }
+    } finally {
+        if ($previousLogin === '') {
+            UserRights::Logoff();
+        } elseif (!UserRights::Login($previousLogin)) {
+            throw new RuntimeException('Could not restore the original iTop user after the restricted NAT scenario.');
+        }
+        $user->DBDelete();
+    }
 }

@@ -23,6 +23,8 @@ use Dict;
  *
  * Notes:
  *  - The same constraint applies to console changes and synchronization.
+ *
+ * @since 0.4.0
  */
 class _CloudFirewallRule extends cmdbAbstractObject
 {

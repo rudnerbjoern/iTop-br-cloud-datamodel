@@ -18,6 +18,7 @@ use MetaModel;
  * Prepare the backend LAN and balancer and compare impact traversal in both directions.
  *
  * @return array{0:\CloudLan,1:\CloudNetworkLoadBalancer} Backend LAN and the balancer attached to it.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function VerifyNetworkImpacts(DBObject $secondCloud, DBObject $lan, DBObject $gateway, DBObject $vpn): array
 {

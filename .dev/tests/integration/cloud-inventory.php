@@ -18,6 +18,7 @@ use RuntimeException;
  * Create the Cloud and IP fixtures and check assignment, selection and unlinking.
  *
  * @return array{0:\Cloud,1:list<\IPSubnet>,2:array<string,int|string>} Cloud, linked subnets and address IDs keyed by literal.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function VerifyCloudInventory(bool $bHasBridge, bool $bHasIpv6): array
 {

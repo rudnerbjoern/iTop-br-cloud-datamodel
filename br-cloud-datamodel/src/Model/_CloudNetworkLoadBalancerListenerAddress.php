@@ -25,6 +25,8 @@ use Dict;
  *
  * Notes:
  *  - Only an existing assignment whose owner changes needs the reference check.
+ *
+ * @since 0.4.0
  */
 class _CloudNetworkLoadBalancerListenerAddress extends cmdbAbstractObject
 {
@@ -37,7 +39,7 @@ class _CloudNetworkLoadBalancerListenerAddress extends cmdbAbstractObject
      * @return void
      * @throws \OQLException If iTop cannot parse the dependent-object query.
      */
-    public function CheckForwardingRuleOnMove(EventData $event)
+    public function CheckForwardingRuleOnMove(EventData $event): void
     {
         if ($this->IsNew() || (int) $this->Get('load_balancer_id') === (int) $this->GetOriginal('load_balancer_id')) {
             return;

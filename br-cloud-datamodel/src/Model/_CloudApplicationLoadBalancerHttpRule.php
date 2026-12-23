@@ -24,6 +24,8 @@ use Dict;
  *
  * Notes:
  *  - A redirect needs a location and a supported redirect code. A forward action needs a target group.
+ *
+ * @since 0.4.0
  */
 class _CloudApplicationLoadBalancerHttpRule extends cmdbAbstractObject
 {

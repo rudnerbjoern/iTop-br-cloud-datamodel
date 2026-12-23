@@ -19,6 +19,8 @@ for file in br-*/dictionaries/en.dict.*.php; do
     composer check:dictionaries -- "$file" "${file/en.dict./de.dict.}"
 done
 composer test
+composer test:sbom
+composer sbom
 node --test .dev/ci/release.test.mjs
 npm run lint:md
 npm run lint:spelling
@@ -28,7 +30,9 @@ for kind in js css scss; do
     npm run "format:$kind:check"
 done
 npm run format:xml:check
-npm run lint:xml -- extension.xml br-*/datamodel.*.xml
+npm run lint:xml -- extension.xml phpunit.xml.dist phpcs.xml.dist br-*/datamodel.*.xml
+npm run validate:xml:xsd -- vendor/phpunit/phpunit/phpunit.xsd --nonet phpunit.xml.dist
+npm run validate:xml:xsd -- vendor/squizlabs/php_codesniffer/phpcs.xsd --nonet phpcs.xml.dist
 npm run validate:xml:xsd -- "$ITOP_SCHEMA_DIR/extension.xsd" --nonet extension.xml
 npm run validate:xml:xsd -- "$ITOP_SCHEMA_DIR/3.3/itop_design.xsd" --nonet --path "$ITOP_SCHEMA_DIR/3.3" br-*/datamodel.*.xml
 bash .dev/ci/verify.sh audit-composer
@@ -56,18 +60,22 @@ The [PR labeler](../../.github/workflows/pr-labeler.yml) reads branch metadata f
 
 Require `PR checks` on `main`. Permit tag creation by the publishing job and prevent changes or deletion of release tags. Enable immutable releases.
 
-The [release workflow](../../.github/workflows/release.yml) verifies the merged PR, successful `CI / PR checks`, release branch and bundle version. It reruns CI on the exact merge commit. Only the publishing job receives write access. It creates the annotated `vX.Y.Z` tag locally and verifies `br-cloud-datamodel-X.Y.Z.zip` and its SHA-256 checksum before pushing the tag. GitHub combines the installation instructions with the generated notes.
+The [release workflow](../../.github/workflows/release.yml) verifies the merged PR, successful `CI / PR checks`, release branch and bundle version. It reruns CI on the exact merge commit. Only the publishing job receives write access. It creates the annotated `vX.Y.Z` tag locally and verifies `br-cloud-datamodel-X.Y.Z.zip`, its SHA-256 checksum and a separate CycloneDX 1.7 SBOM before pushing the tag. GitHub combines the installation instructions with the generated notes.
 
-Retry an interrupted run or dispatch the workflow from `main` with the merged PR number (`request`) and full merge SHA (`commit`). A retry preserves matching uploads and replaces only incomplete uploads in a draft. Conflicting assets or tags stop publication.
+Retry an interrupted run or dispatch the workflow from `main` with the merged PR number (`request`) and full merge SHA (`commit`). A retry preserves matching uploads and replaces only incomplete uploads in a draft. The job downloads all three assets and checks their sizes and hashes before publishing the draft and again after publication. Conflicting assets or tags stop publication.
 
 To verify an existing annotated tag locally on Linux, use `bash .dev/ci/package-release.sh vX.Y.Z "$(git rev-parse HEAD)" dist` in a clean checkout of that tag with no existing `dist` directory. Verify the archive with `sha256sum -c` from that directory. The package contains only declared modules, the descriptor, README, licence and any root changelog.
 
 ## Test layout
 
-- `composer test:native` runs `ProjectNative` and `ProjectUnit`. Without Composer, run `php .dev/tests/run.php ProjectNative ProjectUnit`.
-- `native/module-registration.php` checks installation metadata, XML, icons and all three dictionary languages. `native/model-contracts.php` checks domain contracts, schema regressions and release preparation in memory.
-- `composer test` also runs `HandbookCodingStandards` against the custom sniffs. PHPStan uses the declarations under `support/` for the iTop symbols available only after installation.
-- `composer test:integration` runs `ProjectIntegration` inside the isolated runtime only. The shared dispatcher uses the three PHP entry points in this directory.
+Run the following commands at the bundle root with the locked Composer dependencies installed.
+
+- `composer test` runs the PHPUnit 12 suites `HandbookCodingStandards`, `Native` and `Unit` once each. Their JUnit reports are `build/junit/handbook.xml`, `build/junit/native.xml` and `build/junit/unit.xml`.
+- `composer test:native` checks the four module registrations, schemas, icons, PHP parent bindings, domain contracts, translations and release preparation.
+- `composer test:unit` exercises the registration doubles, module discovery and offline schema validator. The declarations in `support/` provide framework types for PHPStan.
+- `composer test:coverage` measures Native and Unit coverage with Xdebug in coverage mode or PCOV. It writes `build/coverage/clover.xml`.
+- `composer test:sbom` validates the inventory against the package built from `HEAD`. The release job checks the exact ZIP it publishes.
+- `composer test:integration` runs in the isolated installation and writes `build/junit/integration.xml`. PHPUnit launches the iTop probe in a separate PHP process.
 
 The integration entry point checks the database guard before creating any records. It supplies the shared Cloud, LAN and address fixtures to each scenario. `integration/impact-assertions.php` checks the native dependency graph in both directions. Bare and TeemIP exercise the same ownership scenarios with the address representation for the installed profile.
 
@@ -76,14 +84,23 @@ The integration entry point checks the database guard before creating any record
 Run this suite with the local iTop 3.3 web root and the unpacked TeemIP bundle. It uses iTop’s XML merger in memory and needs the PHP extensions required by that iTop distribution.
 
 ```sh
-php .dev/tests/run.php Presentation ../itop-development-3-3/itop/web ../itop-development-3-3/extensions/teemip-core-ip-mgmt
+ITOP_WEB_ROOT=../itop-development-3-3/itop/web \
+TEEMIP_BUNDLE_ROOT=../itop-development-3-3/extensions/teemip-core-ip-mgmt \
+composer test:presentation
 ```
 
 The test checks the Cloud LAN on the NIC form and the endpoint on the IPsec and WireGuard summary cards. It exercises Bare and both load orders of the neutral model and the TeemIP virtualization adaptor. The bridge loads after both dependencies.
 
 ## Compiled model integration test
 
-The authorized end-to-end acceptance uses the collector's existing `.dev/tests/Invoke-VdcSyncIntegration.ps1 -Variant Both` workflow. Run the entire suite once without TeemIP and once with it. Run the compiled model scenarios together in each installation.
+For authorized local acceptance, prepare Docker Desktop with Linux containers, the sibling iTop 3.3 development environment, the IONOS data model and its collector. Extract Data Collector Base 1.5.1 under the collector’s `.dev/collector-base` directory and leave the default configuration unchanged. From the neutral model repository, run the shared suite in PowerShell.
+
+```powershell
+$collector = Resolve-Path ../iTop-br-ionos-cloud-collector
+& "$collector/.dev/tests/Invoke-VdcSyncIntegration.ps1" -BasePath "$collector/.dev/collector-base" -Variant Both
+```
+
+The runner installs Bare without TeemIP and Bridge with TeemIP. Each installation runs the neutral and provider model checks together with one collector import. The neutral model scenarios also check organization restrictions for a synthetic editor. The runner reports the directory containing `result-Bare.xml` and `result-Bridge.xml`.
 
 This uses the reserved `itop33-tests` Docker project with a disposable database.
 It checks the installed module set, class inheritance, external keys and

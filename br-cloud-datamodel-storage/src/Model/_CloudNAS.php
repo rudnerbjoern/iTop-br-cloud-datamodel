@@ -24,6 +24,8 @@ use NAS;
  *
  * Notes:
  *  - The LAN is optional. Validation runs when a LAN is selected.
+ *
+ * @since 0.4.0
  */
 class _CloudNAS extends NAS
 {
@@ -35,7 +37,7 @@ class _CloudNAS extends NAS
      * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
      * @return void
      */
-    public function CheckServiceLanCloud(EventData $event)
+    public function CheckServiceLanCloud(EventData $event): void
     {
         $lanId = (int) $this->Get('cloud_lan_id');
         if ($lanId <= 0) {

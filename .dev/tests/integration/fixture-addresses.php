@@ -14,6 +14,8 @@ namespace BR\Cloud\Datamodel\Tests;
 /**
  * Address values shared by gateway, load balancer, database and storage scenarios.
  * Bare accepts IPv6 literals; Bridge needs an installed IPv6 address object.
+ *
+ * @since 0.4.0
  */
 final class FixtureAddresses
 {

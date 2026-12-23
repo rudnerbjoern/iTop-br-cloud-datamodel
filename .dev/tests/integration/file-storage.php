@@ -16,6 +16,10 @@ use MetaModel;
 use RuntimeException;
 
 /** Verify cloud storage capacity, independent share identity and inherited retirement. */
+/**
+ * @param array{int, int} $aSameNumberLanIds
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifyFileStorage(
     DBObject $cloud,
     DBObject $secondCloud,

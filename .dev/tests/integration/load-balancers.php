@@ -16,6 +16,10 @@ use MetaModel;
 use RuntimeException;
 
 /** Compare the shared managed network, concrete routing and Classic membership models. */
+/**
+ * @param list<DBObject> $aVpnGateways
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifyBalancerMemberships(
     DBObject $secondCloud,
     DBObject $lan,

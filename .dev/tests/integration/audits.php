@@ -37,17 +37,22 @@ function AuditFindings(DBObject $rule): array
  *
  * @param bool $bStorage Whether the NAS module is installed.
  * @return array<string, DBObject> Rules indexed by their English titles.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function InstalledAuditRules(bool $bStorage): array
 {
     $root = \utils::GetCompiledEnvironmentPath();
-    require_once APPROOT.'setup/modulediscovery.class.inc.php';
+    $applicationRoot = rtrim(getenv('ITOP_TEST_ROOT') ?: '/var/www/html', '/');
+    require_once $applicationRoot.'/setup/modulediscovery.class.inc.php';
     $reader = ModuleFileReader::GetInstance();
     $catalog = [];
     $modules = $bStorage ? ['br-cloud-datamodel', 'br-cloud-datamodel-storage'] : ['br-cloud-datamodel'];
     foreach ($modules as $module) {
         $info = $reader->ReadModuleFileInformation($root."$module/module.$module.php");
         $installer = $reader->GetAndCheckModuleInstallerClass($info[ModuleFileReader::MODULE_INFO_CONFIG]);
+        if ($installer === null || !is_callable([$installer, 'GetAudits'])) {
+            throw new RuntimeException("Expected an audit installer for $module.");
+        }
         array_push($catalog, ...$installer::GetAudits());
     }
     $domains = new DBObjectSet(DBObjectSearch::FromOQL("SELECT AuditDomain WHERE name = 'Cloud inventory'"));
@@ -55,6 +60,9 @@ function InstalledAuditRules(bool $bStorage): array
         throw new RuntimeException('Expected one installed cloud audit domain and all applicable categories.');
     }
     $domain = $domains->Fetch();
+    if ($domain === false) {
+        throw new RuntimeException('Missing installed cloud audit domain.');
+    }
     $rules = [];
     $categories = $domain->Get('categories_list');
     if ($categories->Count() !== count($catalog)) {
@@ -84,6 +92,7 @@ function InstalledAuditRules(bool $bStorage): array
  * @param DBObject $cloud Cloud owning the test volume.
  * @param DBObject $nic Interface used by the network fixtures.
  * @param bool $bStorage Whether the NAS category must be present.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function VerifyAudits(DBObject $cloud, DBObject $nic, bool $bStorage): void
 {

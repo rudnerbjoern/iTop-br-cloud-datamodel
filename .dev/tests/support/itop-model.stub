@@ -5,24 +5,50 @@ namespace Combodo\iTop\Service\Events {
     class EventData {}
 }
 
-namespace {
-    abstract class cmdbAbstractObject
+namespace Combodo\iTop\Setup\ModuleDiscovery {
+    class ModuleFileReader
     {
-        public function Get(string $sAttribute): mixed {}
-        public function GetOriginal(string $sAttribute): mixed {}
-        public function GetKey(): int|string {}
-        public function IsNew(): bool {}
-        public function AddCheckIssue(string $sMessage): void {}
-
-        /** @return array<string, mixed> */
-        public function ToArgsForQuery(): array {}
+        public const MODULE_INFO_CONFIG = 2;
+        public static function GetInstance(): self {}
+        /** @return array{2: array<string, mixed>} */
+        public function ReadModuleFileInformation(string $sPath): array {}
+        /** @param array<string, mixed> $aInfo */
+        public function GetAndCheckModuleInstallerClass(array $aInfo): ?string {}
     }
+}
 
+namespace {
+    /** @return array<string, mixed> */
+    function GetModulesInfo(): array {}
+
+    abstract class cmdbAbstractObject extends DBObject {}
+    abstract class IPSubnet extends cmdbAbstractObject {}
+    abstract class IPv4Subnet extends IPSubnet {}
+    abstract class IPv6Subnet extends IPSubnet {}
+    abstract class CloudLan extends CloudNetworkResource {}
+    abstract class Cloud extends cmdbAbstractObject {}
+    abstract class VirtualMachine extends cmdbAbstractObject {}
+    abstract class LogicalInterface extends cmdbAbstractObject {}
+    abstract class CloudApplicationLoadBalancer extends CloudNetworkResource {}
+    abstract class CloudNetworkLoadBalancer extends CloudNetworkResource {}
+    abstract class CloudNetworkLoadBalancerForwardingRule extends cmdbAbstractObject {}
+    abstract class CloudIpsecGateway extends CloudNetworkResource {}
+    abstract class CloudWireGuardGateway extends CloudNetworkResource {}
+    abstract class CloudNatGateway extends CloudNetworkResource {}
     abstract class CloudNetworkResource extends cmdbAbstractObject {}
     abstract class CloudWireGuardPeer extends \BR\Cloud\Datamodel\Model\_CloudVpnConnection {}
     class OQLException extends \Exception {}
     class CoreException extends \Exception {}
+    class CoreCannotSaveObjectException extends CoreException {}
     abstract class NAS extends cmdbAbstractObject {}
+
+    class UserRights
+    {
+        public static function Login(string $sLogin): bool {}
+        public static function GetUser(): string {}
+        public static function IsAdministrator(): bool {}
+        public static function Logoff(): void {}
+    }
 
     class SetupLog
     {
@@ -31,6 +57,8 @@ namespace {
 
     class Config
     {
+        public function __construct(string $sPath = '') {}
+        public function Get(string $sKey): mixed {}
         public function GetDefaultLanguage(): string {}
     }
 
@@ -48,38 +76,135 @@ namespace {
     {
         public function Get(string $sAttribute): mixed {}
         public function GetKey(): int|string {}
-        public function DBInsert(): int|string {}
+        public function DBInsert(): int {}
+        public function DBUpdate(): void {}
+        public function DBDelete(): void {}
+        public function Reload(): void {}
+        public function Set(string $sAttribute, mixed $value): void {}
+        public function GetOriginal(string $sAttribute): mixed {}
+        public function GetName(): string {}
+        public function IsNew(): bool {}
+        public function IsModified(): bool {}
+        public function IsObsolete(): bool {}
+        public function AddCheckIssue(string $sMessage): void {}
+        /** @return array<string, mixed> */
+        public function ToArgsForQuery(): array {}
+        /** @return array{bool, list<string>, 2?: bool} */
+        public function CheckToWrite(bool $bDoComputeValues = true): array {}
     }
 
     class MetaModel
     {
-        /** @param array<string, mixed> $aValues */
+        /**
+         * @template T of DBObject
+         * @param class-string<T>|string $sClass
+         * @param array<string, mixed> $aValues
+         * @return T|DBObject
+         * @phpstan-return ($sClass is class-string<T> ? T : DBObject)
+         */
         public static function NewObject(string $sClass, array $aValues = []): DBObject {}
-        public static function GetObject(string $sClass, int|string $iId, bool $bMustExist, bool $bAllowAll): ?cmdbAbstractObject {}
+        /**
+         * @template T of DBObject
+         * @param class-string<T>|string $sClass
+         * @phpstan-impure
+         * @return DBObject|null
+         * @phpstan-return ($sClass is class-string<T> ? ($bMustExist is true ? T : T|null) : ($bMustExist is true ? DBObject : DBObject|null))
+         */
+        public static function GetObject(string $sClass, int|string $iId, bool $bMustExist = true, bool $bAllowAll = false): ?DBObject {}
+        public static function GetConfig(): Config {}
+        public static function IsValidAttCode(string $sClass, string $sAttribute): bool {}
+        public static function IsValidClass(string $sClass): bool {}
+        public static function IsAbstract(string $sClass): bool {}
+        public static function IsObsoletable(string $sClass): bool {}
+        public static function GetParentPersistentClass(string $sClass): string {}
+        public static function GetAttributeOrigin(string $sClass, string $sAttribute): string {}
+        /** @return list<string> */
+        public static function GetReconcKeys(string $sClass): array {}
+        /** @return array<string, bool> */
+        public static function GetOrderByDefault(string $sClass): array {}
+        /** @return array<string, mixed> */
+        public static function EnumRelationsEx(string $sClass): array {}
+        /** @return array<array-key, mixed> */
+        public static function GetZListItems(string $sClass, string $sList): array {}
+        /**
+         * @param array<array-key, mixed> $aZList
+         * @return list<string>
+         */
+        public static function FlattenZList(array $aZList): array {}
+        /** @param list<DBObject> $aObjects */
+        public static function GetRelatedObjectsDown(string $sRelation, array $aObjects, int $iDepth): RelationGraph {}
+        /** @param list<DBObject> $aObjects */
+        public static function GetRelatedObjectsUp(string $sRelation, array $aObjects, int $iDepth): RelationGraph {}
+        public static function GetAllowedValuesAsObjectSet(string $sClass, string $sAttCode): DBObjectSet {}
+
         public static function GetAttributeDef(string $sClass, string $sAttribute): AttributeDefinition {}
     }
+
+    class RelationGraph
+    {
+        /** @return array<string, array<int, DBObject>> */
+        public function GetObjectsByClass(): array {}
+    }
+
+    class AttributeExternalKey extends AttributeDefinition {}
+    class AttributeIPAddress extends AttributeString {}
+    class AttributeLinkedSetIndirect extends AttributeLinkedSet
+    {
+        public function GetExtKeyToMe(): string {}
+        public function GetExtKeyToRemote(): string {}
+    }
+
+    class AttributeLinkedSet extends AttributeDefinition {}
+    class AttributeString extends AttributeDefinition {}
+    class AttributeEnum extends AttributeDefinition {}
 
     class AttributeDefinition
     {
         public function GetLabel(): string {}
+        public function GetLinkedClass(): string {}
+        public function GetTargetClass(): string {}
+        public function IsNull(mixed $value): bool {}
+        public function IsNullAllowed(): bool {}
+        public function GetNullValue(): mixed {}
+        public function GetValidationPattern(): string {}
+        /** @return array<array-key, mixed> */
+        public function GetAllowedValues(): array {}
+        /** @param array<string, mixed> $aArgs */
+        public function GetAllowedValuesAsObjectSet(array $aArgs = []): DBObjectSet {}
         public function GetAllowedValuesAsFilter(): DBObjectSearch {}
     }
 
     class DBObjectSearch
     {
         public function __construct(string $sClass) {}
-        public static function FromOQL(string $sQuery): self {}
+        /** @param array<string, mixed>|null $aParams */
+        public static function FromOQL(string $sQuery, ?array $aParams = null): self {}
+        public function Intersect(DBObjectSearch $oSearch): self {}
         public function AddCondition(string $sCode, mixed $value, string $sOperator): void {}
-        public function AllowAllData(): void {}
+        public function AllowAllData(bool $bAllowAllData = true): void {}
+    }
+
+    class ormLinkSet
+    {
+        public function __construct(string $sHostClass, string $sAttCode, ?DBObjectSet $oOriginalSet = null) {}
+        public function AddItem(DBObject $oItem): void {}
+        /** @return ($bWithId is false ? list<mixed> : array<array-key, mixed>) */
+        public function GetColumnAsArray(string $sAttCode, bool $bWithId = true): array {}
     }
 
     class DBObjectSet
     {
+        public static function FromScratch(string $sClass): self {}
         /** @param array<string, bool> $aOrder
          *  @param array<string, mixed> $aArgs
          */
         public function __construct(DBObjectSearch $oSearch, array $aOrder = [], array $aArgs = []) {}
         public function Fetch(): DBObject|false {}
         public function Count(): int {}
+        public function GetClassAlias(): string {}
+        /** @param array<string, list<string>> $aColumns */
+        public function OptimizeColumnLoad(array $aColumns): void {}
+        /** @return ($bWithId is false ? list<mixed> : array<array-key, mixed>) */
+        public function GetColumnAsArray(string $sAttCode, bool $bWithId = true): array {}
     }
 }

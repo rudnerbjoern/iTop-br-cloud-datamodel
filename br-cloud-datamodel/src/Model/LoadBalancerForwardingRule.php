@@ -24,8 +24,10 @@ use MetaModel;
  *
  * Notes:
  *  - Valid listener ports range from 1 to 65535.
+ *
+ * @since 0.4.0
  */
-class _CloudLoadBalancerForwardingRule extends cmdbAbstractObject
+abstract class LoadBalancerForwardingRule extends cmdbAbstractObject
 {
     /**
      * Validate the listener port and confirm that the selected listener address belongs to this balancer.
@@ -35,7 +37,7 @@ class _CloudLoadBalancerForwardingRule extends cmdbAbstractObject
      * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
      * @return void
      */
-    public function CheckForwardingRule(EventData $event)
+    public function CheckForwardingRule(EventData $event): void
     {
         $port = (int) $this->Get('listener_port');
         if ($port < 1 || $port > 65535) {

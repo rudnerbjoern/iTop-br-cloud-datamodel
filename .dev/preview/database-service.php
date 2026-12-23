@@ -9,8 +9,9 @@
 
 declare(strict_types=1);
 
-require '/var/www/html/approot.inc.php';
-require_once APPROOT.'application/startup.inc.php';
+$root = realpath('/var/www/html') ?: throw new RuntimeException('Missing preview application.');
+require $root.'/approot.inc.php';
+require_once $root.'/application/startup.inc.php';
 
 if (
     PHP_SAPI !== 'cli' || MetaModel::GetConfig()->Get('db_name') !== 'itop_cloud_preview'
@@ -100,7 +101,8 @@ $matches = new DBObjectSet($transit);
 if ($matches->Count() !== 1) {
     throw new RuntimeException('Expected one Frankfurt transit LAN. Refresh the Cloud preview examples first.');
 }
-$lan = (int) $matches->Fetch()->GetKey();
+$match = $matches->Fetch() ?: throw new RuntimeException('Cannot load the selected LAN.');
+$lan = (int) $match->GetKey();
 $database = MetaModel::GetObject('CloudDatabaseService', $service);
 if (!$database->Get('cloud_lan_id')) {
     $database->Set('cloud_lan_id', $lan);

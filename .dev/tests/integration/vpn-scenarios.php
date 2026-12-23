@@ -18,7 +18,8 @@ use RuntimeException;
 /**
  * Create an IPsec and WireGuard gateway in separate Clouds and verify their connections.
  *
- * @return array{0:\CloudIpsecGateway,1:\CloudWireGuardGateway} Gateways in the first and second Cloud respectively.
+ * @return non-empty-list<\CloudIpsecGateway|\CloudWireGuardGateway> Gateways in the first and second Cloud respectively.
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
  */
 function VerifyVpnGateways(DBObject $cloud, DBObject $secondCloud): array
 {

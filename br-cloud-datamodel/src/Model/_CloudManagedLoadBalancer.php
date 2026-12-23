@@ -24,6 +24,8 @@ use MetaModel;
  *
  * Notes:
  *  - Each populated LAN reference is checked independently.
+ *
+ * @since 0.4.0
  */
 class _CloudManagedLoadBalancer extends CloudNetworkResource
 {
@@ -35,7 +37,7 @@ class _CloudManagedLoadBalancer extends CloudNetworkResource
      * @param EventData $event iTop write-check event. The handler reads the pending values from this object.
      * @return void
      */
-    public function CheckLoadBalancerLans(EventData $event)
+    public function CheckLoadBalancerLans(EventData $event): void
     {
         $cloudId = (int) $this->Get('cloud_id');
         foreach (['listener_lan_id', 'backend_lan_id'] as $role) {

@@ -16,6 +16,10 @@ use MetaModel;
 use RuntimeException;
 
 /** Verify native DBServer and DatabaseSchema relations and independent LAN and host address ownership. */
+/**
+ * @param array{int, int} $aSameNumberLanIds
+ * @throws \RuntimeException If a required fixture or installed model assertion fails.
+ */
 function VerifyDatabaseServices(
     DBObject $cloud,
     DBObject $vm,
